@@ -126,6 +126,130 @@ MonoBehaviour:
     m_Localized: 'Something went wrong: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 12429932093440
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429974036480
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429974036481
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425088
+    m_Localized: "\u221210 s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425089
+    m_Localized: +30 s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425090
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425091
+    m_Localized: "Opening the video\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425092
+    m_Localized: "Buffering\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425093
+    m_Localized: Finished.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425094
+    m_Localized: 'The video couldn''t play: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425095
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425096
+    m_Localized: No audio tracks found yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425097
+    m_Localized: Shown as
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425098
+    m_Localized: (nothing said otherwise, so flat 2D)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425099
+    m_Localized: (from Jellyfin)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425100
+    m_Localized: (the library's default)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425101
+    m_Localized: (from the file name)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425102
+    m_Localized: (your choice)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425103
+    m_Localized: Video plays on the headset only. Run FLUMMERI on the Quest to watch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425104
+    m_Localized: Jellyfin hasn't measured this video yet, so FLUMMERI can't size its screen. Rescan the library and try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425105
+    m_Localized: Fisheye video can't be shown yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425106
+    m_Localized: Flat 2D
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425107
+    m_Localized: 3D side-by-side
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425108
+    m_Localized: 3D over-under
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425109
+    m_Localized: "180\xB0 3D side-by-side"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425110
+    m_Localized: "180\xB0 2D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425111
+    m_Localized: "360\xB0 3D over-under"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425112
+    m_Localized: "360\xB0 2D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425113
+    m_Localized: "{0}\xB0 {1} {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20046079320064
+    m_Localized: Lost the controls? Press B or Y to bring them in front of you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31148397813760
+    m_Localized: A shows or hides these controls. B goes to the library and back. Hold the right trigger and move to drag the picture.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

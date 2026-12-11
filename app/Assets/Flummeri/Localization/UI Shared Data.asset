@@ -123,6 +123,126 @@ MonoBehaviour:
     m_Key: errors.unexpected
     m_Metadata:
       m_Items: []
+  - m_Id: 12429932093440
+    m_Key: player.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429974036480
+    m_Key: player.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429974036481
+    m_Key: player.pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425088
+    m_Key: player.skipBack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425089
+    m_Key: player.skipForward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425090
+    m_Key: player.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425091
+    m_Key: player.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425092
+    m_Key: player.buffering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425093
+    m_Key: player.ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425094
+    m_Key: player.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425095
+    m_Key: player.audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425096
+    m_Key: player.audio.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425097
+    m_Key: player.format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425098
+    m_Key: player.format.source.Default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425099
+    m_Key: player.format.source.Server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425100
+    m_Key: player.format.source.LibraryDefault
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425101
+    m_Key: player.format.source.Filename
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425102
+    m_Key: player.format.source.UserOverride
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425103
+    m_Key: player.needsHeadset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425104
+    m_Key: player.noFrameSize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425105
+    m_Key: player.fisheye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425106
+    m_Key: format.flat2d
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425107
+    m_Key: format.flat3dSbs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425108
+    m_Key: format.flat3dOu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425109
+    m_Key: format.vr180Sbs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425110
+    m_Key: format.vr180Mono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425111
+    m_Key: format.vr360Ou
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425112
+    m_Key: format.vr360Mono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12429982425113
+    m_Key: format.other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31148397813760
+    m_Key: player.buttonsHint
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -50,8 +50,13 @@ app/Assets/Flummeri/
     Formats/       3D/VR format: filename detection, resolver (decision 0002)
     Session/       saved session and device id, over the Storage/ seam
     Servers/       the bundled server list
+    Playback/      the video player interface, its snapshot, eye layout
   Platform/        Flummeri.Platform: UnityWebRequest transport, PlayerPrefs
-                   store, poster image loader, bundled server list
+                   store, poster image loader, bundled server list,
+                   AndroidVideoPlayer (the Media3 plugin's adapter)
+  Rendering/       Flummeri.Rendering: video on OpenXR composition layers
+                   (decision 0003): surface swapchains, layer handlers,
+                   VideoSurface, the playback stage and dimmer
   UI/              Flummeri.UI: theme, strings, widgets, components, screens,
                    App/ (FlummeriApp starts the app and moves between screens)
   Localization/    UI.en.csv (source), the UI string table, locale, settings
@@ -62,8 +67,10 @@ app/Assets/Flummeri/
     PlayMode/      scene smoke test with an optional screenshot
 ```
 
-Still to come: `Rendering/` (stereo and 180/360), `Cinema/`, `Selection/`
-(one folder per prototype) and `Core/Playback/`.
+`Assets/Plugins/Android/FlummeriVideo.androidlib` is the Android library
+that wraps Media3 ExoPlayer; Gradle fetches Media3 at build time.
+
+Still to come: `Cinema/` and `Selection/` (one folder per prototype).
 
 Core targets what Unity 6 compiles: C# 9 on .NET Standard 2.1. So no
 file-scoped namespaces, global usings or `required`; records need the

@@ -42,21 +42,35 @@ Rows marked *planned* don't exist yet; they are what to build first.
   horizon tilt or camera shake.
 - Hold the headset's frame rate. Loading is async, with a visible state; a
   hitch while scrolling posters or starting a film is a bug.
-- During playback, controls fade away and come back on any input.
+- During playback the controls come and go with A, and come back in front of
+  the user's gaze. While they show, the film is flattened (both eyes see the
+  left picture) and dimmed, so stereo depth never puts the picture in front
+  of them.
+- Films play centred on the user's front (their level gaze at launch, on
+  putting the headset on, or at a recentre), not on wherever they happened
+  to be looking when they picked one. A recentre re-centres the film.
 
 ## Input
 
 Controllers and hand tracking both work everywhere, through the XR
-Interaction Toolkit. Proposed mapping, to confirm in the headset:
+Interaction Toolkit. Rows marked *proposed* are still to confirm in the
+headset; the playback rows are decided. X and Y on
+the left controller do what A and B do.
 
 | Input | Hands | Does |
 |---|---|---|
 | Trigger | Pinch | Select, press |
-| Grip | Grab | Pick up a poster or a panel |
+| Grip | Grab | Pick up a poster or a panel *(proposed)* |
 | Thumbstick up/down | Pinch and drag | Scroll |
-| Thumbstick left/right | | Snap turn, or seek during playback |
-| B / Y | Palm-up menu: Back | Back one layer |
-| Menu | Palm-up menu | Playback / app menu |
+| Thumbstick left/right | | Snap turn |
+| A / X, playing | | Hide or show the controls; shown, they come in front of the gaze |
+| B / Y | | Between the film and the library, both ways; the film pauses while the library shows |
+| Hold right trigger and move, playing | | Drag the picture round the user: left/right turns it about the vertical, up/down raises or lowers it, never rolled. A pull that starts on the controls is a click |
+| Menu | Palm-up menu | Playback / app menu *(proposed)* |
+
+In code, `ControllerButtons` reports A/X and B/Y presses and `PictureDrag`
+does the trigger drag; the B toggle belongs to `FlummeriApp`, the rest to
+`PlayerScreen`.
 
 ## Theme tokens
 
@@ -69,6 +83,8 @@ Interaction Toolkit. Proposed mapping, to confirm in the headset:
 | `Danger` | Destructive actions and errors |
 | `Watched` / `Progress` | Watched badge, resume bar |
 | `PanelDistance` / `PanelWidth` / `PanelHeight` / `PanelDrop` | Panel placement and size (m) |
+| `PlaybackPanelDistance` / `PlaybackPanelHeight` / `PlaybackPanelDrop` | The controls strip during playback (m): nearer than any picture, scaled to keep its angular size |
+| `VideoDim` | Laid over a playing video while its controls show; alpha is how much it darkens |
 | `TextCaption` / `TextBody` / `TextTitle` / `TextDisplay` | Text sizes (degrees) |
 | `TargetMin` | Smallest pointable target (degrees) |
 | `Spacing` / `PosterWidth` | Gaps and poster card width (degrees) |
@@ -93,6 +109,10 @@ from `ErrorText.For(error, server)`.
 | `PosterCard` | item | Poster (2:3), title (2 lines), year; Watched badge (text and colour) or resume bar. `LoadPosterAsync(loader, url)` |
 | `PosterGrid` | loader, poster URL for an item | Scrolling grid keyed by item id; `Append`, `Clear`, raises `NearEnd` to load more |
 | `AppScreen` | | Base for full-panel screens: owns its objects and a cancellation token; `Run(work, onError)` sends failures to the UI |
-| `MainPanel` | theme, head camera | The world-space panel, placed once ahead of the user's gaze, never head-locked |
+| `MainPanel` | theme, head camera | The world-space panel, placed ahead of the user's front, never head-locked. Keeps `Front`; `SetPlaybackLayout`, `Summon` (to the gaze), `SetVisible` (canvas and raycaster only: screens under it keep ticking). Implements `IControlsPanel` for the player |
+| `PlayerControls` | title, back, play/pause, skip, audio, format callbacks | Transport row, audio track buttons (the playing one disabled), format choices with where the format came from, the buttons hint. `Render(snapshot)` each frame |
+| `EveryFrame` | component, action | `EveryFrame.Attach(root, tick)`: a per-frame callback for plain-C# screens, stopped with the root |
+| `ControllerButtons` | | `Update()` once a frame, then `PrimaryPressed` (A/X) and `SecondaryPressed` (B/Y) for that frame |
+| `PictureDrag` | head camera, "pointing at controls?" | Right-trigger drag of a `VideoSurface` (see Input) |
 | `ConfirmDialog` *planned* | title, message, confirm label, danger | Awaitable, resolves `true`/`false`; Back cancels |
 | `Toasts` *planned* | `ShowToast(message, kind)` | In view, not head-locked; errors stay until dismissed |

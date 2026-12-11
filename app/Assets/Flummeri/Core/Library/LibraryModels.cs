@@ -71,6 +71,11 @@ namespace Flummeri.Core.Library
         /// <summary>Jellyfin's <c>Video3DFormat</c>, if the server set one.</summary>
         public string? ServerVideo3DFormat { get; init; }
 
+        /// <summary>The video's frame size as stored: both eyes, for side-by-side or over-under.</summary>
+        public int? FrameWidth { get; init; }
+
+        public int? FrameHeight { get; init; }
+
         public string? SeriesId { get; init; }
 
         public string? SeriesName { get; init; }

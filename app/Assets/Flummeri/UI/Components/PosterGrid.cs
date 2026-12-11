@@ -20,15 +20,17 @@ namespace Flummeri.UI.Components
         private readonly UiKit _kit;
         private readonly PosterImageLoader _posters;
         private readonly Func<MediaItem, Uri?> _posterUrl;
+        private readonly Action<MediaItem> _onSelect;
         private readonly ScrollRect _scroll;
         private readonly RectTransform _content;
         private readonly Dictionary<string, PosterCard> _cards = new Dictionary<string, PosterCard>();
 
-        public PosterGrid(UiKit kit, Transform parent, PosterImageLoader posters, Func<MediaItem, Uri?> posterUrl)
+        public PosterGrid(UiKit kit, Transform parent, PosterImageLoader posters, Func<MediaItem, Uri?> posterUrl, Action<MediaItem> onSelect)
         {
             _kit = kit;
             _posters = posters;
             _posterUrl = posterUrl;
+            _onSelect = onSelect;
 
             Root = UiKit.Node("Poster Grid", parent);
             Root.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
@@ -76,7 +78,7 @@ namespace Flummeri.UI.Components
                     continue;
                 }
 
-                var card = new PosterCard(_kit, _content, item);
+                var card = new PosterCard(_kit, _content, item, _onSelect);
                 _cards.Add(item.Id, card);
                 var url = _posterUrl(item);
                 if (url != null)

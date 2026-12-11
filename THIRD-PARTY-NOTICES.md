@@ -9,3 +9,4 @@ references: learn from them, don't copy from them.
 
 | What | From | Licence | Where it lives here |
 |---|---|---|---|
+| AndroidX Media3 ExoPlayer 1.11.1 (dependency, fetched by Gradle; no code copied) | https://github.com/androidx/media | Apache-2.0 | `app/Assets/Plugins/Android/FlummeriVideo.androidlib/build.gradle` |

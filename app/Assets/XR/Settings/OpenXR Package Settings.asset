@@ -1034,6 +1034,28 @@ MonoBehaviour:
   required: 0
   customRuntimeLoaderName: 
   ignoreValidationErrors: 0
+--- !u!114 &4583275752604430950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30733764086799e468eff592ec5f6a56, type: 3}
+  m_Name: SurfaceSwapchainFeature Android
+  m_EditorClassIdentifier: Flummeri.Rendering::Flummeri.Rendering.SurfaceSwapchainFeature
+  m_enabled: 1
+  nameUi: FLUMMERI video surfaces
+  version: 0.1.0
+  featureIdInternal: com.goodeggsoftware.flummeri.surfaceswapchain
+  openxrExtensionStrings: XR_KHR_android_surface_swapchain
+  company: Good Egg Software
+  priority: 0
+  targetOpenXRApiVersion: 
+  required: 0
+  customRuntimeLoaderName: 
 --- !u!114 &4973930180620411536
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1094,6 +1116,7 @@ MonoBehaviour:
   - {fileID: -3371101236158255564}
   - {fileID: -7138288990076120310}
   - {fileID: 197457713885576585}
+  - {fileID: 4583275752604430950}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0

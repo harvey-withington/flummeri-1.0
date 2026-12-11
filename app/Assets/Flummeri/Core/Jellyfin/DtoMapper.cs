@@ -25,6 +25,8 @@ namespace Flummeri.Core.Jellyfin
                 RunTime = dto.RunTimeTicks is long ticks ? TimeSpan.FromTicks(ticks) : (TimeSpan?)null,
                 FileName = FileNameOf(dto.Path),
                 ServerVideo3DFormat = dto.Video3DFormat,
+                FrameWidth = dto.Width,
+                FrameHeight = dto.Height,
                 SeriesId = dto.SeriesId,
                 SeriesName = dto.SeriesName,
                 SeasonId = dto.SeasonId,

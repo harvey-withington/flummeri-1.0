@@ -150,6 +150,31 @@ namespace Flummeri.Core.Jellyfin
             return DtoMapper.ToPage(result);
         }
 
+        /// <summary>One item with everything a player needs: its file name and frame size.</summary>
+        public async Task<MediaItem> GetItemAsync(string itemId, CancellationToken cancellationToken)
+        {
+            var session = RequireSession();
+            var dto = await SendAsync<BaseItemDto>(
+                HttpVerb.Get, $"Items/{Uri.EscapeDataString(itemId)}", Params(("userId", session.UserId)), null, cancellationToken);
+            return DtoMapper.ToItem(dto);
+        }
+
+        /// <summary>
+        /// The original file, served as is (direct play: no transcoding). The
+        /// player must send <see cref="StreamHeaders"/> with every request.
+        /// </summary>
+        public Uri GetDirectStreamUrl(string itemId)
+        {
+            RequireSession();
+            return BuildUri(
+                $"Videos/{Uri.EscapeDataString(itemId)}/stream",
+                Params(("static", "true"), ("mediaSourceId", itemId), ("deviceId", _client.DeviceId)));
+        }
+
+        /// <summary>Headers for requests the player makes itself, carrying the token.</summary>
+        public IReadOnlyDictionary<string, string> StreamHeaders() =>
+            new Dictionary<string, string> { [AuthorizationHeader.Name] = AuthorizationHeader.Build(_client, RequireSession().AccessToken) };
+
         /// <summary>
         /// A poster URL at the height it will be drawn. Jellyfin serves images
         /// without a token; the tag makes the URL change when the image does,

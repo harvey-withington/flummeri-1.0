@@ -4,6 +4,7 @@
     "references": [
         "Flummeri.Core",
         "Flummeri.Platform",
+        "Flummeri.Rendering",
         "Unity.TextMeshPro",
         "Unity.Localization",
         "Unity.ResourceManager",

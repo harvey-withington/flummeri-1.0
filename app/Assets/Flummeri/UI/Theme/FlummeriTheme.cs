@@ -23,12 +23,20 @@ namespace Flummeri.UI.Theme
         [SerializeField] private Color _danger = new Color(0.95f, 0.42f, 0.35f);
         [SerializeField] private Color _watched = new Color(0.36f, 0.75f, 0.45f);
         [SerializeField] private Color _progress = new Color(0.98f, 0.8f, 0.3f);
+        [Tooltip("Laid over a playing video while its controls show; alpha is how much it darkens.")]
+        [SerializeField] private Color _videoDim = new Color(0f, 0f, 0f, 0.6f);
 
         [Header("Placement (metres)")]
         [SerializeField] private float _panelDistance = 2f;
         [SerializeField] private float _panelWidth = 2.2f;
         [SerializeField] private float _panelHeight = 1.35f;
         [SerializeField] private float _panelDrop = 0.15f;
+        [Tooltip("While a video plays the panel shrinks to this height and drops below the picture.")]
+        [SerializeField] private float _playbackPanelHeight = 0.6f;
+        [SerializeField] private float _playbackPanelDrop = 0.75f;
+        [Tooltip("While a video plays the controls come this close (m), in front of the picture's apparent depth: " +
+            "stereo VR video often looks about an arm's length away, and controls behind it can't be focused on.")]
+        [SerializeField] private float _playbackPanelDistance = 1f;
 
         [Header("Sizes (degrees of visual angle)")]
         [SerializeField] private float _textCaption = 0.75f;
@@ -55,6 +63,7 @@ namespace Flummeri.UI.Theme
         public Color Danger => _danger;
         public Color Watched => _watched;
         public Color Progress => _progress;
+        public Color VideoDim => _videoDim;
 
         public float PanelDistance => _panelDistance;
         public float PanelWidth => _panelWidth;
@@ -62,6 +71,13 @@ namespace Flummeri.UI.Theme
 
         /// <summary>How far below eye level the panel's centre sits (m).</summary>
         public float PanelDrop => _panelDrop;
+
+        public float PlaybackPanelHeight => _playbackPanelHeight;
+
+        /// <summary>How far below eye level the panel's centre sits while a video plays (m).</summary>
+        public float PlaybackPanelDrop => _playbackPanelDrop;
+
+        public float PlaybackPanelDistance => _playbackPanelDistance;
 
         public float TextCaption => _textCaption;
         public float TextBody => _textBody;

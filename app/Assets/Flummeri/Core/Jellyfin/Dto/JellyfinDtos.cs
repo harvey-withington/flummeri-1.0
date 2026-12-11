@@ -73,6 +73,11 @@ namespace Flummeri.Core.Jellyfin.Dto
 
         public string? Video3DFormat { get; set; }
 
+        /// <summary>Frame size of a video's main stream, as stored (both eyes, for stereo).</summary>
+        public int? Width { get; set; }
+
+        public int? Height { get; set; }
+
         public string? SeriesId { get; set; }
 
         public string? SeriesName { get; set; }

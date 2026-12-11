@@ -27,6 +27,9 @@ namespace Flummeri.UI.Screens
 
         protected CancellationToken Lifetime => _lifetime.Token;
 
+        /// <summary>Hides the screen without ending it, e.g. the library while a video plays over it.</summary>
+        public void SetVisible(bool visible) => Root.gameObject.SetActive(visible);
+
         public void Dispose()
         {
             // Cancelled but not disposed: a screen is often disposed from inside

@@ -28,7 +28,13 @@ namespace Flummeri.UI.Screens
         private readonly StatusMessage _status;
         private LibraryBrowser? _browser;
 
-        public LibraryScreen(UiKit kit, Transform parent, JellyfinClient client, PosterImageLoader posters, Action<string> onSignedOut)
+        public LibraryScreen(
+            UiKit kit,
+            Transform parent,
+            JellyfinClient client,
+            PosterImageLoader posters,
+            Action<MediaItem> onPlay,
+            Action<string> onSignedOut)
             : base(kit, parent, "Library")
         {
             _client = client;
@@ -41,7 +47,7 @@ namespace Flummeri.UI.Screens
             user.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
 
             _status = new StatusMessage(kit, Root);
-            _grid = new PosterGrid(kit, Root, posters, PosterUrl);
+            _grid = new PosterGrid(kit, Root, posters, PosterUrl, onPlay);
             _grid.NearEnd += LoadMore;
 
             LoadLibraries();

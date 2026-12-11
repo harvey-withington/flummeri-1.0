@@ -43,11 +43,12 @@ namespace Flummeri.Editor
 
             CreateRig(theme);
             CreateEventSystem();
-            CreateRoom(theme);
+            var room = CreateRoom(theme);
 
             var app = new GameObject("FLUMMERI").AddComponent<FlummeriApp>();
             var serialized = new SerializedObject(app);
             serialized.FindProperty("_theme").objectReferenceValue = theme;
+            serialized.FindProperty("_room").objectReferenceValue = room;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -97,15 +98,19 @@ namespace Flummeri.Editor
             events.AddComponent<XRUIInputModule>();
         }
 
-        static void CreateRoom(FlummeriTheme theme)
+        /// <summary>The room around the browser, hidden while a video plays.</summary>
+        static GameObject CreateRoom(FlummeriTheme theme)
         {
+            var room = new GameObject("Room");
             var light = new GameObject("Key Light").AddComponent<Light>();
+            light.transform.SetParent(room.transform);
             light.type = LightType.Directional;
             light.intensity = 0.8f;
             light.transform.rotation = Quaternion.Euler(55f, -25f, 0f);
 
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.name = "Floor";
+            floor.transform.SetParent(room.transform);
             floor.transform.localScale = new Vector3(3f, 1f, 3f);
             var material = AssetDatabase.LoadAssetAtPath<Material>(FloorMaterialPath);
             if (material == null)
@@ -118,6 +123,7 @@ namespace Flummeri.Editor
             material.SetFloat("_Smoothness", 0.2f);
             EditorUtility.SetDirty(material);
             floor.GetComponent<Renderer>().sharedMaterial = material;
+            return room;
         }
 
         static void EnsureFolder(string path)

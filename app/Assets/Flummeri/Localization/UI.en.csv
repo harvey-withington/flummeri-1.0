@@ -21,6 +21,36 @@ library.empty,This library is empty.
 library.none,Your account can't see any libraries on this server.
 library.signedInAs,Signed in as {0}
 poster.watched,Watched
+player.back,Back
+player.play,Play
+player.pause,Pause
+player.skipBack,−10 s
+player.skipForward,+30 s
+player.time,{0} / {1}
+player.opening,Opening the video…
+player.buffering,Buffering…
+player.ended,Finished.
+player.failed,The video couldn't play: {0}
+player.audio,Audio
+player.audio.none,No audio tracks found yet.
+player.format,Shown as
+player.format.source.Default,"(nothing said otherwise, so flat 2D)"
+player.format.source.Server,(from Jellyfin)
+player.format.source.LibraryDefault,(the library's default)
+player.format.source.Filename,(from the file name)
+player.format.source.UserOverride,(your choice)
+player.buttonsHint,"A shows or hides these controls. B goes to the library and back. Hold the right trigger and move to drag the picture."
+player.needsHeadset,Video plays on the headset only. Run FLUMMERI on the Quest to watch.
+player.noFrameSize,"Jellyfin hasn't measured this video yet, so FLUMMERI can't size its screen. Rescan the library and try again."
+player.fisheye,Fisheye video can't be shown yet.
+format.flat2d,Flat 2D
+format.flat3dSbs,3D side-by-side
+format.flat3dOu,3D over-under
+format.vr180Sbs,180° 3D side-by-side
+format.vr180Mono,180° 2D
+format.vr360Ou,360° 3D over-under
+format.vr360Mono,360° 2D
+format.other,{0}° {1} {2}
 errors.network,"Couldn't reach {0}. Check the server is running and the headset is on the same network."
 errors.unauthorized,The server didn't accept this sign-in. Sign in again.
 errors.server,The server had a problem (HTTP {0}). Try again.

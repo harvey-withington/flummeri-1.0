@@ -22,6 +22,9 @@ namespace Flummeri.UI.App
     {
         [SerializeField] private FlummeriTheme _theme = null!;
 
+        [Tooltip("The room around the browser, hidden while a video plays.")]
+        [SerializeField] private GameObject? _room;
+
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private UiKit _kit = null!;
         private MainPanel _panel = null!;
@@ -32,10 +35,18 @@ namespace Flummeri.UI.App
         private IReadOnlyList<KnownServer> _servers = Array.Empty<KnownServer>();
         private AppScreen? _screen;
 
+        // The library stays alive under the player, so Back returns to the same place in the grid,
+        // and the player stays (suspended) under the library, so B goes back and forth between them.
+        private LibraryScreen? _library;
+        private PlayerScreen? _player;
+        private readonly ControllerButtons _buttons = new ControllerButtons();
+
         private async void Start()
         {
             _kit = new UiKit(_theme);
             _panel = MainPanel.Create(_theme, Camera.main);
+            _panel.Recentred += () => (_screen as PlayerScreen)?.Recentre();
+
             _sessions = new SessionStore(new PlayerPrefsStore());
             _clientInfo = new ClientInfo(
                 ClientInfo.FlummeriClientName, SystemInfo.deviceModel, _sessions.GetOrCreateDeviceId(), Application.version);
@@ -61,16 +72,66 @@ namespace Flummeri.UI.App
             }
         }
 
+        // B or Y goes between the film and the library (docs/UI-CONVENTIONS.md, Input).
+        private void Update()
+        {
+            _buttons.Update();
+            if (!_buttons.SecondaryPressed || _library == null || _player == null)
+            {
+                return;
+            }
+
+            if (_screen == _player)
+            {
+                Show(_library);
+            }
+            else if (_screen == _library)
+            {
+                Show(_player);
+            }
+        }
+
         private void OnDestroy()
         {
             _lifetime.Cancel();
             _screen?.Dispose();
+            _library?.Dispose();
+            _player?.Dispose();
             _posters?.Dispose();
         }
 
         private void Show(AppScreen screen)
         {
-            _screen?.Dispose();
+            if (_screen != null && _screen != _library && _screen != _player)
+            {
+                _screen.Dispose();
+            }
+
+            if (screen is PlayerScreen player && player != _player)
+            {
+                _player?.Dispose();
+                _player = player;
+            }
+
+            if (screen != _library && screen != _player)
+            {
+                _library?.Dispose();
+                _library = null;
+                _player?.Dispose();
+                _player = null;
+            }
+
+            _library?.SetVisible(screen == _library);
+            _panel.SetPlaybackLayout(screen == _player);
+            if (screen == _player)
+            {
+                _player?.Resume();
+            }
+            else
+            {
+                _player?.Suspend();
+            }
+
             _screen = screen;
         }
 
@@ -106,7 +167,32 @@ namespace Flummeri.UI.App
         {
             _posters?.Dispose();
             _posters = new PosterImageLoader();
-            Show(new LibraryScreen(_kit, _panel.Content, client, _posters, SignedOut));
+            _library?.Dispose();
+            _library = null;
+            var library = new LibraryScreen(_kit, _panel.Content, client, _posters, item => ShowPlayer(client, item), SignedOut);
+            Show(library);
+            _library = library;
+        }
+
+        private void ShowPlayer(JellyfinClient client, MediaItem item)
+        {
+            var library = _library;
+            Show(new PlayerScreen(
+                _kit,
+                _panel.Content,
+                client,
+                item,
+                Camera.main,
+                _panel,
+                _room,
+                () =>
+                {
+                    if (library != null)
+                    {
+                        Show(library);
+                    }
+                },
+                SignedOut));
         }
 
         private void SignedOut(string reason)

@@ -1,0 +1,34 @@
+// FLUMMERI's video player: Media3 (ExoPlayer) decoding straight into a
+// compositor surface (docs/decisions/0003). Built by Unity's Gradle project.
+apply plugin: 'com.android.library'
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.11.1'
+    // Media3 brings kotlin-stdlib 1.8, which absorbed the old -jdk7/-jdk8 artifacts;
+    // another dependency still asks for -jdk8 1.6. The BOM moves them all to one version.
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+}
+
+android {
+    namespace "com.goodeggsoftware.flummeri.video"
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+        }
+    }
+
+    compileSdk {
+        version release(getProperty("unity.compileSdkVersionMajor") as int)
+    }
+
+    defaultConfig {
+        minSdk 32
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

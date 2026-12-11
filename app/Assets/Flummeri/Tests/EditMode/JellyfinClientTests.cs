@@ -179,5 +179,31 @@ namespace Flummeri.Core.Tests
                 url.AbsoluteUri,
                 Is.EqualTo("http://jellyfin.test:8096/jf/Items/item%201/Images/Primary?fillHeight=480&quality=90&tag=tag1"));
         }
+
+        [Test]
+        public async Task Reads_one_item_with_its_frame_size_and_file_name()
+        {
+            var transport = new FakeTransport().Reply(
+                200,
+                "{\"Id\":\"v1\",\"Name\":\"Clip\",\"Type\":\"Video\",\"Path\":\"D:\\\\Media\\\\clip_180_LR.mp4\",\"Width\":8192,\"Height\":4096}");
+
+            var item = await new JellyfinClient(Server, Client, transport, Session).GetItemAsync("v1", CancellationToken.None);
+
+            Assert.That(item.FileName, Is.EqualTo("clip_180_LR.mp4"));
+            Assert.That((item.FrameWidth, item.FrameHeight), Is.EqualTo((8192, 4096)));
+            Assert.That(transport.Last.Uri.AbsolutePath, Is.EqualTo("/Items/v1"));
+            Assert.That(FakeTransport.QueryOf(transport.Last)["userId"], Is.EqualTo("user-1"));
+        }
+
+        [Test]
+        public void Direct_stream_url_serves_the_original_file_and_headers_carry_the_token()
+        {
+            var client = new JellyfinClient(Server, Client, new FakeTransport(), Session);
+
+            Assert.That(
+                client.GetDirectStreamUrl("v1").AbsoluteUri,
+                Is.EqualTo("http://jellyfin.test:8096/Videos/v1/stream?static=true&mediaSourceId=v1&deviceId=device-1"));
+            Assert.That(client.StreamHeaders()[AuthorizationHeader.Name], Does.EndWith("Token=\"token-1\""));
+        }
     }
 }

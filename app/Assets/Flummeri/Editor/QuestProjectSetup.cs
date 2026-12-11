@@ -34,6 +34,7 @@ namespace Flummeri.Editor
             "MetaQuestTouchPlusControllerProfile",
             "OculusTouchControllerProfile",
             "OpenXRCompositionLayersFeature",
+            "SurfaceSwapchainFeature",
         };
 
         [MenuItem("FLUMMERI/Apply Quest project settings")]
@@ -76,6 +77,10 @@ namespace Flummeri.Editor
             var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(QuestPipelineAsset);
             pipeline.renderScale = QuestRenderScale;
             pipeline.msaaSampleCount = 4;
+            // Video plays on a layer under the eye buffer and shows through where the
+            // buffer's alpha is 0. HDR's 32-bit buffer (R11G11B10) has no alpha, and
+            // render scale forces an intermediate buffer, so keep LDR RGBA8.
+            pipeline.supportsHDR = false;
             EditorUtility.SetDirty(pipeline);
         }
 
@@ -97,6 +102,8 @@ namespace Flummeri.Editor
 
             var openXR = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android);
             openXR.renderMode = OpenXRSettings.RenderMode.SinglePassInstanced;
+            // Adds feature assets for feature types that are new since the settings were made (ours included).
+            UnityEditor.XR.OpenXR.Features.FeatureHelpers.RefreshFeatures(BuildTargetGroup.Android);
             foreach (var feature in openXR.GetFeatures())
             {
                 if (AndroidFeatures.Contains(feature.GetType().Name))

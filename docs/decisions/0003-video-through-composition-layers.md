@@ -1,6 +1,6 @@
 # 0003. Play video with Media3 straight into OpenXR composition layers
 
-Status: proposed, to be accepted or replaced after Spike 2 on the headset
+Status: accepted after Spike 2 on the headset
 Date: 2026-12-12
 
 ## Context
@@ -33,16 +33,43 @@ Findings (research, December 2026):
 
 ## Decision
 
-Proposed: a small Android plugin wraps Media3 (ExoPlayer, Apache-2.0) and
-decodes into a surface swapchain shown as OpenXR composition layers:
+A small Android plugin (`Plugins/Android/FlummeriVideo.androidlib`) wraps
+Media3 ExoPlayer (Apache-2.0) and decodes into a surface swapchain shown as
+OpenXR composition layers, all from C# (`Flummeri.Rendering`):
 
-- flat 2D and 3D films: Unity XR Composition Layers' Android Surface on a
-  quad or cylinder layer (per-eye layers for 3D);
-- 180°, 360° and fisheye: a small native OpenXR feature that submits
-  equirect2 layers on the same kind of surface swapchain, one per eye.
+- our own OpenXR feature (`SurfaceSwapchainFeature`, enabling
+  `XR_KHR_android_surface_swapchain`) creates and destroys the surface
+  swapchains, one per video layer, the size of the decoded frame;
+- custom layer handlers submit one native layer per eye from that
+  swapchain, each eye cropping its half of the frame: a quad for flat 2D and
+  3D films, equirect2 for 180° and 360°. Fisheye isn't supported yet;
+- the layers sit under the eye buffer, which is composited with its alpha,
+  so the controls are drawn over the video.
 
 The player sits behind Core's video player interface (conventions:
 Platform adapter), so a fallback can replace it.
+
+## What Spike 2 found
+
+Tried on Quest 3 with 1080p x265, 4K HEVC (Monsters, Inc.) and several 180°
+SBS films: hardware HEVC decode (`c2.qti.hevc.decoder`), correct stereo and
+180° projection, seeking and audio track choice all work, and the picture is
+sharper than the other Quest players tried. 8K 180° hasn't been checked on
+its own yet. What it took:
+
+- **Our own swapchains, not Unity's surface path.** Composition layer ids
+  are recycled, and Unity's native code handed a new layer the old, stale
+  surface (seen as a smeared half-width picture, or a single line). Creating
+  the swapchains ourselves, and destroying them a few frames after their
+  layer goes, fixed it.
+- **An explicit negative layer order.** Left to itself the first layer took
+  order 0, over the eye buffer, hiding the controls.
+- **HDR off in URP.** The HDR colour format has no alpha, so the eye buffer
+  couldn't let the video through.
+- **Flattened while the controls show.** Stereo depth can put a subject
+  nearer than the controls while they're drawn over it, which the eyes can't
+  fuse. While the controls show, both eyes get the left picture (so the
+  film looks infinitely far) and a dark shell in the eye buffer dims it.
 
 ## Consequences
 
@@ -52,7 +79,9 @@ Platform adapter), so a fallback can replace it.
 - Costs: native Android and OpenXR code; no GPU post-processing of video
   frames (so "lighting that reacts to the film" must sample something
   cheaper, e.g. a low-res copy or Jellyfin's trickplay images).
-- The main risk, tested first in Spike 2: submitting surface-backed equirect
-  layers from a Unity 6.7 OpenXR app, with Unity UI drawn correctly over
-  them. Fallbacks: Meta's `OVROverlay` (external surface, needs the Meta XR
-  SDK), then AVPro Video.
+- The risk Spike 2 tested, submitting surface-backed equirect layers from a
+  Unity 6.7 OpenXR app with Unity UI drawn over them, is retired. The
+  fallbacks (Meta's `OVROverlay`, then AVPro Video) aren't needed.
+- Upgrading the Composition Layers or OpenXR packages needs a check of our
+  handlers: they lean on `OpenXRCustomLayerHandler` internals (per-frame
+  `SetActiveLayer`, layer ids, removal order).

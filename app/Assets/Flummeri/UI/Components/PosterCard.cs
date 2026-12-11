@@ -23,7 +23,7 @@ namespace Flummeri.UI.Components
         private readonly RawImage _poster;
         private readonly AspectRatioFitter _fit;
 
-        public PosterCard(UiKit kit, Transform parent, MediaItem item)
+        public PosterCard(UiKit kit, Transform parent, MediaItem item, Action<MediaItem> onSelect)
         {
             ItemId = item.Id;
             var theme = kit.Theme;
@@ -34,6 +34,13 @@ namespace Flummeri.UI.Components
             var backing = frame.gameObject.AddComponent<Image>();
             backing.color = theme.SurfaceRaised;
             backing.raycastTarget = false;
+
+            // The whole card is the target; a drag scrolls the grid instead of selecting.
+            var hit = Root.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            var select = Root.gameObject.AddComponent<Button>();
+            select.targetGraphic = backing;
+            select.onClick.AddListener(() => onSelect(item));
 
             // Images keep their own shape: a wide screenshot (what Jellyfin serves when
             // there's no poster) fills the frame and is cropped, not squashed.
