@@ -1,0 +1,24 @@
+{
+  "name": "flummeri",
+  "version": "0.1.0",
+  "description": "A Jellyfin VR player with a superior gelatin-based dessert motif.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "//": [
+    "The root scripts are the one command surface: VS Code tasks and Claude call npm run dev | build | check | test | deploy.",
+    "They are wired once app/ holds the Unity project, through a small scripts/unity.mjs that finds the Editor named in",
+    "app/ProjectSettings/ProjectVersion.txt (Unity Hub's install folder, or UNITY_EDITOR) and runs it in batch mode:",
+    "  dev:     open the Editor on app/",
+    "  build:   -batchmode -quit -executeMethod Flummeri.Editor.BuildScript.BuildQuest (APK to dist/)",
+    "  check:   -batchmode -quit (fails on compile errors)",
+    "  test:    -batchmode -runTests for EditMode, then PlayMode",
+    "  deploy:  adb install -r dist/flummeri.apk"
+  ],
+  "scripts": {
+    "website": "node scripts/serve-website.mjs"
+  }
+}

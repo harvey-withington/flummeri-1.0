@@ -1,0 +1,8 @@
+# Weekly pull requests to keep the GitHub Actions current. Unity packages
+# aren't supported by Dependabot; update them from the Package Manager.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

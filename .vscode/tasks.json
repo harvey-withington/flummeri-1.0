@@ -1,0 +1,62 @@
+{
+  // Every task calls a root npm script, so the tasks stay the same as the
+  // tooling changes. The app scripts are wired in the first spike.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "app: open in Unity",
+      "detail": "npm run dev",
+      "type": "shell",
+      "command": "npm run dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "app: build APK",
+      "detail": "npm run build: Quest APK into dist/",
+      "type": "shell",
+      "command": "npm run build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$msCompile"],
+      "presentation": { "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "app: deploy to Quest",
+      "detail": "npm run deploy: install dist/flummeri.apk over adb",
+      "type": "shell",
+      "command": "npm run deploy",
+      "problemMatcher": []
+    },
+    {
+      "label": "check",
+      "detail": "npm run check: compile and lint",
+      "type": "shell",
+      "command": "npm run check",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "test",
+      "detail": "npm test: EditMode and PlayMode tests",
+      "type": "shell",
+      "command": "npm test",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "website: serve",
+      "detail": "Landing page on http://localhost:5180 (refresh to see edits)",
+      "type": "process",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/serve-website.mjs"],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "website",
+        "pattern": { "regexp": "^__never_matches__$" },
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "^Serving",
+          "endsPattern": "^Serving"
+        }
+      }
+    }
+  ]
+}

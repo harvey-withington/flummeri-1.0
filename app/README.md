@@ -1,0 +1,66 @@
+# app
+
+The Unity project lives here. It is created in the first spike; this file
+says how, and is deleted once the project exists (the Unity Hub wants an
+empty folder).
+
+## Create the project
+
+The Editor is **Unity 6.7 LTS (6000.7.0f1)**; see
+`docs/decisions/0001-unity-openxr-quest3.md`. Still open: Unity's **OpenXR
+Meta** package (`com.unity.xr.meta-openxr`, vendor-neutral) or the **Meta XR
+SDK** on top of OpenXR.
+
+Tooling on a fresh machine (Windows):
+
+```powershell
+winget install Unity.UnityHub          # Hub 4 (MSIX), then sign in and activate a Personal licence
+irm https://unity.com/install.ps1 | iex   # the `unity` CLI; set UNITY_CLI_SKIP_SETUP=1 first to skip its AI-agent skills
+unity install 6000.7.0f1 -m android --cm --accept-eula --set-default
+winget install Google.PlatformTools    # adb on PATH
+```
+
+1. Unity Hub → New project → **Universal 3D** (URP) → location `app/`.
+2. Check the Editor has Android Build Support with OpenJDK, SDK and NDK
+   (installed by the command above).
+3. Packages: OpenXR Plugin + the Meta feature chosen above, XR Interaction
+   Toolkit, Input System, Localization, TextMeshPro, Test Framework.
+4. Player settings for Android: IL2CPP, ARM64 only, Vulkan, OpenXR with the
+   Meta Quest feature group, Quest 3 as the target device.
+5. **Cleartext HTTP:** the Jellyfin server is LAN / Tailscale only and plain
+   HTTP. Allow it for those hosts only, with an Android
+   `network_security_config.xml` (in `Assets/Plugins/Android/`), not a blanket
+   "allow HTTP everywhere".
+6. Add `Assets/Flummeri/` with the assemblies below, each with a `csc.rsp`
+   holding `-nullable:enable`.
+7. Add an Editor `BuildScript.BuildQuest` and `scripts/unity.mjs`, then wire
+   the root `package.json` scripts (the `//` note there lists them) and the
+   `run-app` skill.
+8. Start the `UI` string table, the `FlummeriTheme` tokens, `ConfirmDialog`
+   and toasts on day one; see `docs/UI-CONVENTIONS.md`.
+
+## Layout
+
+```
+app/Assets/Flummeri/
+  Core/            Flummeri.Core: pure C#, no UnityEngine (noEngineReferences)
+    Jellyfin/      API models, requests, auth header, Quick Connect flow
+    Library/       queries, sorting, filtering, paging, image URLs
+    Formats/       3D/VR format detection, per-item overrides, library defaults
+    Playback/      playback state and Jellyfin reporting (start/progress/stop)
+  Platform/        Flummeri.Platform: Unity-side adapters for Core's interfaces
+                   (HTTP, storage, image cache, video player)
+  Rendering/       stereo and 180/360 projection: shaders, meshes, materials
+  UI/              Flummeri.UI: views, presenters, shared components, Theme
+  Cinema/          environments, seating, film-reactive lighting
+  Selection/       the 3D film-picking prototypes, one folder each
+  Localization/    string tables
+  Scenes/
+  Editor/          build script and editor tools
+  Tests/
+    EditMode/      Core tests: fast, no Play mode
+    PlayMode/      UI and integration smoke tests
+```
+
+Third-party plugins (a video player, for instance) go under
+`Assets/Plugins/` and are wrapped by an adapter in `Platform/`.

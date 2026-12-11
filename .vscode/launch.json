@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Attach the debugger to the running Unity Editor (or a development
+      // build) through the Unity extension.
+      "name": "Attach to Unity",
+      "type": "vstuc",
+      "request": "attach"
+    },
+    {
+      "name": "Website (Edge)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:5180",
+      "webRoot": "${workspaceFolder}/website",
+      "preLaunchTask": "website: serve"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.exclude": {
+    "**/*.meta": true,
+    "app/Library": true,
+    "app/Temp": true,
+    "app/Logs": true,
+    "app/obj": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "dist": true,
+    "app/Library": true,
+    "app/Temp": true,
+    "app/Logs": true,
+    "app/obj": true,
+    "**/package-lock.json": true
+  },
+  // The Unity project is in app/; open its generated solution for C#.
+  "dotnet.defaultSolution": "app/app.sln",
+  // plan/ is its own repo; show it in Source Control alongside this one.
+  "git.autoRepositoryDetection": "subFolders",
+  "git.repositoryScanMaxDepth": 2,
+  "[csharp]": {
+    "editor.formatOnSave": true
+  },
+  "claudeCode.preferredLocation": "sidebar"
+}
