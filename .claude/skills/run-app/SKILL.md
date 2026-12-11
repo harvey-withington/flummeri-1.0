@@ -12,19 +12,36 @@ headset, so say so rather than calling them done.
 
 ## The app
 
-<!-- Fill in during the first spike, once app/ holds the Unity project, and
-test every command here before relying on it:
+### On the Quest 3 (tested 2026-12-12)
 
-- In the Editor: a PlayMode test (or an Editor menu item run with
-  -executeMethod) that loads a scene with the XR rig replaced by a fixed
-  camera, renders it to a RenderTexture and writes a PNG. Runs in batch mode
-  without -nographics.
-- On the headset: `npm run build && npm run deploy`, launch the app with
-  `adb shell am start`, then take a capture with `adb` and pull it. Confirm
-  which capture method gives a usable single-eye image on Quest 3.
+Build in batch mode (about 6 minutes cold), then install and launch over USB.
+Batch mode fails if an Editor already has `app/` open; don't close one you
+didn't start, ask instead.
+
+```powershell
+$ed = "C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe"
+& $ed -batchmode -buildTarget Android -projectPath app `
+  -executeMethod Flummeri.Editor.QuestBuild.Development -logFile $env:TEMP\flummeri-build.log | Out-Null
+adb install -r app\Builds\Android\flummeri.apk
+adb shell monkey -p com.goodeggsoftware.flummeri -c android.intent.category.LAUNCHER 1
+adb logcat -d -s Unity:*        # look for XR_SESSION_STATE_FOCUSED and no exceptions
+```
+
+- `QuestBuild.Development` reapplies `QuestProjectSetup.Apply` first (Android,
+  IL2CPP, ARM64, Vulkan, OpenXR with the Meta Quest features), so settings
+  can't drift. Both are also on the Editor's **FLUMMERI** menu.
+- winget's `adb` is on PATH only in shells started after it was installed;
+  otherwise use the full path under
+  `%LOCALAPPDATA%\Microsoft\WinGet\Packages\Google.PlatformTools_*\platform-tools\`.
+- When nobody is wearing the headset, the session drops from FOCUSED to IDLE
+  after a few seconds. That's the proximity sensor, not a crash.
+
+Still to work out: an in-headset capture method that gives a usable
+single-eye PNG, and an Editor capture (a fixed camera rendered to a
+RenderTexture in batch mode, without -nographics).
 
 Never close a Unity Editor or stop an app you did not start: Harvey may have
-his own session open. -->
+his own session open.
 
 ## The website
 
