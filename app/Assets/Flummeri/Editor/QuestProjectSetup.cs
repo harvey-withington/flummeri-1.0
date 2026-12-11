@@ -5,6 +5,7 @@ using UnityEditor.XR.Management;
 using UnityEditor.XR.Management.Metadata;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.XR.Management;
 using UnityEngine.XR.OpenXR;
 
@@ -22,6 +23,8 @@ namespace Flummeri.Editor
         const string ProductName = "FLUMMERI";
         const string CompanyName = "Good Egg Software";
         const string OpenXRLoaderType = "UnityEngine.XR.OpenXR.OpenXRLoader";
+        const string QuestPipelineAsset = "Assets/Settings/Mobile_RPAsset.asset";
+        const float QuestRenderScale = 1.25f;
 
         // OpenXR features enabled for Android, matched by type name so this
         // file doesn't depend on each feature's assembly.
@@ -37,6 +40,7 @@ namespace Flummeri.Editor
         public static void Apply()
         {
             ApplyPlayerSettings();
+            ApplyRenderSettings();
             ApplyXRSettings();
             AssetDatabase.SaveAssets();
             Debug.Log("[FLUMMERI] Quest project settings applied.");
@@ -58,8 +62,21 @@ namespace Flummeri.Editor
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan });
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
-            // Jellyfin is reached over the LAN; the cleartext allow-list comes later.
             PlayerSettings.Android.forceInternetPermission = true;
+            // Jellyfin is plain HTTP on the LAN / Tailscale. Unity's own switch is
+            // all-or-nothing; AndroidServerConfig narrows it to the bundled hosts.
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
+        }
+
+        static void ApplyRenderSettings()
+        {
+            // The template's mobile pipeline (Android's quality level) renders at 0.8
+            // with no MSAA: posters and text look soft in the headset. Render above
+            // the runtime's recommended eye size and anti-alias panel edges.
+            var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(QuestPipelineAsset);
+            pipeline.renderScale = QuestRenderScale;
+            pipeline.msaaSampleCount = 4;
+            EditorUtility.SetDirty(pipeline);
         }
 
         static void ApplyXRSettings()

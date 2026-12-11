@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: c6d1dbe388894b3429693f72280c04e0, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1227874304
+    m_Localized: Retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817344
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817345
+    m_Localized: "Loading\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817346
+    m_Localized: Choose a server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817347
+    m_Localized: FLUMMERI signs in to your Jellyfin server.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817348
+    m_Localized: No servers are built into this copy of FLUMMERI.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817349
+    m_Localized: Add one to plan/build/flummeri-servers.json, then rebuild.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817350
+    m_Localized: Add a server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817351
+    m_Localized: Typing an address needs the headset keyboard. That isn't wired up yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817352
+    m_Localized: "Connecting to {0}\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817353
+    m_Localized: Sign in with Quick Connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817354
+    m_Localized: 'In Jellyfin on your phone or computer, open your profile, choose Quick Connect and enter this code:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817355
+    m_Localized: "Waiting for approval\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817356
+    m_Localized: That code expired before it was approved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817357
+    m_Localized: Get a new code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817358
+    m_Localized: Quick Connect is turned off on this server. Turn it on in the server's dashboard under General.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817359
+    m_Localized: Sign in with a password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817360
+    m_Localized: Password sign-in needs the headset keyboard. That isn't wired up yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817361
+    m_Localized: This library is empty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817362
+    m_Localized: Your account can't see any libraries on this server.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817363
+    m_Localized: Signed in as {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817364
+    m_Localized: Watched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817365
+    m_Localized: Couldn't reach {0}. Check the server is running and the headset is on the same network.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817366
+    m_Localized: The server didn't accept this sign-in. Sign in again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817367
+    m_Localized: The server had a problem (HTTP {0}). Try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817368
+    m_Localized: The server's answer didn't make sense. Is this a Jellyfin server?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817369
+    m_Localized: 'Something went wrong: {0}'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

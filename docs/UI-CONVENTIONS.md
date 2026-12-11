@@ -10,7 +10,9 @@ Rows marked *planned* don't exist yet; they are what to build first.
 
 - **Strings:** every user-visible string comes from the Unity Localization
   `UI` string table, keyed like `library.sort.dateAdded`. No literal text in
-  code, prefabs or scenes; text components get a `LocalizeStringEvent`.
+  code, prefabs or scenes: code-built text uses `Strings.Get`, and text in a
+  prefab or scene gets a `LocalizeStringEvent`. Names from the server (titles,
+  libraries, users) are shown as they come.
 - **Tokens:** colours, sizes, distances, durations and materials come from
   the `FlummeriTheme` ScriptableObject. No `Color` literals or magic sizes in
   scripts or prefabs. Colour is never the only signal.
@@ -60,20 +62,37 @@ Interaction Toolkit. Proposed mapping, to confirm in the headset:
 
 | Token | Use |
 |---|---|
+| `Backdrop` / `Floor` | The placeholder room behind the panels |
 | `Surface` / `SurfaceRaised` | Panels and cards |
 | `Text` / `TextMuted` | Body and secondary text |
-| `Accent` | Primary actions, focus, selection |
+| `Accent` / `AccentText` | Primary actions, focus, selection; text on them |
 | `Danger` | Destructive actions and errors |
 | `Watched` / `Progress` | Watched badge, resume bar |
-| `PanelDistance` | Default distance to a UI panel (m) |
-| `TextBody` / `TextTitle` | Text sizes (degrees) |
+| `PanelDistance` / `PanelWidth` / `PanelHeight` / `PanelDrop` | Panel placement and size (m) |
+| `TextCaption` / `TextBody` / `TextTitle` / `TextDisplay` | Text sizes (degrees) |
 | `TargetMin` | Smallest pointable target (degrees) |
+| `Spacing` / `PosterWidth` | Gaps and poster card width (degrees) |
+| `ScrollStep` | How far one thumbstick scroll step moves a list (degrees) |
 | `Transition` | Default animation duration (s) |
+
+The asset is `UI/Theme/FlummeriTheme.asset`.
 
 ## Components
 
+Panels are uGUI on world-space canvases, built in code (decision 0004).
+Canvas units are millimetres; `UiKit.Mm(degrees)` converts a token size at
+the panel's distance. In code, strings come from `Strings.Get(key, args)`
+(the `UI` table, whose source is `Localization/UI.en.csv`; run **FLUMMERI ›
+Setup › Sync UI strings from CSV** after editing it), and error messages
+from `ErrorText.For(error, server)`.
+
 | Component | Inputs | Notes |
 |---|---|---|
+| `UiKit` | theme | `Column`, `Row`, `Text(style)`, `Button(label, onClick, primary)`, `UnavailableAction(label, reason)`. Use it rather than adding raw layout groups (see 0004 on `childForceExpand`) |
+| `StatusMessage` | parent | `ShowLoading`, `ShowInfo`, `ShowError(message, onRetry, retryLabel?)`, `Hide`. Every error offers Retry |
+| `PosterCard` | item | Poster (2:3), title (2 lines), year; Watched badge (text and colour) or resume bar. `LoadPosterAsync(loader, url)` |
+| `PosterGrid` | loader, poster URL for an item | Scrolling grid keyed by item id; `Append`, `Clear`, raises `NearEnd` to load more |
+| `AppScreen` | | Base for full-panel screens: owns its objects and a cancellation token; `Run(work, onError)` sends failures to the UI |
+| `MainPanel` | theme, head camera | The world-space panel, placed once ahead of the user's gaze, never head-locked |
 | `ConfirmDialog` *planned* | title, message, confirm label, danger | Awaitable, resolves `true`/`false`; Back cancels |
 | `Toasts` *planned* | `ShowToast(message, kind)` | In view, not head-locked; errors stay until dismissed |
-| `PosterCard` *planned* | item id, image, title, watched, progress | Shared by every browser and selection prototype |

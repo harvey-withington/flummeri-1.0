@@ -36,9 +36,23 @@ adb logcat -d -s Unity:*        # look for XR_SESSION_STATE_FOCUSED and no excep
 - When nobody is wearing the headset, the session drops from FOCUSED to IDLE
   after a few seconds. That's the proximity sensor, not a crash.
 
+### In the Editor (tested 2026-12-12)
+
+The PlayMode smoke test loads `Main` signed out, asserts the server list,
+and saves what the head camera sees when `FLUMMERI_CAPTURE_DIR` is set.
+In the Editor, no XR loader runs, so the camera sits at the origin and the
+panel is placed in front of it.
+
+```powershell
+$env:FLUMMERI_CAPTURE_DIR = "$env:TEMP\flummeri-capture"   # must exist
+unity test app --mode PlayMode -o $env:TEMP\playmode.xml
+# then Read $env:TEMP\flummeri-capture\main-scene.png
+```
+
+Screens past sign-in need a session. For now, check those in the headset.
+
 Still to work out: an in-headset capture method that gives a usable
-single-eye PNG, and an Editor capture (a fixed camera rendered to a
-RenderTexture in batch mode, without -nographics).
+single-eye PNG.
 
 Never close a Unity Editor or stop an app you did not start: Harvey may have
 his own session open.

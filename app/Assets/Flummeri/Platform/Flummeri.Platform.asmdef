@@ -1,0 +1,16 @@
+{
+    "name": "Flummeri.Platform",
+    "rootNamespace": "Flummeri.Platform",
+    "references": [
+        "Flummeri.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -2,11 +2,18 @@
     "name": "Flummeri.Editor",
     "rootNamespace": "Flummeri.Editor",
     "references": [
+        "Flummeri.Core",
+        "Flummeri.Platform",
+        "Flummeri.UI",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
         "Unity.XR.Management",
         "Unity.XR.Management.Editor",
         "Unity.XR.OpenXR",
         "Unity.XR.OpenXR.Editor",
-        "Unity.InputSystem"
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

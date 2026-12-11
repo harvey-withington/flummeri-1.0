@@ -1,0 +1,28 @@
+key,en
+common.retry,Retry
+common.cancel,Cancel
+common.loading,Loading…
+servers.title,Choose a server
+servers.subtitle,FLUMMERI signs in to your Jellyfin server.
+servers.none,No servers are built into this copy of FLUMMERI.
+servers.none.hint,"Add one to plan/build/flummeri-servers.json, then rebuild."
+servers.add,Add a server
+servers.add.disabled,Typing an address needs the headset keyboard. That isn't wired up yet.
+servers.connecting,Connecting to {0}…
+quickConnect.title,Sign in with Quick Connect
+quickConnect.instructions,"In Jellyfin on your phone or computer, open your profile, choose Quick Connect and enter this code:"
+quickConnect.waiting,Waiting for approval…
+quickConnect.expired,That code expired before it was approved.
+quickConnect.newCode,Get a new code
+quickConnect.disabled,Quick Connect is turned off on this server. Turn it on in the server's dashboard under General.
+quickConnect.password,Sign in with a password
+quickConnect.password.disabled,Password sign-in needs the headset keyboard. That isn't wired up yet.
+library.empty,This library is empty.
+library.none,Your account can't see any libraries on this server.
+library.signedInAs,Signed in as {0}
+poster.watched,Watched
+errors.network,"Couldn't reach {0}. Check the server is running and the headset is on the same network."
+errors.unauthorized,The server didn't accept this sign-in. Sign in again.
+errors.server,The server had a problem (HTTP {0}). Try again.
+errors.invalidResponse,The server's answer didn't make sense. Is this a Jellyfin server?
+errors.unexpected,Something went wrong: {0}

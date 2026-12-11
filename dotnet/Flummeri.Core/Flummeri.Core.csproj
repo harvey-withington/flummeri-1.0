@@ -16,8 +16,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- AssemblyInfo.cs in there grants the tests internal access, for Unity and dotnet alike. -->
     <Compile Include="../../app/Assets/Flummeri/Core/**/*.cs" />
-    <InternalsVisibleTo Include="Flummeri.Core.Tests" />
   </ItemGroup>
 
   <ItemGroup>

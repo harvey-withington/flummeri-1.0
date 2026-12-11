@@ -1,19 +1,9 @@
 # app
 
-The Unity project. So far it holds only `Assets/Flummeri/Core` (the pure C#
-core: Jellyfin client, library queries, 3D/VR format detection) and its
-EditMode tests. These build and pass with plain `dotnet` today (see
-`dotnet/` and `npm test`). The rest of the Unity project is created in the
-first spike, as below; this file then becomes a short guide to the layout.
+The Unity project: **Unity 6.7 LTS (6000.7.0f1)**, URP, OpenXR, for Quest 3
+(see `docs/decisions/`). Open this folder in Unity Hub.
 
-## Create the project
-
-The Editor is **Unity 6.7 LTS (6000.7.0f1)**; see
-`docs/decisions/0001-unity-openxr-quest3.md`. Still open: Unity's **OpenXR
-Meta** package (`com.unity.xr.meta-openxr`, vendor-neutral) or the **Meta XR
-SDK** on top of OpenXR.
-
-Tooling on a fresh machine (Windows):
+## A fresh machine (Windows)
 
 ```powershell
 winget install Unity.UnityHub          # Hub 4 (MSIX), then sign in and activate a Personal licence
@@ -22,28 +12,33 @@ unity install 6000.7.0f1 -m android --cm --accept-eula --set-default
 winget install Google.PlatformTools    # adb on PATH
 ```
 
-1. Create the project in place, around the existing `Assets/Flummeri/`
-   (the Hub's New Project wants an empty folder, the command line doesn't):
-   `Unity.exe -batchmode -quit -createProject app`, then switch it to URP.
-2. Check the Editor has Android Build Support with OpenJDK, SDK and NDK
-   (installed by the command above).
-3. Packages: OpenXR Plugin + the Meta feature chosen above, XR Composition
-   Layers, XR Interaction Toolkit, Input System, Localization, TextMeshPro,
-   Test Framework, and `com.unity.nuget.newtonsoft-json` (Core reads JSON
-   with it; `Core/link.xml` keeps IL2CPP from stripping the DTOs).
-4. Player settings for Android: IL2CPP, ARM64 only, Vulkan, OpenXR with the
-   Meta Quest feature group, Quest 3 as the target device.
-5. **Cleartext HTTP:** the Jellyfin server is LAN / Tailscale only and plain
-   HTTP. Allow it for those hosts only, with an Android
-   `network_security_config.xml` (in `Assets/Plugins/Android/`), not a blanket
-   "allow HTTP everywhere".
-6. Add the other assemblies below, each with a `csc.rsp` holding
-   `-nullable:enable`, as Core's has.
-7. Add an Editor `BuildScript.BuildQuest` and `scripts/unity.mjs`, then add
-   the Unity side to the root `package.json` scripts (the `//` note there
-   lists them) and the `run-app` skill.
-8. Start the `UI` string table, the `FlummeriTheme` tokens, `ConfirmDialog`
-   and toasts on day one; see `docs/UI-CONVENTIONS.md`.
+Everything else is committed: packages, project settings, the TextMeshPro
+essentials, the XR Interaction Toolkit Starter Assets and the generated
+scene. The **FLUMMERI** menu (and `-executeMethod` in batch mode) holds the
+tools that made them, to rerun after a package upgrade:
+
+| Menu | Method | Does |
+|---|---|---|
+| Apply Quest project settings | `Flummeri.Editor.QuestProjectSetup.Apply` | Android, IL2CPP, ARM64, Vulkan, min API 32, OpenXR with the Meta Quest features, HTTP allowed |
+| Build development APK | `Flummeri.Editor.QuestBuild.Development` | Applies the settings, then builds `Builds/Android/flummeri.apk` |
+| Generate main scene | `Flummeri.Editor.MainSceneBuilder.Generate` | `Scenes/Main.unity`: XR rig, event system, room, app |
+| Setup › Sync UI strings from CSV | `Flummeri.Editor.StringTableSync.Sync` | Makes the `UI` string table match `Localization/UI.en.csv` |
+| Setup › Import … | `Flummeri.Editor.ProjectBootstrap.*` | TextMeshPro essentials, XRI Starter Assets |
+
+## Servers and plain HTTP
+
+The Jellyfin server is LAN / Tailscale only, on plain HTTP, and its address
+is private. So the server list lives in the private `plan/` repo at
+`plan/build/flummeri-servers.json`:
+
+```json
+{ "servers": [ { "name": "Home", "url": "http://192.0.2.10:8096" } ] }
+```
+
+At build time `AndroidServerConfig` copies it into the APK's assets, and
+writes an Android network security config that allows cleartext to those
+hosts only. In the Editor the app reads the file straight from `plan/`.
+Without it the app builds and runs, offering no servers.
 
 ## Layout
 
@@ -51,22 +46,24 @@ winget install Google.PlatformTools    # adb on PATH
 app/Assets/Flummeri/
   Core/            Flummeri.Core: pure C# 9, no UnityEngine (noEngineReferences)
     Jellyfin/      HTTP seam, auth header, client, DTOs, Quick Connect flow
-    Library/       models, item queries: sorting, filtering, paging
+    Library/       models, item queries, the paging library browser
     Formats/       3D/VR format: filename detection, resolver (decision 0002)
-    Playback/      playback state and Jellyfin reporting (start/progress/stop)
-  Platform/        Flummeri.Platform: Unity-side adapters for Core's interfaces
-                   (UnityWebRequest transport, storage, image cache, video player)
-  Rendering/       stereo and 180/360 projection
-  UI/              Flummeri.UI: views, presenters, shared components, Theme
-  Cinema/          environments, seating, film-reactive lighting
-  Selection/       the 3D film-picking prototypes, one folder each
-  Localization/    string tables
-  Scenes/
-  Editor/          build script and editor tools
+    Session/       saved session and device id, over the Storage/ seam
+    Servers/       the bundled server list
+  Platform/        Flummeri.Platform: UnityWebRequest transport, PlayerPrefs
+                   store, poster image loader, bundled server list
+  UI/              Flummeri.UI: theme, strings, widgets, components, screens,
+                   App/ (FlummeriApp starts the app and moves between screens)
+  Localization/    UI.en.csv (source), the UI string table, locale, settings
+  Scenes/          Main.unity (generated)
+  Editor/          build, settings, scene and string tools
   Tests/
     EditMode/      Core tests (NUnit 3): run in Unity and by `npm test`
-    PlayMode/      UI and integration smoke tests
+    PlayMode/      scene smoke test with an optional screenshot
 ```
+
+Still to come: `Rendering/` (stereo and 180/360), `Cinema/`, `Selection/`
+(one folder per prototype) and `Core/Playback/`.
 
 Core targets what Unity 6 compiles: C# 9 on .NET Standard 2.1. So no
 file-scoped namespaces, global usings or `required`; records need the

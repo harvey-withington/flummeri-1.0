@@ -1,0 +1,21 @@
+{
+    "name": "Flummeri.UI",
+    "rootNamespace": "Flummeri.UI",
+    "references": [
+        "Flummeri.Core",
+        "Flummeri.Platform",
+        "Unity.TextMeshPro",
+        "Unity.Localization",
+        "Unity.ResourceManager",
+        "Unity.XR.Interaction.Toolkit"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

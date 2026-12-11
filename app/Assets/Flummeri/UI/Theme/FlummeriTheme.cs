@@ -1,0 +1,80 @@
+using UnityEngine;
+
+namespace Flummeri.UI.Theme
+{
+    /// <summary>
+    /// The design tokens (docs/UI-CONVENTIONS.md). Sizes of text and targets
+    /// are degrees of visual angle; <see cref="Millimetres"/> turns them into
+    /// canvas units at the panel's distance, so they read the same at any
+    /// distance. Tune values in the headset.
+    /// </summary>
+    [CreateAssetMenu(menuName = "FLUMMERI/Theme", fileName = "FlummeriTheme")]
+    public sealed class FlummeriTheme : ScriptableObject
+    {
+        [Header("Colours")]
+        [SerializeField] private Color _backdrop = new Color(0.06f, 0.05f, 0.08f);
+        [SerializeField] private Color _floor = new Color(0.12f, 0.1f, 0.14f);
+        [SerializeField] private Color _surface = new Color(0.11f, 0.1f, 0.14f, 0.96f);
+        [SerializeField] private Color _surfaceRaised = new Color(0.19f, 0.17f, 0.24f);
+        [SerializeField] private Color _text = new Color(0.96f, 0.94f, 0.92f);
+        [SerializeField] private Color _textMuted = new Color(0.66f, 0.63f, 0.7f);
+        [SerializeField] private Color _accent = new Color(0.9f, 0.27f, 0.45f);
+        [SerializeField] private Color _accentText = Color.white;
+        [SerializeField] private Color _danger = new Color(0.95f, 0.42f, 0.35f);
+        [SerializeField] private Color _watched = new Color(0.36f, 0.75f, 0.45f);
+        [SerializeField] private Color _progress = new Color(0.98f, 0.8f, 0.3f);
+
+        [Header("Placement (metres)")]
+        [SerializeField] private float _panelDistance = 2f;
+        [SerializeField] private float _panelWidth = 2.2f;
+        [SerializeField] private float _panelHeight = 1.35f;
+        [SerializeField] private float _panelDrop = 0.15f;
+
+        [Header("Sizes (degrees of visual angle)")]
+        [SerializeField] private float _textCaption = 0.75f;
+        [SerializeField] private float _textBody = 1f;
+        [SerializeField] private float _textTitle = 1.7f;
+        [SerializeField] private float _textDisplay = 4.5f;
+        [SerializeField] private float _targetMin = 2f;
+        [SerializeField] private float _spacing = 0.7f;
+        [SerializeField] private float _posterWidth = 6.5f;
+        [Tooltip("How far one thumbstick scroll step moves a list.")]
+        [SerializeField] private float _scrollStep = 0.8f;
+
+        [Header("Motion (seconds)")]
+        [SerializeField] private float _transition = 0.2f;
+
+        public Color Backdrop => _backdrop;
+        public Color Floor => _floor;
+        public Color Surface => _surface;
+        public Color SurfaceRaised => _surfaceRaised;
+        public Color Text => _text;
+        public Color TextMuted => _textMuted;
+        public Color Accent => _accent;
+        public Color AccentText => _accentText;
+        public Color Danger => _danger;
+        public Color Watched => _watched;
+        public Color Progress => _progress;
+
+        public float PanelDistance => _panelDistance;
+        public float PanelWidth => _panelWidth;
+        public float PanelHeight => _panelHeight;
+
+        /// <summary>How far below eye level the panel's centre sits (m).</summary>
+        public float PanelDrop => _panelDrop;
+
+        public float TextCaption => _textCaption;
+        public float TextBody => _textBody;
+        public float TextTitle => _textTitle;
+        public float TextDisplay => _textDisplay;
+        public float TargetMin => _targetMin;
+        public float Spacing => _spacing;
+        public float PosterWidth => _posterWidth;
+        public float ScrollStep => _scrollStep;
+        public float Transition => _transition;
+
+        /// <summary>Canvas units (mm) for a size in degrees, seen at the panel's distance.</summary>
+        public float Millimetres(float degrees) =>
+            2f * _panelDistance * Mathf.Tan(degrees * 0.5f * Mathf.Deg2Rad) * 1000f;
+    }
+}

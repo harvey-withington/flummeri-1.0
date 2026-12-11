@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: c6d1dbe388894b3429693f72280c04e0
+  m_Entries:
+  - m_Id: 1227874304
+    m_Key: common.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817344
+    m_Key: common.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817345
+    m_Key: common.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817346
+    m_Key: servers.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817347
+    m_Key: servers.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817348
+    m_Key: servers.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817349
+    m_Key: servers.none.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817350
+    m_Key: servers.add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817351
+    m_Key: servers.add.disabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817352
+    m_Key: servers.connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817353
+    m_Key: quickConnect.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817354
+    m_Key: quickConnect.instructions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817355
+    m_Key: quickConnect.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817356
+    m_Key: quickConnect.expired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817357
+    m_Key: quickConnect.newCode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817358
+    m_Key: quickConnect.disabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817359
+    m_Key: quickConnect.password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817360
+    m_Key: quickConnect.password.disabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817361
+    m_Key: library.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817362
+    m_Key: library.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817363
+    m_Key: library.signedInAs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817364
+    m_Key: poster.watched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817365
+    m_Key: errors.network
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817366
+    m_Key: errors.unauthorized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817367
+    m_Key: errors.server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817368
+    m_Key: errors.invalidResponse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1269817369
+    m_Key: errors.unexpected
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4089480934579765272
+  references:
+    version: 2
+    RefIds:
+    - rid: 4089480934579765272
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797016024967

@@ -6,9 +6,11 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Flummeri/Smoke/HelloHeadset.unity
-    guid: 949a31729803da7438797f9b2994df55
+    path: Assets/Flummeri/Scenes/Main.unity
+    guid: 42801a026aeb200488364d2e3afaa1ae
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: ad6994a9dc8f7ec4593f3d3f430016da, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: 14047152b1be22148ad39a70d09b9539, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 9b480061bca8ff048b026da2c0e4c341, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: d15b3ab559ef7964aa0281a9f33782f3, type: 2}

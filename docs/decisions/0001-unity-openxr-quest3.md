@@ -25,8 +25,8 @@ support it yet, dropping to 6.3 LTS is cheap while the project is still a
 spike.
 
 Still open, to settle in the first spikes and record here or in a new
-record: Unity's OpenXR Meta package versus the Meta XR SDK; uGUI versus UI Toolkit for world-space panels; and the video player,
-proposed in 0003.
+record: Unity's OpenXR Meta package versus the Meta XR SDK, and the video
+player, proposed in 0003. uGUI versus UI Toolkit is settled in 0004 (uGUI).
 
 ## Consequences
 
