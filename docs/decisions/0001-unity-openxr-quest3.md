@@ -25,10 +25,8 @@ support it yet, dropping to 6.3 LTS is cheap while the project is still a
 spike.
 
 Still open, to settle in the first spikes and record here or in a new
-record: Unity's OpenXR Meta package versus the Meta XR SDK; uGUI versus UI Toolkit for world-space panels; and the video player
-(AVPro Video, an ExoPlayer/Media3 bridge like prism-vr's, or Unity's
-VideoPlayer), chosen on hardware decoding of HEVC, AV1 and 8K, seeking,
-audio track choice, cost and licence.
+record: Unity's OpenXR Meta package versus the Meta XR SDK; uGUI versus UI Toolkit for world-space panels; and the video player,
+proposed in 0003.
 
 ## Consequences
 

@@ -83,8 +83,14 @@ npm run check
 npm test
 ```
 
-- Core logic gets EditMode tests (Unity Test Framework). Format detection
-  gets a table of real filenames from the libraries.
+- Core logic gets EditMode tests (NUnit 3, in `app/Assets/Flummeri/Tests/
+  EditMode/`). `npm test` runs them with plain `dotnet` through the
+  projects in `dotnet/`, which compile the same files; Unity runs them too.
+  Keep them free of UnityEngine so both work. Format detection is tested
+  with synthetic names built from the tokens the real libraries use, never
+  real titles (the repo is public).
+- Core is C# 9 on .NET Standard 2.1, what Unity 6 compiles; `npm run
+  check` builds it that way with warnings as errors.
 - Shared UI components get a PlayMode smoke test that renders real data and
   asserts the text a user relies on.
 - A UI or rendering change is not done until it has been seen: use the

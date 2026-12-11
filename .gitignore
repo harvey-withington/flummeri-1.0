@@ -66,3 +66,7 @@ desktop.ini
 
 # Private planning scratchpad (a separate repo)
 /plan/
+
+# .NET build output (dotnet/ builds Flummeri.Core outside Unity)
+/dotnet/**/bin/
+/dotnet/**/obj/

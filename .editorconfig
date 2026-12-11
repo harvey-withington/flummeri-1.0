@@ -14,7 +14,8 @@ indent_size = 4
 [*.cs]
 csharp_new_line_before_open_brace = all
 csharp_prefer_braces = true:suggestion
-csharp_style_namespace_declarations = file_scoped:suggestion
+# Unity 6 compiles C# 9: no file-scoped namespaces.
+csharp_style_namespace_declarations = block_scoped:suggestion
 dotnet_sort_system_directives_first = true
 # Private fields: _camelCase
 dotnet_naming_rule.private_fields.symbols = private_fields

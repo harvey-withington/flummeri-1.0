@@ -1,0 +1,36 @@
+# Runs the root npm scripts on every push and pull request to main. Today
+# they build and test Flummeri.Core (the Unity project's pure C# assembly)
+# with plain dotnet, which needs no Unity licence. Building the Unity
+# project itself in CI would need a Unity licence in the repo's secrets
+# (GameCI); until then that runs locally.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check
+        run: npm run check
+
+      - name: Test
+        run: npm test

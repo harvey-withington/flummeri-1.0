@@ -1,0 +1,5 @@
+<!-- IL2CPP strips code it can't see being used. Newtonsoft.Json creates
+     Core's DTOs by reflection, so keep the whole assembly. -->
+<linker>
+    <assembly fullname="Flummeri.Core" preserve="all" />
+</linker>

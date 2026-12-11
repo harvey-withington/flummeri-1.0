@@ -1,0 +1,28 @@
+<!--
+  Builds the Unity project's Flummeri.Core assembly outside Unity, from the
+  same source files, so its tests run with plain `dotnet test` (no Unity
+  licence, fast, CI-friendly). The language level and target match what
+  Unity 6 compiles: C# 9 on .NET Standard 2.1.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>Flummeri.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../app/Assets/Flummeri/Core/**/*.cs" />
+    <InternalsVisibleTo Include="Flummeri.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Unity side: the com.unity.nuget.newtonsoft-json package (13.0.x). -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+
+// Wire shapes from the Jellyfin 12.4 OpenAPI spec, cut down to the fields
+// FLUMMERI reads. Newtonsoft.Json fills them by reflection (see link.xml).
+// They stay internal: the rest of the app sees the models in Library/.
+namespace Flummeri.Core.Jellyfin.Dto
+{
+    internal sealed class PublicSystemInfoDto
+    {
+        public string? Id { get; set; }
+
+        public string? ServerName { get; set; }
+
+        public string? Version { get; set; }
+    }
+
+    internal sealed class QuickConnectResultDto
+    {
+        public bool Authenticated { get; set; }
+
+        public string Secret { get; set; } = string.Empty;
+
+        public string Code { get; set; } = string.Empty;
+    }
+
+    internal sealed class AuthenticationResultDto
+    {
+        public UserDto? User { get; set; }
+
+        public string? AccessToken { get; set; }
+
+        public string? ServerId { get; set; }
+    }
+
+    internal sealed class UserDto
+    {
+        public string Id { get; set; } = string.Empty;
+
+        public string? Name { get; set; }
+    }
+
+    internal sealed class BaseItemDtoQueryResult
+    {
+        public List<BaseItemDto> Items { get; set; } = new List<BaseItemDto>();
+
+        public int TotalRecordCount { get; set; }
+
+        public int StartIndex { get; set; }
+    }
+
+    internal sealed class BaseItemDto
+    {
+        public string Id { get; set; } = string.Empty;
+
+        public string? Name { get; set; }
+
+        public string? Type { get; set; }
+
+        public string? CollectionType { get; set; }
+
+        public int? ProductionYear { get; set; }
+
+        public DateTimeOffset? PremiereDate { get; set; }
+
+        public DateTimeOffset? DateCreated { get; set; }
+
+        public float? CommunityRating { get; set; }
+
+        public long? RunTimeTicks { get; set; }
+
+        public string? Path { get; set; }
+
+        public string? Video3DFormat { get; set; }
+
+        public string? SeriesId { get; set; }
+
+        public string? SeriesName { get; set; }
+
+        public string? SeasonId { get; set; }
+
+        public int? IndexNumber { get; set; }
+
+        public int? ParentIndexNumber { get; set; }
+
+        public int? ChildCount { get; set; }
+
+        public double? PrimaryImageAspectRatio { get; set; }
+
+        public Dictionary<string, string>? ImageTags { get; set; }
+
+        public List<string>? Genres { get; set; }
+
+        public UserItemDataDto? UserData { get; set; }
+    }
+
+    internal sealed class UserItemDataDto
+    {
+        public bool Played { get; set; }
+
+        public long PlaybackPositionTicks { get; set; }
+
+        public double? PlayedPercentage { get; set; }
+
+        public int? UnplayedItemCount { get; set; }
+
+        public bool IsFavorite { get; set; }
+    }
+}

@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Flummeri.Core.Jellyfin.Dto;
+using Flummeri.Core.Library;
+using Newtonsoft.Json;
+
+namespace Flummeri.Core.Jellyfin
+{
+    /// <summary>
+    /// The Jellyfin REST calls FLUMMERI makes, written against the server's
+    /// 12.4 OpenAPI spec. Immutable: signing in returns a session, and
+    /// <see cref="WithSession"/> gives a client that sends its token.
+    /// </summary>
+    /// <remarks>
+    /// Awaits here deliberately don't use ConfigureAwait(false): the Unity
+    /// transport must be called from the main thread, so continuations stay
+    /// on the caller's context.
+    /// </remarks>
+    public sealed class JellyfinClient
+    {
+        private static readonly JsonSerializerSettings JsonSettings = new JsonSerializerSettings
+        {
+            MissingMemberHandling = MissingMemberHandling.Ignore,
+            NullValueHandling = NullValueHandling.Ignore,
+            DateParseHandling = DateParseHandling.DateTimeOffset,
+        };
+
+        private readonly ClientInfo _client;
+        private readonly IHttpTransport _transport;
+
+        public JellyfinClient(Uri serverUrl, ClientInfo client, IHttpTransport transport, AuthSession? session = null)
+        {
+            ServerUrl = serverUrl ?? throw new ArgumentNullException(nameof(serverUrl));
+            _client = client ?? throw new ArgumentNullException(nameof(client));
+            _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+            Session = session;
+        }
+
+        public Uri ServerUrl { get; }
+
+        public AuthSession? Session { get; }
+
+        public JellyfinClient WithSession(AuthSession session) => new JellyfinClient(ServerUrl, _client, _transport, session);
+
+        public async Task<ServerInfo> GetServerInfoAsync(CancellationToken cancellationToken)
+        {
+            var dto = await SendAsync<PublicSystemInfoDto>(HttpVerb.Get, "System/Info/Public", null, null, cancellationToken);
+            if (dto.Id == null || dto.Version == null)
+            {
+                throw new JellyfinException(JellyfinErrorKind.InvalidResponse, "This doesn't look like a Jellyfin server.");
+            }
+
+            return new ServerInfo(dto.Id, dto.ServerName ?? string.Empty, dto.Version);
+        }
+
+        public Task<bool> IsQuickConnectEnabledAsync(CancellationToken cancellationToken) =>
+            SendAsync<bool>(HttpVerb.Get, "QuickConnect/Enabled", null, null, cancellationToken);
+
+        internal Task<QuickConnectResultDto> InitiateQuickConnectAsync(CancellationToken cancellationToken) =>
+            SendAsync<QuickConnectResultDto>(HttpVerb.Post, "QuickConnect/Initiate", null, null, cancellationToken);
+
+        internal Task<QuickConnectResultDto> GetQuickConnectStateAsync(string secret, CancellationToken cancellationToken) =>
+            SendAsync<QuickConnectResultDto>(HttpVerb.Get, "QuickConnect/Connect", Params(("secret", secret)), null, cancellationToken);
+
+        public async Task<AuthSession> AuthenticateWithQuickConnectAsync(string secret, CancellationToken cancellationToken)
+        {
+            var result = await SendAsync<AuthenticationResultDto>(
+                HttpVerb.Post, "Users/AuthenticateWithQuickConnect", null, new { Secret = secret }, cancellationToken);
+            return ToSession(result);
+        }
+
+        public async Task<AuthSession> AuthenticateByNameAsync(string userName, string password, CancellationToken cancellationToken)
+        {
+            var result = await SendAsync<AuthenticationResultDto>(
+                HttpVerb.Post, "Users/AuthenticateByName", null, new { Username = userName.Trim(), Pw = password }, cancellationToken);
+            return ToSession(result);
+        }
+
+        public async Task<IReadOnlyList<MediaLibrary>> GetLibrariesAsync(CancellationToken cancellationToken)
+        {
+            var session = RequireSession();
+            var result = await SendAsync<BaseItemDtoQueryResult>(
+                HttpVerb.Get, "UserViews", Params(("userId", session.UserId)), null, cancellationToken);
+            return result.Items.Select(DtoMapper.ToLibrary).ToArray();
+        }
+
+        public async Task<ItemPage> GetItemsAsync(ItemQuery query, CancellationToken cancellationToken)
+        {
+            var session = RequireSession();
+            var parameters = Params(("userId", session.UserId)).Concat(query.ToParameters());
+            var result = await SendAsync<BaseItemDtoQueryResult>(HttpVerb.Get, "Items", parameters, null, cancellationToken);
+            return DtoMapper.ToPage(result);
+        }
+
+        public async Task<ItemPage> GetSeasonsAsync(string seriesId, CancellationToken cancellationToken)
+        {
+            var session = RequireSession();
+            var result = await SendAsync<BaseItemDtoQueryResult>(
+                HttpVerb.Get,
+                $"Shows/{Uri.EscapeDataString(seriesId)}/Seasons",
+                Params(("userId", session.UserId), ("isMissing", "false"), ("enableUserData", "true"),
+                    ("fields", ItemQuery.ListFields)),
+                null,
+                cancellationToken);
+            return DtoMapper.ToPage(result);
+        }
+
+        /// <summary>One season's episodes; fetched per season so long series stay quick.</summary>
+        public async Task<ItemPage> GetEpisodesAsync(string seriesId, string seasonId, CancellationToken cancellationToken)
+        {
+            var session = RequireSession();
+            var result = await SendAsync<BaseItemDtoQueryResult>(
+                HttpVerb.Get,
+                $"Shows/{Uri.EscapeDataString(seriesId)}/Episodes",
+                Params(("userId", session.UserId), ("seasonId", seasonId), ("isMissing", "false"),
+                    ("enableUserData", "true"), ("fields", ItemQuery.ListFields + ",Overview")),
+                null,
+                cancellationToken);
+            return DtoMapper.ToPage(result);
+        }
+
+        public async Task<ItemPage> GetContinueWatchingAsync(int limit, CancellationToken cancellationToken)
+        {
+            var session = RequireSession();
+            var result = await SendAsync<BaseItemDtoQueryResult>(
+                HttpVerb.Get,
+                "UserItems/Resume",
+                Params(("userId", session.UserId), ("limit", Invariant(limit)),
+                    ("includeItemTypes", "Movie,Episode,Video"), ("enableUserData", "true"),
+                    ("fields", ItemQuery.ListFields)),
+                null,
+                cancellationToken);
+            return DtoMapper.ToPage(result);
+        }
+
+        public async Task<ItemPage> GetNextUpAsync(int limit, CancellationToken cancellationToken)
+        {
+            var session = RequireSession();
+            var result = await SendAsync<BaseItemDtoQueryResult>(
+                HttpVerb.Get,
+                "Shows/NextUp",
+                Params(("userId", session.UserId), ("limit", Invariant(limit)), ("enableResumable", "false"),
+                    ("enableUserData", "true"), ("fields", ItemQuery.ListFields)),
+                null,
+                cancellationToken);
+            return DtoMapper.ToPage(result);
+        }
+
+        /// <summary>
+        /// A poster URL at the height it will be drawn. Jellyfin serves images
+        /// without a token; the tag makes the URL change when the image does,
+        /// so it can be cached by URL.
+        /// </summary>
+        public Uri GetPrimaryImageUrl(string itemId, string? imageTag, int fillHeight, int quality = 90) =>
+            BuildUri(
+                $"Items/{Uri.EscapeDataString(itemId)}/Images/Primary",
+                Params(("fillHeight", Invariant(fillHeight)), ("quality", Invariant(quality)))
+                    .Concat(imageTag == null ? Enumerable.Empty<KeyValuePair<string, string>>() : Params(("tag", imageTag!))));
+
+        private AuthSession RequireSession() =>
+            Session ?? throw new InvalidOperationException("Sign in before calling this.");
+
+        private static AuthSession ToSession(AuthenticationResultDto result)
+        {
+            if (result.User == null || string.IsNullOrEmpty(result.AccessToken) || string.IsNullOrEmpty(result.ServerId))
+            {
+                throw new JellyfinException(JellyfinErrorKind.InvalidResponse, "Sign-in answer was incomplete.");
+            }
+
+            return new AuthSession(result.ServerId!, result.User.Id, result.User.Name ?? string.Empty, result.AccessToken!);
+        }
+
+        private async Task<T> SendAsync<T>(
+            HttpVerb verb,
+            string path,
+            IEnumerable<KeyValuePair<string, string>>? query,
+            object? body,
+            CancellationToken cancellationToken)
+        {
+            var headers = new Dictionary<string, string>
+            {
+                [AuthorizationHeader.Name] = AuthorizationHeader.Build(_client, Session?.AccessToken),
+                ["Accept"] = "application/json",
+            };
+            var json = body == null ? null : JsonConvert.SerializeObject(body, JsonSettings);
+            var request = new HttpRequest(verb, BuildUri(path, query), headers, json);
+
+            HttpResponse response;
+            try
+            {
+                response = await _transport.SendAsync(request, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                throw new JellyfinException(JellyfinErrorKind.Network, $"Couldn't reach {ServerUrl.Host}.", null, e);
+            }
+
+            if (!response.IsSuccess)
+            {
+                throw ErrorFor(response.StatusCode, path);
+            }
+
+            try
+            {
+                var value = JsonConvert.DeserializeObject<T>(response.Body, JsonSettings);
+                if (value == null)
+                {
+                    throw new JsonSerializationException("Empty body.");
+                }
+
+                return value;
+            }
+            catch (JsonException e)
+            {
+                throw new JellyfinException(
+                    JellyfinErrorKind.InvalidResponse, $"Couldn't read the answer from {path}.", response.StatusCode, e);
+            }
+        }
+
+        private static JellyfinException ErrorFor(int status, string path)
+        {
+            var kind = status == 401 || status == 403 ? JellyfinErrorKind.Unauthorized
+                : status == 404 ? JellyfinErrorKind.NotFound
+                : JellyfinErrorKind.Server;
+            return new JellyfinException(kind, $"{path} returned HTTP {status}.", status);
+        }
+
+        private Uri BuildUri(string path, IEnumerable<KeyValuePair<string, string>>? query)
+        {
+            var url = ServerUrl.AbsoluteUri.TrimEnd('/') + "/" + path;
+            var pairs = query?.Select(p => Uri.EscapeDataString(p.Key) + "=" + Uri.EscapeDataString(p.Value)).ToArray();
+            return new Uri(pairs == null || pairs.Length == 0 ? url : url + "?" + string.Join("&", pairs));
+        }
+
+        private static IEnumerable<KeyValuePair<string, string>> Params(params (string Key, string Value)[] pairs) =>
+            pairs.Select(p => new KeyValuePair<string, string>(p.Key, p.Value));
+
+        private static string Invariant(int value) => value.ToString(CultureInfo.InvariantCulture);
+    }
+}
