@@ -97,6 +97,55 @@ namespace Flummeri.Core.Jellyfin
             return DtoMapper.ToPage(result);
         }
 
+        /// <summary>
+        /// What a library's filters can offer: the genres, years, parental ratings,
+        /// tags, studios and languages its items (of the kinds it lists) have.
+        /// </summary>
+        public async Task<FilterOptions> GetFilterOptionsAsync(MediaLibrary library, CancellationToken cancellationToken)
+        {
+            var session = RequireSession();
+            var query = ItemQuery.ForLibrary(library);
+            var scope = Params(("userId", session.UserId), ("parentId", library.Id)).ToList();
+            if (query.Kinds.Count > 0)
+            {
+                scope.AddRange(Params(("includeItemTypes", string.Join(",", query.Kinds))));
+            }
+
+            var legacy = await SendAsync<QueryFiltersLegacyDto>(HttpVerb.Get, "Items/Filters", scope, null, cancellationToken);
+            var current = await SendAsync<QueryFiltersDto>(
+                HttpVerb.Get, "Items/Filters2", scope.Concat(Params(("recursive", "true"))), null, cancellationToken);
+            var studios = await SendAsync<BaseItemDtoQueryResult>(
+                HttpVerb.Get, "Studios", scope.Concat(Params(("enableImages", "false"))), null, cancellationToken);
+
+            return new FilterOptions
+            {
+                Genres = Names(legacy.Genres),
+                Years = (legacy.Years ?? new List<int>()).Distinct().OrderByDescending(y => y).ToArray(),
+                ParentalRatings = Names(legacy.OfficialRatings),
+                Tags = Names(legacy.Tags),
+                Studios = Names(studios.Items.Select(s => s.Name)),
+                AudioLanguages = Languages(current.AudioLanguages),
+                SubtitleLanguages = Languages(current.SubtitleLanguages),
+            };
+        }
+
+        private static string[] Names(IEnumerable<string?>? names) =>
+            (names ?? Enumerable.Empty<string?>())
+                .Where(n => !string.IsNullOrWhiteSpace(n))
+                .Select(n => n!)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase)
+                .ToArray();
+
+        private static LanguageOption[] Languages(IEnumerable<NameValuePairDto>? pairs) =>
+            (pairs ?? Enumerable.Empty<NameValuePairDto>())
+                .Where(p => !string.IsNullOrWhiteSpace(p.Value))
+                .Select(p => new LanguageOption(string.IsNullOrWhiteSpace(p.Name) ? p.Value! : p.Name!, p.Value!))
+                .GroupBy(l => l.Code, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .OrderBy(l => l.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToArray();
+
         public async Task<ItemPage> GetSeasonsAsync(string seriesId, CancellationToken cancellationToken)
         {
             var session = RequireSession();

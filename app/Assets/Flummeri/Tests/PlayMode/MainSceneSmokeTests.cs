@@ -4,9 +4,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Flummeri.Core.Library;
 using Flummeri.Core.Preferences;
 using Flummeri.Core.Storage;
 using Flummeri.UI.App;
+using Flummeri.UI.Browse;
 using Flummeri.UI.Settings;
 using Flummeri.UI.Theme;
 using Flummeri.UI.Widgets;
@@ -15,78 +17,104 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Flummeri.PlayMode.Tests
 {
     /// <summary>
     /// Loads the app's scene signed out, checks the first screen says what the
     /// user needs, and saves what the head camera sees to $FLUMMERI_CAPTURE_DIR
-    /// (main-scene.png, settings.png; when set) for a visual check. Screens past
-    /// sign-in are built straight into the panel.
+    /// (main-scene.png, settings.png, library-toolbar.png, library-menu.png;
+    /// when set) for a visual check. Screens past sign-in are built straight
+    /// into the panel.
     /// </summary>
     public sealed class MainSceneSmokeTests
     {
         private const string SessionKey = "flummeri.session";
 
+        private string _savedSession = string.Empty;
+
+        [SetUp]
+        public void SignOut()
+        {
+            _savedSession = PlayerPrefs.GetString(SessionKey, string.Empty);
+            PlayerPrefs.DeleteKey(SessionKey);
+        }
+
+        [TearDown]
+        public void RestoreSession()
+        {
+            if (_savedSession.Length > 0)
+            {
+                PlayerPrefs.SetString(SessionKey, _savedSession);
+            }
+        }
+
         [UnityTest]
         public IEnumerator Signed_out_start_shows_the_server_list()
         {
-            var savedSession = PlayerPrefs.GetString(SessionKey, string.Empty);
-            PlayerPrefs.DeleteKey(SessionKey);
-            try
-            {
-                yield return LoadSignedOut();
-                Capture("main-scene.png");
-                Assert.That(Texts(), Does.Contain("Choose a server"));
-                Assert.That(Texts(), Does.Contain("Add a server"), "The unavailable action stays visible.");
-            }
-            finally
-            {
-                if (savedSession.Length > 0)
-                {
-                    PlayerPrefs.SetString(SessionKey, savedSession);
-                }
-            }
+            yield return LoadSignedOut();
+            Capture("main-scene.png");
+            Assert.That(Texts(), Does.Contain("Choose a server"));
+            Assert.That(Texts(), Does.Contain("Add a server"), "The unavailable action stays visible.");
         }
 
         [UnityTest]
         public IEnumerator Settings_show_the_picture_styles_and_where_to_set_the_audio_language()
         {
-            var savedSession = PlayerPrefs.GetString(SessionKey, string.Empty);
-            PlayerPrefs.DeleteKey(SessionKey);
-            try
-            {
-                yield return LoadSignedOut();
-                var panel = UnityEngine.Object.FindFirstObjectByType<MainPanel>();
-                foreach (Transform screen in panel.Content)
-                {
-                    screen.gameObject.SetActive(false);
-                }
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            var settings = new UserSettings(new PreferencesStore(new MemoryStore()), "server", "user");
+            settings.Change(p => p.WithTaste(p.Taste with { Contrast = 0.3f }));
+            var page = new SettingsPage(kit, content, settings);
+            UiKit.Stretch(page.Root);
+            yield return new WaitForSeconds(0.5f);
+            Capture("settings.png");
 
-#if UNITY_EDITOR
-                var theme = UnityEditor.AssetDatabase.LoadAssetAtPath<FlummeriTheme>("Assets/Flummeri/UI/Theme/FlummeriTheme.asset");
-#else
-                Assert.Ignore("The theme asset is loaded through the Editor.");
-                FlummeriTheme theme = null!;
-#endif
-                var settings = new UserSettings(new PreferencesStore(new MemoryStore()), "server", "user");
-                settings.Change(p => p.WithTaste(p.Taste with { Contrast = 0.3f }));
-                var page = new SettingsPage(new UiKit(theme), panel.Content, settings);
-                UiKit.Stretch(page.Root);
-                yield return new WaitForSeconds(0.5f);
-                Capture("settings.png");
+            Assert.That(Texts(), Is.SupersetOf(new[] { "Soft", "Standard", "Punchy", "Custom", "+30%" }));
+            Assert.That(Texts(), Does.Contain("Tune new films automatically: On"));
+            Assert.That(Texts().Any(t => t.StartsWith("Set it in Jellyfin")), "Where to change the audio language is shown.");
+        }
 
-                Assert.That(Texts(), Is.SupersetOf(new[] { "Soft", "Standard", "Punchy", "Custom", "+30%" }));
-                Assert.That(Texts(), Does.Contain("Tune new films automatically: On"));
-                Assert.That(Texts().Any(t => t.StartsWith("Set it in Jellyfin")), "Where to change the audio language is shown.");
-            }
-            finally
+        [UnityTest]
+        public IEnumerator Library_toolbar_menus_pick_filters_and_count_them()
+        {
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            var browse = kit.Column("Browse", content);
+            UiKit.Stretch(browse);
+            var results = kit.Column("Results", browse);
+            results.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
+            var toolbar = new LibraryToolbar(kit, browse, results);
+            toolbar.Root.SetAsFirstSibling();
+            var views = new List<LibraryView>();
+            toolbar.Changed += views.Add;
+            toolbar.Show(LibraryView.Default, shows: false);
+            toolbar.ShowOptions(FilterOptions.Empty with
             {
-                if (savedSession.Length > 0)
-                {
-                    PlayerPrefs.SetString(SessionKey, savedSession);
-                }
-            }
+                Genres = new[] { "Animation", "Comedy", "Documentary", "Drama", "Science Fiction", "Thriller" },
+                Years = new[] { 2024, 2023, 1999 },
+            });
+            yield return new WaitForSeconds(0.3f);
+            Capture("library-toolbar.png");
+            Assert.That(Texts(), Is.SupersetOf(new[] { "Sort: Date added", "Status", "Genres", "Years", "More filters", "A–Z" }));
+
+            Press("Genres");
+            yield return null;
+            Press("Drama");
+            Press("Science Fiction");
+            yield return new WaitForSeconds(0.3f);
+            Capture("library-menu.png");
+
+            Assert.That(Texts(), Does.Contain("Genres (2)"));
+            Assert.That(views.Last().Filter.Genres, Is.EqualTo(new[] { "Drama", "Science Fiction" }));
+            Press("Done");
+            Press("A–Z");
+            yield return null;
+            Press("M");
+            Assert.That(views.Last().Sort, Is.EqualTo(LibrarySort.Title));
+            Assert.That(views.Last().StartsFrom, Is.EqualTo("M"));
+            Assert.That(Texts(), Does.Contain("Sort: Title"));
         }
 
         private static IEnumerator LoadSignedOut()
@@ -99,6 +127,32 @@ namespace Flummeri.PlayMode.Tests
             }
 
             yield return new WaitForSeconds(0.5f);
+        }
+
+        // The panel with its screens hidden, and a kit to build into it.
+        private static (UiKit Kit, Transform Content) EmptyPanel()
+        {
+            var panel = UnityEngine.Object.FindAnyObjectByType<MainPanel>();
+            foreach (Transform screen in panel.Content)
+            {
+                screen.gameObject.SetActive(false);
+            }
+
+#if UNITY_EDITOR
+            var theme = UnityEditor.AssetDatabase.LoadAssetAtPath<FlummeriTheme>("Assets/Flummeri/UI/Theme/FlummeriTheme.asset");
+#else
+            Assert.Ignore("The theme asset is loaded through the Editor.");
+            FlummeriTheme theme = null!;
+#endif
+            return (new UiKit(theme), panel.Content);
+        }
+
+        // Clicks the visible button labelled exactly so.
+        private static void Press(string label)
+        {
+            var text = UnityEngine.Object.FindObjectsByType<TextMeshProUGUI>(FindObjectsInactive.Exclude)
+                .First(t => t.text == label);
+            text.GetComponentInParent<Button>().onClick.Invoke();
         }
 
         private static string[] Texts() =>

@@ -19,14 +19,18 @@ namespace Flummeri.Core.Library
         private ItemQuery _next;
         private bool _started;
 
-        public LibraryBrowser(JellyfinClient client, MediaLibrary library, LibrarySort sort = LibrarySort.DateAdded)
+        public LibraryBrowser(JellyfinClient client, MediaLibrary library, LibraryView? view = null)
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
             Library = library ?? throw new ArgumentNullException(nameof(library));
-            _next = ItemQuery.ForLibrary(library).WithSort(sort);
+            View = view ?? LibraryView.Default;
+            _next = View.ToQuery(library);
         }
 
         public MediaLibrary Library { get; }
+
+        /// <summary>The sort, filters and search this listing was made with.</summary>
+        public LibraryView View { get; }
 
         public IReadOnlyList<MediaItem> Items => _items;
 

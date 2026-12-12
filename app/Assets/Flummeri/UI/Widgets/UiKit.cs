@@ -20,7 +20,7 @@ namespace Flummeri.UI.Widgets
     /// Builds the shared uGUI pieces from theme tokens, so every screen's text,
     /// buttons and stacks look and size alike. Canvas units are millimetres.
     /// </summary>
-    public sealed class UiKit
+    public sealed partial class UiKit
     {
         public UiKit(FlummeriTheme theme)
         {
@@ -163,17 +163,7 @@ namespace Flummeri.UI.Widgets
             var background = rect.gameObject.AddComponent<Image>();
             background.color = Color.white;
             var button = rect.gameObject.AddComponent<Button>();
-            var baseColour = primary ? Theme.Accent : Theme.SurfaceRaised;
-            button.colors = new ColorBlock
-            {
-                normalColor = baseColour,
-                highlightedColor = Color.Lerp(baseColour, Color.white, 0.18f),
-                pressedColor = Color.Lerp(baseColour, Color.black, 0.2f),
-                selectedColor = baseColour,
-                disabledColor = new Color(baseColour.r, baseColour.g, baseColour.b, 0.35f),
-                colorMultiplier = 1f,
-                fadeDuration = Theme.Transition * 0.5f,
-            };
+            button.colors = ButtonColours(primary ? Theme.Accent : Theme.SurfaceRaised);
             button.onClick.AddListener(() => onClick());
 
             var padding = Mm(Theme.Spacing);
@@ -193,64 +183,34 @@ namespace Flummeri.UI.Widgets
             return button;
         }
 
+        /// <summary>A button's tints from its resting colour: lighter under the pointer, darker pressed, faded disabled.</summary>
+        public ColorBlock ButtonColours(Color baseColour) => new ColorBlock
+        {
+            normalColor = baseColour,
+            highlightedColor = Color.Lerp(baseColour, Color.white, 0.18f),
+            pressedColor = Color.Lerp(baseColour, Color.black, 0.2f),
+            selectedColor = baseColour,
+            disabledColor = new Color(baseColour.r, baseColour.g, baseColour.b, 0.35f),
+            colorMultiplier = 1f,
+            fadeDuration = Theme.Transition * 0.5f,
+        };
+
         /// <summary>
-        /// A horizontal slider that fills its row: a track, an accent fill up to the
-        /// value and a handle, tall enough to point at. Set values from code with
-        /// SetValueWithoutNotify so only the user's moves raise onValueChanged.
+        /// Shows a text button as the chosen option (accent colour), or as a plain
+        /// one. It stays pressable: picking a chosen option again unpicks it.
         /// </summary>
-        public Slider Slider(Transform parent, float min, float max)
+        public void SetSelected(Button button, bool selected)
         {
-            var target = Mm(Theme.TargetMin);
-            var rect = Node("Slider", parent);
-            var layout = rect.gameObject.AddComponent<LayoutElement>();
-            layout.minHeight = layout.preferredHeight = target * 0.7f;
-            layout.flexibleWidth = 1f;
-            // An invisible hit area the full height of the control, not just the thin track.
-            rect.gameObject.AddComponent<Image>().color = Color.clear;
-
-            var trackHeight = target * 0.18f;
-            var track = Fill(rect, "Track", Theme.SurfaceRaised);
-            CentreBand(track.rectTransform, trackHeight);
-
-            var fillArea = Node("Fill Area", rect);
-            CentreBand(fillArea, trackHeight);
-            var fill = Fill(fillArea, "Fill", Theme.Accent);
-            UiKit.Stretch(fill.rectTransform);
-
-            var handleArea = Node("Handle Area", rect);
-            UiKit.Stretch(handleArea);
-            var handle = Fill(handleArea, "Handle", Theme.Text);
-            handle.rectTransform.sizeDelta = new Vector2(target * 0.3f, target * 0.55f);
-
-            var slider = rect.gameObject.AddComponent<Slider>();
-            slider.fillRect = fill.rectTransform;
-            slider.handleRect = handle.rectTransform;
-            slider.targetGraphic = handle;
-            slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
-            slider.minValue = min;
-            slider.maxValue = max;
-            slider.transition = Selectable.Transition.ColorTint;
-            slider.colors = new ColorBlock
+            button.colors = ButtonColours(selected ? Theme.Accent : Theme.SurfaceRaised);
+            var label = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null)
             {
-                normalColor = Theme.Text,
-                highlightedColor = Theme.AccentText,
-                pressedColor = Theme.Accent,
-                selectedColor = Theme.Text,
-                disabledColor = new Color(Theme.Text.r, Theme.Text.g, Theme.Text.b, 0.35f),
-                colorMultiplier = 1f,
-                fadeDuration = Theme.Transition * 0.5f,
-            };
-            return slider;
+                label.color = selected ? Theme.AccentText : Theme.Text;
+            }
         }
 
-        // A full-width band of the given height across the middle of its parent.
-        private static void CentreBand(RectTransform rect, float height)
-        {
-            rect.anchorMin = new Vector2(0f, 0.5f);
-            rect.anchorMax = new Vector2(1f, 0.5f);
-            rect.offsetMin = new Vector2(0f, -height * 0.5f);
-            rect.offsetMax = new Vector2(0f, height * 0.5f);
-        }
+        /// <summary>Sets a text button's label.</summary>
+        public static void SetLabel(Button button, string label) => button.GetComponentInChildren<TextMeshProUGUI>().text = label;
 
         /// <summary>
         /// A control that can't act yet: shown disabled with a line saying why,

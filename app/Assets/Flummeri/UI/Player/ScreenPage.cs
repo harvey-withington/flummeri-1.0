@@ -12,7 +12,8 @@ namespace Flummeri.UI.Player
 {
     /// <summary>
     /// Where and how big the picture is: size presets (or zoom for 180°/360°),
-    /// flat or curved screen, aspect ratio, lying down, recentre. Shape and
+    /// flat or curved screen, aspect ratio, lying down, recentre. Size and shape
+    /// are the user's screen, for every film; aspect is the film's. Shape and
     /// aspect don't apply to a 180°/360° picture, so they're disabled with why.
     /// </summary>
     internal sealed class ScreenPage : IPlayerPage
@@ -59,6 +60,7 @@ namespace Flummeri.UI.Player
             _lyingDown = kit.Button(place, Strings.Get("player.lyingDown"), _session.ToggleLyingDown);
             kit.Button(place, Strings.Get("player.recentre"), onRecentre);
             kit.Text(Root, Strings.Get("player.screen.hint"), TextStyle.Caption);
+            kit.Text(Root, Strings.Get("player.screen.everyFilm"), TextStyle.Caption);
         }
 
         public RectTransform Root { get; }

@@ -15,8 +15,9 @@ namespace Flummeri.UI.Settings
     /// <summary>
     /// The signed-in user's settings, in the library panel behind the gear:
     /// their picture taste (a preset, or their own dials, which a moved dial
-    /// switches to), automatic tuning, and the audio language Jellyfin plays in,
-    /// with where to change it. Changes are kept as they're made.
+    /// switches to), automatic tuning, the screen every film plays on, and the
+    /// audio language Jellyfin plays in, with where to change it. Changes are kept
+    /// as they're made.
     /// </summary>
     public sealed class SettingsPage
     {
@@ -26,6 +27,9 @@ namespace Flummeri.UI.Settings
         private readonly Dial _contrast;
         private readonly Dial _warmth;
         private readonly TextMeshProUGUI _autoTuneLabel;
+        private readonly Button _flat;
+        private readonly Button _curved;
+        private readonly TextMeshProUGUI _screenSizes;
         private readonly TextMeshProUGUI _audioLanguage;
 
         public SettingsPage(UiKit kit, Transform parent, UserSettings settings)
@@ -49,6 +53,12 @@ namespace Flummeri.UI.Settings
             var autoTune = kit.Button(Root, string.Empty, () => settings.Change(p => p with { AutoTune = !p.AutoTune }));
             _autoTuneLabel = autoTune.GetComponentInChildren<TextMeshProUGUI>();
             kit.Text(Root, Strings.Get("settings.autoTune.about"), TextStyle.Caption);
+
+            kit.Text(Root, Strings.Get("settings.screen"), TextStyle.Title);
+            var shapes = kit.Row("Screen Shapes", Root);
+            _flat = kit.Button(shapes, Strings.Get("player.screen.flat"), () => SetShape(ScreenShape.Flat));
+            _curved = kit.Button(shapes, Strings.Get("player.screen.curved"), () => SetShape(ScreenShape.Curved));
+            _screenSizes = kit.Text(Root, string.Empty, TextStyle.Caption);
 
             kit.Text(Root, Strings.Get("settings.playback"), TextStyle.Title);
             _audioLanguage = kit.Text(Root, Strings.Get("settings.audioLanguage.loading"), TextStyle.Body);
@@ -76,6 +86,9 @@ namespace Flummeri.UI.Settings
         /// <summary>Stops following the settings (the page is going away).</summary>
         public void Detach() => _settings.Changed -= Refresh;
 
+        private void SetShape(ScreenShape shape) =>
+            _settings.Change(p => p with { Screen = p.Screen with { Shape = shape } });
+
         private void ChangeTaste(Func<PictureTaste, PictureTaste> change) =>
             _settings.Change(p => p.WithTaste(change(p.Taste)));
 
@@ -93,6 +106,13 @@ namespace Flummeri.UI.Settings
             _contrast.Show(taste.Contrast);
             _warmth.Show(taste.Warmth);
             _autoTuneLabel.text = Strings.Get(preferences.AutoTune ? "settings.autoTune.on" : "settings.autoTune.off");
+            var screen = preferences.Screen;
+            _flat.interactable = screen.Shape != ScreenShape.Flat;
+            _curved.interactable = screen.Shape != ScreenShape.Curved;
+            _screenSizes.text = Strings.Get(
+                "settings.screen.sizes",
+                Mathf.RoundToInt(screen.Size * 100f).ToString(CultureInfo.CurrentCulture),
+                Mathf.RoundToInt(screen.ImmersiveSize * 100f).ToString(CultureInfo.CurrentCulture));
         }
 
         // Jellyfin keeps ISO 639-2 codes ("eng"); a culture that knows it names it, else the code shows.

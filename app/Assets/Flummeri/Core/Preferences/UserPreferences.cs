@@ -3,15 +3,18 @@ using Flummeri.Core.Playback;
 namespace Flummeri.Core.Preferences
 {
     /// <summary>
-    /// One user's settings on this headset: their picture taste (a preset or their
-    /// own dials, kept even while a preset is picked) and whether new films are
-    /// tuned automatically.
+    /// One user's settings on this headset, the same for every film: their picture
+    /// taste (a preset or their own dials, kept even while a preset is picked),
+    /// whether new films are tuned automatically, and their screen.
     /// </summary>
     public sealed record UserPreferences(PictureStyle Style, PictureTaste Custom, bool AutoTune)
     {
         public static readonly UserPreferences Default = new UserPreferences(PictureStyle.Standard, PictureTaste.Standard, true);
 
-        /// <summary>The taste films start with and tuning aims for.</summary>
+        /// <summary>The screen's shape and size, for every film.</summary>
+        public ScreenSettings Screen { get; init; } = ScreenSettings.Default;
+
+        /// <summary>How every film looks once tuning has evened it out.</summary>
         public PictureTaste Taste => Style switch
         {
             PictureStyle.Soft => PictureTaste.Soft,

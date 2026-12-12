@@ -39,11 +39,13 @@ namespace Flummeri.UI.Player
         private bool _resumePlaying;
         private bool _controlsShown = true;
 
-        /// <param name="start">How the film was last watched, if that was kept; else the user's taste.</param>
+        /// <param name="start">The film's own settings (aspect, picture), as last kept or fresh.</param>
+        /// <param name="screen">The user's screen, for every film.</param>
         public PlaybackSession(
             JellyfinClient client,
             MediaItem item,
             ViewSettings start,
+            ScreenSettings screen,
             PlaybackPreferences preferences,
             Camera head,
             IControlsPanel panel,
@@ -53,12 +55,13 @@ namespace Flummeri.UI.Player
             _client = client;
             Item = item;
             _preferences = preferences;
-            View = start;
             _head = head;
             _panel = panel;
             _room = room;
             _dim = dim;
             Format = VideoFormatResolver.Resolve(null, null, item.FileName, item.ServerVideo3DFormat);
+            Screen = screen;
+            View = (start with { Shape = screen.Shape }).WithSize(screen.SizeFor(Immersive));
         }
 
         public MediaItem Item { get; }
@@ -66,6 +69,9 @@ namespace Flummeri.UI.Player
         public ResolvedFormat Format { get; private set; }
 
         public ViewSettings View { get; private set; } = ViewSettings.Default;
+
+        /// <summary>The user's screen as this session has left it, to keep for every film.</summary>
+        public ScreenSettings Screen { get; private set; }
 
         /// <summary>Whether the picture is a 180°/360° sphere (no screen shape or aspect to choose).</summary>
         public bool Immersive => Format.Format.Projection == Projection.Equirectangular;
@@ -88,7 +94,14 @@ namespace Flummeri.UI.Player
 
         public void ChooseFormat(VideoFormat format)
         {
+            var wasImmersive = Immersive;
             Format = new ResolvedFormat(format, FormatSource.UserOverride);
+            if (Immersive != wasImmersive)
+            {
+                // A sphere's size and a screen's are different things: each has its own.
+                View = View.WithSize(Screen.SizeFor(Immersive));
+            }
+
             ShowPicture();
         }
 
@@ -97,6 +110,7 @@ namespace Flummeri.UI.Player
         {
             var speedChanged = !Mathf.Approximately(view.Speed, View.Speed);
             View = _surface != null ? view.WithSize(_surface.LimitSize(view.Size)) : view;
+            Screen = (Screen with { Shape = View.Shape }).WithSize(Immersive, View.Size);
             if (speedChanged)
             {
                 _player?.SetSpeed(View.Speed);

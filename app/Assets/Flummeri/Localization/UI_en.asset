@@ -519,7 +519,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 248469255086087
-    m_Localized: Films start with this picture, and tuning aims for its blacks and whites. Moving a dial makes it your own (Custom). Each film's own picture settings stay relative to it.
+    m_Localized: How you like every film to look, once tuning has evened it out (blacks that look black, a full range of contrast). Moving a dial makes it your own (Custom).
     m_Metadata:
       m_Items: []
   - m_Id: 248469255086088
@@ -556,6 +556,250 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 248469255086096
     m_Localized: 'Set it in Jellyfin: Settings, Playback, Audio language preference. A track picked in the player still wins.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254429101023232
+    m_Localized: 'Not tuned: tune from the whole film, or from a paused frame, to even it out.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254429147160576
+    m_Localized: 'Tuned for this film: brightness {0}, contrast {1}. The dials are your own touch on top.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 260551362994176
+    m_Localized: Screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 260551404937216
+    m_Localized: "Screen size {0}%, 180\xB0 and 360\xB0 pictures {1}%. Every film plays on this screen; change its size in the player (thumbstick up and down)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 260551404937217
+    m_Localized: Size and shape apply to every film; aspect is kept for this film.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773835276288
+    m_Localized: Clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219328
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219329
+    m_Localized: 'Sort: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219330
+    m_Localized: Sort by
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219331
+    m_Localized: Date added
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219332
+    m_Localized: Title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219333
+    m_Localized: Release date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219334
+    m_Localized: Audience rating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219335
+    m_Localized: Critic rating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219336
+    m_Localized: Parental rating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219337
+    m_Localized: Running time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219338
+    m_Localized: Date watched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219339
+    m_Localized: Times watched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219340
+    m_Localized: Random
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219341
+    m_Localized: Reverse the order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219342
+    m_Localized: A random order has no direction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219343
+    m_Localized: '{0} ({1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219344
+    m_Localized: Status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219345
+    m_Localized: Genres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219346
+    m_Localized: Years
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219347
+    m_Localized: More filters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219348
+    m_Localized: "A\u2013Z"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219349
+    m_Localized: Jump to a letter. This sorts by title, A to Z.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219350
+    m_Localized: Search this library
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219351
+    m_Localized: Clear filters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219352
+    m_Localized: Nothing in this library matches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219353
+    m_Localized: None in this library.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219354
+    m_Localized: 'Couldn''t load these choices: {0} Close the menu and open it again to retry.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219355
+    m_Localized: Unwatched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219356
+    m_Localized: Watched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219357
+    m_Localized: In progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219358
+    m_Localized: Favourites
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219359
+    m_Localized: Liked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219360
+    m_Localized: Parental rating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219361
+    m_Localized: Tags
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219362
+    m_Localized: Studios
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219363
+    m_Localized: Audio language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219364
+    m_Localized: Subtitle language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219365
+    m_Localized: Extras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219366
+    m_Localized: Video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219367
+    m_Localized: Show status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219368
+    m_Localized: Has subtitles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219369
+    m_Localized: Has a trailer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219370
+    m_Localized: Has special features
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219371
+    m_Localized: Has a theme song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219372
+    m_Localized: Has a theme video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219373
+    m_Localized: SD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219374
+    m_Localized: HD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219375
+    m_Localized: 4K
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219376
+    m_Localized: 3D
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219377
+    m_Localized: Blu-ray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219378
+    m_Localized: DVD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219379
+    m_Localized: Disc image
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219380
+    m_Localized: Continuing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219381
+    m_Localized: Ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266773877219382
+    m_Localized: Not yet released
     m_Metadata:
       m_Items: []
   references:

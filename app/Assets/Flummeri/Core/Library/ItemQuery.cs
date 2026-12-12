@@ -4,16 +4,7 @@ using System.Linq;
 
 namespace Flummeri.Core.Library
 {
-    /// <summary>The sort orders the browser offers. Date added is the default.</summary>
-    public enum LibrarySort
-    {
-        DateAdded,
-        ReleaseDate,
-        Title,
-        Rating,
-    }
-
-    /// <summary>One page of a library listing: what to include, how to sort and filter.</summary>
+    /// <summary>One page of a library listing: what to include, how to sort, filter and search.</summary>
     public sealed record ItemQuery
     {
         public const int DefaultPageSize = 60;
@@ -29,12 +20,19 @@ namespace Flummeri.Core.Library
 
         public LibrarySort Sort { get; init; } = LibrarySort.DateAdded;
 
-        /// <summary>Newest, latest or highest first; Title sorts A to Z unless this is set.</summary>
+        /// <summary>Which way the sort runs; each sort starts its natural way (<see cref="LibrarySorts.NaturallyDescending"/>).</summary>
         public bool Descending { get; init; } = true;
 
-        public bool UnwatchedOnly { get; init; }
+        public LibraryFilter Filter { get; init; } = LibraryFilter.None;
 
-        public IReadOnlyList<string> Genres { get; init; } = Array.Empty<string>();
+        /// <summary>Words to find in names, or null for everything.</summary>
+        public string? Search { get; init; }
+
+        /// <summary>
+        /// The A–Z jump: names from this letter on (with a name sort), or null
+        /// for the whole list.
+        /// </summary>
+        public string? StartsFrom { get; init; }
 
         public int StartIndex { get; init; }
 
@@ -64,16 +62,16 @@ namespace Flummeri.Core.Library
             }
         }
 
-        /// <summary>Switches sort, with that sort's natural direction.</summary>
+        /// <summary>Switches sort, with that sort's natural direction, from the first page.</summary>
         public ItemQuery WithSort(LibrarySort sort) =>
-            this with { Sort = sort, Descending = sort != LibrarySort.Title, StartIndex = 0 };
+            this with { Sort = sort, Descending = LibrarySorts.NaturallyDescending(sort), StartIndex = 0 };
 
         public ItemQuery NextPage(ItemPage current) => this with { StartIndex = current.NextStartIndex };
 
         internal IEnumerable<KeyValuePair<string, string>> ToParameters()
         {
             var primaryOrder = Descending ? "Descending" : "Ascending";
-            var (sortBy, tieBreakers) = SortFields(Sort);
+            var (sortBy, tieBreakers) = LibrarySorts.Fields(Sort);
             var sortOrder = string.Join(",", Enumerable.Repeat(primaryOrder, 1)
                 .Concat(Enumerable.Repeat("Ascending", tieBreakers)));
 
@@ -90,14 +88,19 @@ namespace Flummeri.Core.Library
             yield return Param("Recursive", Recursive ? "true" : "false");
             yield return Param("SortBy", sortBy);
             yield return Param("SortOrder", sortOrder);
-            if (UnwatchedOnly)
+            foreach (var parameter in Filter.ToParameters())
             {
-                yield return Param("IsPlayed", "false");
+                yield return parameter;
             }
 
-            if (Genres.Count > 0)
+            if (!string.IsNullOrWhiteSpace(Search))
             {
-                yield return Param("Genres", string.Join("|", Genres));
+                yield return Param("SearchTerm", Search!.Trim());
+            }
+
+            if (!string.IsNullOrEmpty(StartsFrom))
+            {
+                yield return Param("NameStartsWithOrGreater", StartsFrom!);
             }
 
             yield return Param("Fields", ListFields);
@@ -107,22 +110,6 @@ namespace Flummeri.Core.Library
             yield return Param("EnableTotalRecordCount", "true");
             yield return Param("StartIndex", StartIndex.ToString(System.Globalization.CultureInfo.InvariantCulture));
             yield return Param("Limit", Limit.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        }
-
-        /// <summary>The Jellyfin sort fields, then how many tie-breakers follow the first.</summary>
-        private static (string SortBy, int TieBreakers) SortFields(LibrarySort sort)
-        {
-            switch (sort)
-            {
-                case LibrarySort.DateAdded:
-                    return ("DateCreated,SortName", 1);
-                case LibrarySort.ReleaseDate:
-                    return ("PremiereDate,ProductionYear,SortName", 2);
-                case LibrarySort.Rating:
-                    return ("CommunityRating,SortName", 1);
-                default:
-                    return ("SortName", 0);
-            }
         }
 
         private static KeyValuePair<string, string> Param(string key, string value) =>

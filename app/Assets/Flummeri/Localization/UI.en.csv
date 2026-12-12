@@ -84,6 +84,8 @@ player.picture.tuneFlat,"The frames read were all one flat colour, so there was 
 player.picture.tuneFlatFrame,"This frame is one flat colour, so there's nothing to tune from."
 player.picture.tuneFailed,Couldn't read frames to tune from: {0}
 player.picture.tuneKept,"Tuning finished, but you'd changed the picture, so your settings stay."
+player.picture.tuning.none,"Not tuned: tune from the whole film, or from a paused frame, to even it out."
+player.picture.tuning.applied,"Tuned for this film: brightness {0}, contrast {1}. The dials are your own touch on top."
 player.picture.preferences.autoTune,"Picture taste: {0}. New films are tuned automatically. Change both in Settings (B, then the gear)."
 player.picture.preferences.manual,"Picture taste: {0}. New films aren't tuned automatically. Change both in Settings (B, then the gear)."
 player.picture.unavailable,"This headset can't adjust a video's colours, so these are off."
@@ -120,7 +122,7 @@ settings.picture.soft,Soft
 settings.picture.standard,Standard
 settings.picture.punchy,Punchy
 settings.picture.custom,Custom
-settings.picture.about,"Films start with this picture, and tuning aims for its blacks and whites. Moving a dial makes it your own (Custom). Each film's own picture settings stay relative to it."
+settings.picture.about,"How you like every film to look, once tuning has evened it out (blacks that look black, a full range of contrast). Moving a dial makes it your own (Custom)."
 settings.autoTune.on,Tune new films automatically: On
 settings.autoTune.off,Tune new films automatically: Off
 settings.autoTune.about,"Reads frames from through a film the first time it plays, and sets its picture from them."
@@ -130,3 +132,62 @@ settings.audioLanguage.headset,"Audio language: none set, so the headset's ({0})
 settings.audioLanguage.loading,Audio language: reading it from Jellyfin…
 settings.audioLanguage.failed,Couldn't read the audio language from Jellyfin: {0}
 settings.audioLanguage.where,"Set it in Jellyfin: Settings, Playback, Audio language preference. A track picked in the player still wins."
+settings.screen,Screen
+settings.screen.sizes,"Screen size {0}%, 180° and 360° pictures {1}%. Every film plays on this screen; change its size in the player (thumbstick up and down)."
+player.screen.everyFilm,"Size and shape apply to every film; aspect is kept for this film."
+menu.clear,Clear
+menu.done,Done
+library.sort.button,Sort: {0}
+library.sort.title,Sort by
+library.sort.DateAdded,Date added
+library.sort.Title,Title
+library.sort.ReleaseDate,Release date
+library.sort.CommunityRating,Audience rating
+library.sort.CriticRating,Critic rating
+library.sort.ParentalRating,Parental rating
+library.sort.Runtime,Running time
+library.sort.DatePlayed,Date watched
+library.sort.PlayCount,Times watched
+library.sort.Random,Random
+library.direction,Reverse the order
+library.direction.none,A random order has no direction
+library.filterCount,{0} ({1})
+library.status,Status
+library.genres,Genres
+library.years,Years
+library.more,More filters
+library.jump,A–Z
+library.jump.heading,"Jump to a letter. This sorts by title, A to Z."
+library.search,Search this library
+library.clearFilters,Clear filters
+library.noMatch,Nothing in this library matches.
+library.filter.none,None in this library.
+library.filter.failed,"Couldn't load these choices: {0} Close the menu and open it again to retry."
+library.status.Unplayed,Unwatched
+library.status.Played,Watched
+library.status.Resumable,In progress
+library.status.Favourite,Favourites
+library.status.Liked,Liked
+library.filter.parentalRatings,Parental rating
+library.filter.tags,Tags
+library.filter.studios,Studios
+library.filter.audio,Audio language
+library.filter.subtitles,Subtitle language
+library.filter.features,Extras
+library.filter.video,Video
+library.filter.showStatus,Show status
+library.feature.Subtitles,Has subtitles
+library.feature.Trailer,Has a trailer
+library.feature.SpecialFeatures,Has special features
+library.feature.ThemeSong,Has a theme song
+library.feature.ThemeVideo,Has a theme video
+library.video.Sd,SD
+library.video.Hd,HD
+library.video.Uhd4K,4K
+library.video.ThreeD,3D
+library.video.BluRay,Blu-ray
+library.video.Dvd,DVD
+library.video.Iso,Disc image
+library.showStatus.Continuing,Continuing
+library.showStatus.Ended,Ended
+library.showStatus.Unreleased,Not yet released

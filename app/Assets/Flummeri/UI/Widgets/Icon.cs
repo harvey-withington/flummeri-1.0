@@ -26,5 +26,7 @@ namespace Flummeri.UI.Widgets
         Flat = 0xe3c3,             // crop_landscape
         Close = 0xe5cd,            // close
         Settings = 0xe8b8,         // settings
+        ArrowDownward = 0xe5db,    // arrow_downward
+        ArrowUpward = 0xe5d8,      // arrow_upward
     }
 }

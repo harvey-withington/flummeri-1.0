@@ -42,7 +42,8 @@ namespace Flummeri.UI.Widgets
             _value.text = Percent(value);
         }
 
-        private static string Percent(float dial)
+        /// <summary>A dial value as shown: "0%", "+40%", "-100%".</summary>
+        public static string Percent(float dial)
         {
             var percent = Mathf.RoundToInt(dial * 100f);
             return (percent == 0 ? "0" : percent.ToString("+0;-0", CultureInfo.InvariantCulture)) + "%";

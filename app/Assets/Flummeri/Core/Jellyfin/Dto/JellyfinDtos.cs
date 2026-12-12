@@ -129,4 +129,31 @@ namespace Flummeri.Core.Jellyfin.Dto
 
         public bool IsFavorite { get; set; }
     }
+
+    /// <summary>Items/Filters: what a library's items have, by name.</summary>
+    internal sealed class QueryFiltersLegacyDto
+    {
+        public List<string>? Genres { get; set; }
+
+        public List<string>? Tags { get; set; }
+
+        public List<string>? OfficialRatings { get; set; }
+
+        public List<int>? Years { get; set; }
+    }
+
+    /// <summary>Items/Filters2: the newer filters, with the languages the library's files carry.</summary>
+    internal sealed class QueryFiltersDto
+    {
+        public List<NameValuePairDto>? AudioLanguages { get; set; }
+
+        public List<NameValuePairDto>? SubtitleLanguages { get; set; }
+    }
+
+    internal sealed class NameValuePairDto
+    {
+        public string? Name { get; set; }
+
+        public string? Value { get; set; }
+    }
 }

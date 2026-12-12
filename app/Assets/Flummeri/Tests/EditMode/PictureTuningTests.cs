@@ -15,10 +15,6 @@ namespace Flummeri.Core.Tests
 
         private static float Shown(ColourTransform transform, float linear) => transform.ScaleGreen * linear + transform.BiasGreen;
 
-        // The fit itself, before tuning eases brightness back.
-        private static PictureAdjustments Fitted(PictureAdjustments tuned) =>
-            tuned with { Brightness = tuned.Brightness + PictureTaste.TunedBrightnessEase };
-
         [Test]
         public void Levels_ignore_a_few_stray_pixels_at_each_end()
         {
@@ -35,14 +31,16 @@ namespace Flummeri.Core.Tests
         }
 
         [Test]
-        public void Tuning_puts_shadows_and_highlights_at_the_house_black_and_white()
+        public void Tuning_puts_shadows_and_highlights_at_the_reference_black_and_white()
         {
             var levels = new PictureLevels(0.004f, 0.8f);
 
-            var transform = Fitted(PictureAdjustments.Default.TunedTo(levels)!).ToTransform();
+            var tuned = (PictureAdjustments.Default with { Brightness = 0.3f }).TunedTo(levels)!;
+            var transform = tuned.ToTransform();
 
-            Assert.That(Shown(transform, levels.Black), Is.EqualTo(PictureTaste.Standard.TunedBlack(false)).Within(1e-4));
-            Assert.That(Shown(transform, levels.White), Is.EqualTo(PictureTaste.Standard.TunedWhite).Within(1e-4));
+            Assert.That(tuned.Brightness, Is.Zero, "Tuning replaces the touch on brightness and contrast.");
+            Assert.That(Shown(transform, levels.Black), Is.EqualTo(PictureAdjustments.ReferenceBlack(false)).Within(1e-4));
+            Assert.That(Shown(transform, levels.White), Is.EqualTo(PictureAdjustments.ReferenceWhite).Within(1e-4));
         }
 
         [Test]
@@ -51,8 +49,8 @@ namespace Flummeri.Core.Tests
             // Black bars put most films' black at zero; that alone mustn't add contrast.
             var tuned = PictureAdjustments.Default.TunedTo(new PictureLevels(0f, 1f))!;
 
-            Assert.That(tuned.Brightness, Is.EqualTo(-PictureTaste.TunedBrightnessEase).Within(1e-4));
-            Assert.That(tuned.Contrast, Is.EqualTo(0f).Within(1e-4));
+            Assert.That(tuned.Tuning.Brightness, Is.EqualTo(0f).Within(1e-4));
+            Assert.That(tuned.Tuning.Contrast, Is.EqualTo(0f).Within(1e-4));
         }
 
         [Test]
@@ -61,11 +59,11 @@ namespace Flummeri.Core.Tests
             var levels = new PictureLevels(0.004f, 0.8f);
 
             var hdr = PictureAdjustments.DefaultFor(true, PictureTaste.Standard).TunedTo(levels)!;
-            var dials = (Fitted(hdr) with { ForHdr = false }).ToTransform();
+            var asSdr = (hdr with { ForHdr = false }).ToTransform();
 
             Assert.That(hdr.ForHdr, Is.True);
-            Assert.That(Shown(dials, levels.Black), Is.EqualTo(PictureTaste.Standard.TunedBlack(true)).Within(1e-4));
-            Assert.That(Shown(dials, levels.White), Is.EqualTo(PictureTaste.Standard.TunedWhite).Within(1e-4));
+            Assert.That(Shown(asSdr, levels.Black), Is.EqualTo(PictureAdjustments.ReferenceBlack(true)).Within(1e-4));
+            Assert.That(Shown(asSdr, levels.White), Is.EqualTo(PictureAdjustments.ReferenceWhite).Within(1e-4));
         }
 
         [Test]
@@ -74,8 +72,8 @@ namespace Flummeri.Core.Tests
             // A dark HDR frame from dogfooding: Harvey set brightness full and contrast +20%.
             var tuned = PictureAdjustments.DefaultFor(true, PictureTaste.Standard).TunedTo(new PictureLevels(0f, 0.21f))!;
 
-            Assert.That(tuned.Brightness, Is.EqualTo(1f - PictureTaste.TunedBrightnessEase).Within(1e-4));
-            Assert.That(tuned.Contrast, Is.EqualTo(0.2f).Within(0.02));
+            Assert.That(tuned.Tuning.Brightness, Is.EqualTo(1f).Within(1e-4));
+            Assert.That(tuned.Tuning.Contrast, Is.EqualTo(0.2f).Within(0.02));
         }
 
         [Test]
@@ -84,7 +82,7 @@ namespace Flummeri.Core.Tests
             var tuned = (PictureAdjustments.Default with { Warmth = 0.4f }).TunedTo(new PictureLevels(0f, 0.06f))!;
 
             Assert.That(tuned.Warmth, Is.EqualTo(0.4f));
-            Assert.That(tuned, Is.EqualTo(tuned.Clamped()));
+            Assert.That(tuned.Tuning, Is.EqualTo(tuned.Tuning.Clamped()));
         }
 
         [Test]
@@ -120,12 +118,13 @@ namespace Flummeri.Core.Tests
             {
                 Shape = ScreenShape.Curved,
                 Speed = 2f,
-                Picture = new PictureAdjustments(-0.6f, -0.74f, 0.1f),
+                Picture = new PictureAdjustments(-0.6f, -0.74f, 0.1f) { Tuning = new PictureTuning(0.5f, -0.2f) },
             };
 
             store.Save(film, view);
 
-            Assert.That(store.Load(film, false, PictureTaste.Standard), Is.EqualTo(view with { Speed = 1f }));
+            // The screen is the user's, for every film: a film keeps its aspect and picture only.
+            Assert.That(store.Load(film, false, PictureTaste.Standard), Is.EqualTo(ViewSettings.Default with { Aspect = view.Aspect, Picture = view.Picture }));
             Assert.That(store.Load(film, true, PictureTaste.Standard)!.Picture.ForHdr, Is.True);
             Assert.That(store.Load(film, false, PictureTaste.Soft)!.Picture.Taste, Is.EqualTo(PictureTaste.Soft));
             Assert.That(store.Load(film with { UserId = "user-2" }, false, PictureTaste.Standard), Is.Null);
@@ -143,20 +142,43 @@ namespace Flummeri.Core.Tests
         }
 
         [Test]
-        public void Tuning_aims_for_the_tastes_own_black_and_white()
+        public void Tuning_ignores_the_taste()
         {
-            var levels = new PictureLevels(0.004f, 0.8f);
+            var levels = new PictureLevels(0.01f, 0.5f);
 
-            foreach (var taste in new[] { PictureTaste.Soft, PictureTaste.Punchy, new PictureTaste(-0.4f, 0.3f, 0.2f) })
-            {
-                var transform = Fitted(PictureAdjustments.DefaultFor(false, taste).TunedTo(levels)!).ToTransform();
+            var standard = PictureAdjustments.Default.TunedTo(levels)!;
+            var punchy = PictureAdjustments.DefaultFor(false, PictureTaste.Punchy).TunedTo(levels)!;
 
-                Assert.That(Shown(transform, levels.Black), Is.EqualTo(taste.TunedBlack(false)).Within(1e-4), taste.ToString());
-                Assert.That(Shown(transform, levels.White), Is.EqualTo(taste.TunedWhite).Within(1e-4), taste.ToString());
-            }
+            Assert.That(punchy.Tuning, Is.EqualTo(standard.Tuning));
+        }
 
-            Assert.That(PictureTaste.Punchy.TunedBlack(false), Is.LessThan(PictureTaste.Standard.TunedBlack(false)));
-            Assert.That(PictureTaste.Soft.TunedBlack(false), Is.GreaterThan(PictureTaste.Standard.TunedBlack(false)));
+        [Test]
+        public void A_taste_does_the_same_to_every_tuned_film()
+        {
+            // Two films far apart (within reach of tuning), each tuned to the reference, then shown in one taste.
+            var dull = new PictureLevels(0.01f, 0.6f);
+            var bright = new PictureLevels(0f, 0.95f);
+            var taste = new PictureTaste(-0.3f, 0.5f, 0f);
+
+            var dullShown = (PictureAdjustments.Default.TunedTo(dull)! with { Taste = taste }).ToTransform();
+            var brightShown = (PictureAdjustments.Default.TunedTo(bright)! with { Taste = taste }).ToTransform();
+
+            Assert.That(Shown(dullShown, dull.Black), Is.EqualTo(Shown(brightShown, bright.Black)).Within(1e-4));
+            Assert.That(Shown(dullShown, dull.White), Is.EqualTo(Shown(brightShown, bright.White)).Within(1e-4));
+            Assert.That(Shown(dullShown, dull.White), Is.Not.EqualTo(PictureAdjustments.ReferenceWhite).Within(1e-3), "The taste changed the look.");
+        }
+
+        [Test]
+        public void An_untuned_film_in_a_taste_is_the_house_look_moved_by_its_dials()
+        {
+            var taste = new PictureTaste(0.4f, -0.6f, 0f);
+
+            var inTaste = PictureAdjustments.DefaultFor(false, taste);
+            var onDials = new PictureAdjustments(0.4f, -0.6f, 0f);
+
+            Assert.That(inTaste.Light, Is.EqualTo(onDials.Light).Within(1e-5));
+            Assert.That(inTaste.ContrastScale, Is.EqualTo(onDials.ContrastScale).Within(1e-5));
+            Assert.That(inTaste.Light, Is.EqualTo(PictureTaste.HouseBrightness * MathF.Pow(2f, 0.4f)).Within(1e-5));
         }
     }
 }

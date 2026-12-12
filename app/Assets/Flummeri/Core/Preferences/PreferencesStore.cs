@@ -41,7 +41,8 @@ namespace Flummeri.Core.Preferences
                 }
 
                 var custom = new PictureTaste(dto.Brightness, dto.Contrast, dto.Warmth).Clamped();
-                return new UserPreferences(dto.Style, custom, dto.AutoTune);
+                var screen = new ScreenSettings(dto.ScreenShape, dto.ScreenSize, dto.ImmersiveSize).Clamped();
+                return new UserPreferences(dto.Style, custom, dto.AutoTune) { Screen = screen };
             }
             catch (JsonException)
             {
@@ -58,6 +59,9 @@ namespace Flummeri.Core.Preferences
                 Contrast = preferences.Custom.Contrast,
                 Warmth = preferences.Custom.Warmth,
                 AutoTune = preferences.AutoTune,
+                ScreenShape = preferences.Screen.Shape,
+                ScreenSize = preferences.Screen.Size,
+                ImmersiveSize = preferences.Screen.ImmersiveSize,
             };
             _store.Set(KeyOf(serverId, userId), JsonConvert.SerializeObject(dto));
         }
@@ -75,6 +79,12 @@ namespace Flummeri.Core.Preferences
             public float Warmth { get; set; }
 
             public bool AutoTune { get; set; } = true;
+
+            public ScreenShape ScreenShape { get; set; }
+
+            public float ScreenSize { get; set; } = 1f;
+
+            public float ImmersiveSize { get; set; } = 1f;
         }
     }
 }

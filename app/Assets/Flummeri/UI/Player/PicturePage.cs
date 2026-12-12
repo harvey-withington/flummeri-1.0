@@ -12,10 +12,10 @@ using UnityEngine.UI;
 namespace Flummeri.UI.Player
 {
     /// <summary>
-    /// Brightness, contrast and warmth dials, applied by the compositor. The middle
-    /// of each is the user's picture taste, which films start with; Reset goes back
-    /// to it. Tuning sets them from frames through the film or from the paused
-    /// frame. The taste and automatic tuning are set in Settings; a line here says
+    /// Brightness, contrast and warmth dials, applied by the compositor: the user's
+    /// own touch for this film, on top of its tuning and their taste; Reset puts
+    /// them back in the middle. Tuning, from frames through the film or from the
+    /// paused frame, evens the film out and shows what it set. The taste and automatic tuning are set in Settings; a line here says
     /// which are on. On a runtime without colour scale and bias the dials stay
     /// visible, disabled, with why.
     /// </summary>
@@ -31,6 +31,7 @@ namespace Flummeri.UI.Player
         private readonly Button _tuneFilm;
         private readonly Button _tuneFrame;
         private readonly Button _reset;
+        private readonly TextMeshProUGUI _tuning;
         private readonly TextMeshProUGUI _preferences;
         private readonly TextMeshProUGUI _status;
 
@@ -48,6 +49,7 @@ namespace Flummeri.UI.Player
             _tuneFilm = kit.Button(actions, Strings.Get("player.picture.tuneFilm"), tuner.TuneFilm);
             _tuneFrame = kit.Button(actions, Strings.Get("player.picture.tuneFrame"), tuner.TuneFromFrame);
             _reset = kit.Button(actions, Strings.Get("player.picture.reset"), () => Adjust(picture => picture.Reset()));
+            _tuning = kit.Text(Root, string.Empty, TextStyle.Caption);
             _preferences = kit.Text(Root, string.Empty, TextStyle.Caption);
             _status = kit.Text(Root, string.Empty, TextStyle.Caption);
 
@@ -71,6 +73,9 @@ namespace Flummeri.UI.Player
             _reset.interactable = VideoLayers.CanAdjustColour && !picture.IsDefault;
             _tuneFilm.interactable = _tuner.CanTuneFilm;
             _tuneFrame.interactable = _tuner.CanTuneFromFrame;
+            _tuning.text = picture.Tuning == PictureTuning.None
+                ? Strings.Get("player.picture.tuning.none")
+                : Strings.Get("player.picture.tuning.applied", Dial.Percent(picture.Tuning.Brightness), Dial.Percent(picture.Tuning.Contrast));
             var preferences = _settings.Value;
             _preferences.text = Strings.Get(
                 preferences.AutoTune ? "player.picture.preferences.autoTune" : "player.picture.preferences.manual",

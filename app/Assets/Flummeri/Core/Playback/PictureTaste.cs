@@ -3,8 +3,8 @@ using System;
 namespace Flummeri.Core.Playback
 {
     /// <summary>
-    /// The user's picture taste: where the middle of the player's dials sits, so
-    /// what films start with and what tuning aims for. Brightness, contrast and
+    /// The user's picture taste: how they like every film to look once tuning has
+    /// evened films out (<see cref="PictureTuning"/>). Brightness, contrast and
     /// warmth from -1 to 1 around the house look (<see cref="Standard"/>), on the
     /// same scales as the player's dials. Taste and the headset's panel both
     /// shape it, so it's kept on the headset, per user.
@@ -29,19 +29,6 @@ namespace Flummeri.Core.Playback
         public const float HdrHouseBrightness = 2f;
         public const float HdrHouseContrast = 0.95f;
 
-        /// <summary>
-        /// How much higher tuning puts an HDR film's shadows. Its frames are
-        /// measured before the GPU tone-maps them, and on a dark HDR frame Harvey
-        /// lifted the shadows about this much (brightness full, contrast +20%).
-        /// </summary>
-        public const float HdrShadowLift = 1.5f;
-
-        /// <summary>
-        /// How far tuning settles below the fit on the brightness dial: Harvey backed
-        /// brightness off about 10% after most tunes in dogfooding.
-        /// </summary>
-        public const float TunedBrightnessEase = 0.1f;
-
         // At the ends of their dials, brightness halves or doubles; contrast changes by √2.
         internal const float BrightnessOctaves = 1f;
         internal const float ContrastOctaves = 0.5f;
@@ -52,11 +39,11 @@ namespace Flummeri.Core.Playback
         /// <summary>The house look: what FLUMMERI was tuned to on a Quest 3 in a dark room.</summary>
         public static readonly PictureTaste Standard = new PictureTaste(0f, 0f, 0f);
 
-        /// <summary>Gentler: less contrast, lifted shadows.</summary>
-        public static readonly PictureTaste Soft = new PictureTaste(0f, -0.5f, 0f);
+        /// <summary>Gentler: darker, with less contrast. (Harvey's pick after trying a few films, December 2026.)</summary>
+        public static readonly PictureTaste Soft = new PictureTaste(-0.3f, -0.3f, 0f);
 
-        /// <summary>Punchier: a little brighter, with contrast near the picture as decoded.</summary>
-        public static readonly PictureTaste Punchy = new PictureTaste(0.15f, 0.6f, 0f);
+        /// <summary>Punchier: brighter, with more contrast. (Harvey's pick after trying a few films, December 2026.)</summary>
+        public static readonly PictureTaste Punchy = new PictureTaste(0.3f, 0.3f, 0f);
 
         /// <summary>The share of the decoded light shown with every dial in the middle.</summary>
         public float Light(bool hdr) =>
@@ -66,17 +53,11 @@ namespace Flummeri.Core.Playback
         public float ContrastScale(bool hdr) =>
             (hdr ? HdrHouseContrast : HouseContrast) * MathF.Pow(2f, Clamped().Contrast * ContrastOctaves);
 
-        /// <summary>
-        /// Where tuning puts a film's highlights, in linear light: white as this
-        /// taste shows it. With <see cref="TunedBlack"/>, a frame with full black and
-        /// white keeps the taste's look. (Pulling shadows to zero instead pushed
-        /// contrast far past where Harvey sets it by hand: most films have black
-        /// bars, so their black is zero.)
-        /// </summary>
-        public float TunedWhite => Light(false) * (ContrastScale(false) + MidGrey * (1f - ContrastScale(false)));
+        /// <summary>Full white of an SDR film as this taste shows it, in linear light.</summary>
+        public float White => Light(false) * (ContrastScale(false) + MidGrey * (1f - ContrastScale(false)));
 
-        /// <summary>Where tuning puts a film's shadows: black as this taste shows it, a little higher for HDR.</summary>
-        public float TunedBlack(bool hdr) => Light(false) * MidGrey * (1f - ContrastScale(false)) * (hdr ? HdrShadowLift : 1f);
+        /// <summary>Full black of an SDR film as this taste shows it, in linear light.</summary>
+        public float Black => Light(false) * MidGrey * (1f - ContrastScale(false));
 
         /// <summary>The same taste, each dial kept between -1 and 1.</summary>
         public PictureTaste Clamped() => new PictureTaste(

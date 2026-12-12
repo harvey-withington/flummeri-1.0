@@ -79,19 +79,8 @@ namespace Flummeri.UI.Widgets
 
         private void ApplyColours()
         {
-            var theme = _kit.Theme;
-            var baseColour = _primary || _selected ? theme.Accent : theme.SurfaceRaised;
             _background.color = Color.white;
-            Button.colors = new ColorBlock
-            {
-                normalColor = baseColour,
-                highlightedColor = Color.Lerp(baseColour, Color.white, 0.18f),
-                pressedColor = Color.Lerp(baseColour, Color.black, 0.2f),
-                selectedColor = baseColour,
-                disabledColor = new Color(baseColour.r, baseColour.g, baseColour.b, 0.35f),
-                colorMultiplier = 1f,
-                fadeDuration = theme.Transition * 0.5f,
-            };
+            Button.colors = _kit.ButtonColours(_primary || _selected ? _kit.Theme.Accent : _kit.Theme.SurfaceRaised);
         }
     }
 }

@@ -33,6 +33,7 @@ namespace Flummeri.UI.App
         private SessionStore _sessions = null!;
         private FilmSettingsStore _films = null!;
         private PreferencesStore _preferences = null!;
+        private LibrarySortStore _librarySorts = null!;
         private ClientInfo _clientInfo = null!;
         private readonly UnityWebRequestTransport _transport = new UnityWebRequestTransport();
         private PosterImageLoader? _posters;
@@ -54,6 +55,7 @@ namespace Flummeri.UI.App
             _sessions = new SessionStore(new PlayerPrefsStore());
             _films = new FilmSettingsStore(new PlayerPrefsStore());
             _preferences = new PreferencesStore(new PlayerPrefsStore());
+            _librarySorts = new LibrarySortStore(new PlayerPrefsStore());
             _clientInfo = new ClientInfo(
                 ClientInfo.FlummeriClientName, SystemInfo.deviceModel, _sessions.GetOrCreateDeviceId(), Application.version);
 
@@ -177,7 +179,7 @@ namespace Flummeri.UI.App
             _library = null;
             var session = client.Session!;
             var settings = new UserSettings(_preferences, session.ServerId, session.UserId);
-            var library = new LibraryScreen(_kit, _panel.Content, client, _posters, settings, item => ShowPlayer(client, settings, item), SignedOut);
+            var library = new LibraryScreen(_kit, _panel.Content, client, _posters, settings, _librarySorts, item => ShowPlayer(client, settings, item), SignedOut);
             Show(library);
             _library = library;
         }

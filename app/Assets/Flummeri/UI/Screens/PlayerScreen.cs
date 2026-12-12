@@ -112,7 +112,7 @@ namespace Flummeri.UI.Screens
             var taste = _settings.Value.Taste;
             var saved = _films.Load(_film, item.IsHdr, taste);
             var start = saved ?? ViewSettings.Default with { Picture = PictureAdjustments.DefaultFor(item.IsHdr, taste) };
-            _session = new PlaybackSession(_client, item, start, preferences, _head, _panel, _room, Kit.Theme.VideoDim);
+            _session = new PlaybackSession(_client, item, start, _settings.Value.Screen, preferences, _head, _panel, _room, Kit.Theme.VideoDim);
             _kept = _session.View;
             _tuner = new PictureTuner(_session, _client, new AndroidFrameGrabber());
             _tuner.Tuned += Keep;
@@ -195,13 +195,19 @@ namespace Flummeri.UI.Screens
             }
         }
 
-        /// <summary>Keeps how the film is being watched (speed aside), if it changed, for next time.</summary>
+        /// <summary>
+        /// Keeps how the film is being watched, if it changed, for next time: the
+        /// screen for every film, the rest (speed aside) for this one.
+        /// </summary>
         private void Keep()
         {
             if (_session == null || _film == null)
             {
                 return;
             }
+
+            var screen = _session.Screen;
+            _settings.Change(p => p.Screen == screen ? p : p with { Screen = screen });
 
             var view = _session.View with { Speed = 1f };
             if (view == _kept)
