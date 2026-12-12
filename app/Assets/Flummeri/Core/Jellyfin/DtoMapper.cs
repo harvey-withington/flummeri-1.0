@@ -27,6 +27,9 @@ namespace Flummeri.Core.Jellyfin
                 ServerVideo3DFormat = dto.Video3DFormat,
                 FrameWidth = dto.Width,
                 FrameHeight = dto.Height,
+                IsHdr = dto.MediaStreams?.Any(stream =>
+                    string.Equals(stream.Type, "Video", StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(stream.VideoRange, "HDR", StringComparison.OrdinalIgnoreCase)) ?? false,
                 SeriesId = dto.SeriesId,
                 SeriesName = dto.SeriesName,
                 SeasonId = dto.SeasonId,

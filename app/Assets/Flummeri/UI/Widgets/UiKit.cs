@@ -31,6 +31,33 @@ namespace Flummeri.UI.Widgets
 
         public float Mm(float degrees) => Theme.Millimetres(degrees);
 
+        private TMP_FontAsset? _iconFont;
+
+        /// <summary>The icon glyphs as a TextMesh Pro font, made from the theme's font the first time it's needed.</summary>
+        public TMP_FontAsset IconFont
+        {
+            get
+            {
+                if (_iconFont == null)
+                {
+                    // Not ??: a missing reference is Unity's fake null.
+                    var font = Theme.IconFont;
+                    if (font == null)
+                    {
+                        throw new InvalidOperationException("The theme has no icon font.");
+                    }
+
+                    _iconFont = TMP_FontAsset.CreateFontAsset(font);
+                }
+
+                return _iconFont;
+            }
+        }
+
+        /// <summary>A square icon button; its name is the tooltip (see <see cref="Widgets.IconButton"/>).</summary>
+        public IconButton IconButton(Transform parent, Icon icon, string name, Action onClick, bool primary = false) =>
+            new IconButton(this, parent, icon, name, onClick, primary);
+
         public static RectTransform Node(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -167,6 +194,65 @@ namespace Flummeri.UI.Widgets
         }
 
         /// <summary>
+        /// A horizontal slider that fills its row: a track, an accent fill up to the
+        /// value and a handle, tall enough to point at. Set values from code with
+        /// SetValueWithoutNotify so only the user's moves raise onValueChanged.
+        /// </summary>
+        public Slider Slider(Transform parent, float min, float max)
+        {
+            var target = Mm(Theme.TargetMin);
+            var rect = Node("Slider", parent);
+            var layout = rect.gameObject.AddComponent<LayoutElement>();
+            layout.minHeight = layout.preferredHeight = target * 0.7f;
+            layout.flexibleWidth = 1f;
+            // An invisible hit area the full height of the control, not just the thin track.
+            rect.gameObject.AddComponent<Image>().color = Color.clear;
+
+            var trackHeight = target * 0.18f;
+            var track = Fill(rect, "Track", Theme.SurfaceRaised);
+            CentreBand(track.rectTransform, trackHeight);
+
+            var fillArea = Node("Fill Area", rect);
+            CentreBand(fillArea, trackHeight);
+            var fill = Fill(fillArea, "Fill", Theme.Accent);
+            UiKit.Stretch(fill.rectTransform);
+
+            var handleArea = Node("Handle Area", rect);
+            UiKit.Stretch(handleArea);
+            var handle = Fill(handleArea, "Handle", Theme.Text);
+            handle.rectTransform.sizeDelta = new Vector2(target * 0.3f, target * 0.55f);
+
+            var slider = rect.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
+            slider.minValue = min;
+            slider.maxValue = max;
+            slider.transition = Selectable.Transition.ColorTint;
+            slider.colors = new ColorBlock
+            {
+                normalColor = Theme.Text,
+                highlightedColor = Theme.AccentText,
+                pressedColor = Theme.Accent,
+                selectedColor = Theme.Text,
+                disabledColor = new Color(Theme.Text.r, Theme.Text.g, Theme.Text.b, 0.35f),
+                colorMultiplier = 1f,
+                fadeDuration = Theme.Transition * 0.5f,
+            };
+            return slider;
+        }
+
+        // A full-width band of the given height across the middle of its parent.
+        private static void CentreBand(RectTransform rect, float height)
+        {
+            rect.anchorMin = new Vector2(0f, 0.5f);
+            rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.offsetMin = new Vector2(0f, -height * 0.5f);
+            rect.offsetMax = new Vector2(0f, height * 0.5f);
+        }
+
+        /// <summary>
         /// A control that can't act yet: shown disabled with a line saying why,
         /// never hidden (docs/UI-CONVENTIONS.md, "Inactive features stay visible").
         /// </summary>
@@ -176,6 +262,18 @@ namespace Flummeri.UI.Widgets
             Button(column, label, () => { }).interactable = false;
             Text(column, reason, TextStyle.Caption);
             return column;
+        }
+
+        /// <summary>A fixed height: the layout gives it exactly this, whatever its content.</summary>
+        public static void SetPreferredHeight(Component component, float height)
+        {
+            if (!component.TryGetComponent<LayoutElement>(out var element))
+            {
+                element = component.gameObject.AddComponent<LayoutElement>();
+            }
+
+            element.minHeight = element.preferredHeight = height;
+            element.flexibleHeight = 0f;
         }
 
         public static void SetPreferredWidth(Component component, float width)

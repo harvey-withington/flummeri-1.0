@@ -76,6 +76,9 @@ namespace Flummeri.Core.Library
 
         public int? FrameHeight { get; init; }
 
+        /// <summary>Whether the main video is HDR (Jellyfin's VideoRange); only known for a single item.</summary>
+        public bool IsHdr { get; init; }
+
         public string? SeriesId { get; init; }
 
         public string? SeriesName { get; init; }

@@ -4,6 +4,10 @@ apply plugin: 'com.android.library'
 
 dependencies {
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
+    // The video graph that tone-maps HDR to SDR on the GPU (SdrVideoRenderer).
+    implementation 'androidx.media3:media3-effect:1.11.1'
+    // MediaExtractorCompat: the player's own extractors, which seek in MKV over HTTP (FrameGrabber).
+    implementation 'androidx.media3:media3-inspector:1.11.1'
     // Media3 brings kotlin-stdlib 1.8, which absorbed the old -jdk7/-jdk8 artifacts;
     // another dependency still asks for -jdk8 1.6. The BOM moves them all to one version.
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')

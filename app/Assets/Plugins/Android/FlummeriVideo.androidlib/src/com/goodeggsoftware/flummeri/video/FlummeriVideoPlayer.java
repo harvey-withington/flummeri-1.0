@@ -15,14 +15,18 @@ import androidx.media3.common.Player;
 import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.common.Tracks;
 import androidx.media3.common.VideoSize;
+import androidx.media3.common.util.Size;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
-import androidx.media3.exoplayer.DefaultRenderersFactory;
+import androidx.media3.exoplayer.DecoderReuseEvaluation;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.Renderer;
+import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.exoplayer.util.EventLogger;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -48,6 +52,8 @@ public final class FlummeriVideoPlayer {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Context context;
     private ExoPlayer player;
+    private FlummeriRenderersFactory renderers;
+    private Size toneMappedSize; // the surface's size, while HDR is tone-mapped on the GPU
     private boolean released;
 
     private volatile int status = STATUS_IDLE;
@@ -59,6 +65,11 @@ public final class FlummeriVideoPlayer {
     private volatile String error = "";
     private volatile String[] audioTracks = new String[0];
     private final Map<String, TrackSelectionOverride> audioChoices = new HashMap<>();
+    private volatile String videoDecoder = "";
+    private volatile String videoFormat = "";
+    private volatile String audioDecoder = "";
+    private volatile String audioFormat = "";
+    private volatile long droppedFrameCount;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -86,14 +97,44 @@ public final class FlummeriVideoPlayer {
                 .setTargetBufferBytes(160 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build();
-        DefaultRenderersFactory renderers = new DefaultRenderersFactory(context)
-                .setEnableDecoderFallback(true);
+        renderers = new FlummeriRenderersFactory(context);
+        renderers.setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(context, renderers)
                 .setLoadControl(loadControl)
                 .setSeekParameters(androidx.media3.exoplayer.SeekParameters.CLOSEST_SYNC)
                 .build();
         // Decoder choice, sizes, drops and errors to logcat (tag EventLogger); spike diagnostics.
         player.addAnalyticsListener(new EventLogger());
+        player.addAnalyticsListener(new AnalyticsListener() {
+            @Override
+            public void onVideoDecoderInitialized(AnalyticsListener.EventTime eventTime, String decoderName,
+                    long initializedTimestampMs, long initializationDurationMs) {
+                videoDecoder = decoderName;
+            }
+
+            @Override
+            public void onAudioDecoderInitialized(AnalyticsListener.EventTime eventTime, String decoderName,
+                    long initializedTimestampMs, long initializationDurationMs) {
+                audioDecoder = decoderName;
+            }
+
+            @Override
+            public void onVideoInputFormatChanged(AnalyticsListener.EventTime eventTime, Format format,
+                    DecoderReuseEvaluation decoderReuseEvaluation) {
+                videoFormat = describeVideo(format);
+            }
+
+            @Override
+            public void onAudioInputFormatChanged(AnalyticsListener.EventTime eventTime, Format format,
+                    DecoderReuseEvaluation decoderReuseEvaluation) {
+                audioFormat = describeAudio(format);
+            }
+
+            @Override
+            public void onDroppedVideoFrames(AnalyticsListener.EventTime eventTime, int droppedFrames, long elapsedMs) {
+                droppedFrameCount += droppedFrames;
+            }
+        });
         player.addListener(new Player.Listener() {
             @Override
             public void onVideoSizeChanged(VideoSize size) {
@@ -140,6 +181,9 @@ public final class FlummeriVideoPlayer {
         main.post(() -> {
             if (player != null) {
                 player.setVideoSurface(surface);
+                if (surface != null) {
+                    sendSurfaceSize();
+                }
             }
         });
     }
@@ -192,6 +236,66 @@ public final class FlummeriVideoPlayer {
                     .setOverrideForType(choice)
                     .build());
         });
+    }
+
+    /**
+     * Whether to tone-map HDR to SDR on the GPU (for an HDR film). Call before
+     * open: it routes frames through Media3's video graph instead of straight
+     * to the surface, so only HDR films pay for it.
+     */
+    public void toneMapHdr(boolean on, int width, int height) {
+        main.post(() -> {
+            SdrVideoRenderer video = renderers == null ? null : renderers.video();
+            if (player == null || video == null || !on) {
+                return;
+            }
+            video.setGlToneMapping(true);
+            toneMappedSize = new Size(width, height);
+            player.setVideoEffects(Collections.emptyList());
+            sendSurfaceSize();
+        });
+    }
+
+    /**
+     * The video graph draws at the output surface's size, which a bare Surface
+     * doesn't tell ExoPlayer (setVideoSurface reports it as unknown). Our
+     * surfaces are the frame's size, so say so after every surface change.
+     */
+    private void sendSurfaceSize() {
+        SdrVideoRenderer video = renderers == null ? null : renderers.video();
+        if (player == null || video == null || toneMappedSize == null) {
+            return;
+        }
+        player.createMessage(video)
+                .setType(Renderer.MSG_SET_VIDEO_OUTPUT_RESOLUTION)
+                .setPayload(toneMappedSize)
+                .send();
+    }
+
+    /** ISO 639 code (e.g. "eng") to pick the audio track by; "" for the headset's language. Call before open. */
+    public void preferAudioLanguage(String language) {
+        main.post(() -> {
+            if (player == null) {
+                return;
+            }
+            String chosen = language == null || language.isEmpty() ? Locale.getDefault().getLanguage() : language;
+            player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                    .setPreferredAudioLanguage(chosen)
+                    .build());
+        });
+    }
+
+    /** 1 is normal speed; pitch is kept. */
+    public void setSpeed(float speed) {
+        main.post(() -> { if (player != null) player.setPlaybackSpeed(speed); });
+    }
+
+    /** [video decoder, video format, audio decoder, audio format, dropped frames, HDR handling]; "" when not known yet. */
+    public String[] decoderInfo() {
+        SdrVideoRenderer video = renderers == null ? null : renderers.video();
+        int hdr = video == null ? SdrVideoRenderer.HDR_NONE : video.hdr();
+        return new String[] { videoDecoder, videoFormat, audioDecoder, audioFormat, Long.toString(droppedFrameCount),
+                Integer.toString(hdr) };
     }
 
     public void release() {
@@ -248,6 +352,47 @@ public final class FlummeriVideoPlayer {
         tracksVersion++;
     }
 
+    private static String describeVideo(Format format) {
+        StringBuilder text = new StringBuilder();
+        append(text, format.codecs != null ? format.codecs : format.sampleMimeType);
+        if (format.width != Format.NO_VALUE && format.height != Format.NO_VALUE) {
+            append(text, format.width + "x" + format.height);
+        }
+        if (format.frameRate != Format.NO_VALUE) {
+            append(text, String.format(Locale.ROOT, "%.3g fps", format.frameRate));
+        }
+        if (format.bitrate != Format.NO_VALUE) {
+            append(text, String.format(Locale.ROOT, "%.1f Mb/s", format.bitrate / 1_000_000f));
+        }
+        if (format.colorInfo != null && format.colorInfo.colorTransfer != Format.NO_VALUE
+                && format.colorInfo.colorTransfer != C.COLOR_TRANSFER_SDR) {
+            append(text, "HDR");
+        }
+        return text.toString();
+    }
+
+    private static String describeAudio(Format format) {
+        StringBuilder text = new StringBuilder();
+        append(text, format.codecs != null ? format.codecs : format.sampleMimeType);
+        if (format.channelCount != Format.NO_VALUE) {
+            append(text, format.channelCount + " ch");
+        }
+        if (format.sampleRate != Format.NO_VALUE) {
+            append(text, (format.sampleRate / 1000f) + " kHz");
+        }
+        return text.toString();
+    }
+
+    private static void append(StringBuilder text, String part) {
+        if (part == null || part.isEmpty()) {
+            return;
+        }
+        if (text.length() > 0) {
+            text.append(" \u00b7 ");
+        }
+        text.append(part);
+    }
+
     private static String labelOf(Format format) {
         StringBuilder label = new StringBuilder();
         if (format.label != null && !format.label.isEmpty()) {
@@ -257,13 +402,13 @@ public final class FlummeriVideoPlayer {
         }
         if (format.channelCount != Format.NO_VALUE) {
             if (label.length() > 0) {
-                label.append(" · ");
+                label.append(" \u00b7 ");
             }
             label.append(format.channelCount).append(" ch");
         }
         if (format.codecs != null && !format.codecs.isEmpty()) {
             if (label.length() > 0) {
-                label.append(" · ");
+                label.append(" \u00b7 ");
             }
             label.append(format.codecs);
         }

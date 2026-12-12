@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Library;
+using Flummeri.Core.Playback;
+using Flummeri.Core.Preferences;
 using Flummeri.Core.Servers;
 using Flummeri.Core.Session;
 using Flummeri.Platform;
@@ -29,6 +31,8 @@ namespace Flummeri.UI.App
         private UiKit _kit = null!;
         private MainPanel _panel = null!;
         private SessionStore _sessions = null!;
+        private FilmSettingsStore _films = null!;
+        private PreferencesStore _preferences = null!;
         private ClientInfo _clientInfo = null!;
         private readonly UnityWebRequestTransport _transport = new UnityWebRequestTransport();
         private PosterImageLoader? _posters;
@@ -45,9 +49,11 @@ namespace Flummeri.UI.App
         {
             _kit = new UiKit(_theme);
             _panel = MainPanel.Create(_theme, Camera.main);
-            _panel.Recentred += () => (_screen as PlayerScreen)?.Recentre();
+            _panel.Recentred += () => _player?.Recentre();
 
             _sessions = new SessionStore(new PlayerPrefsStore());
+            _films = new FilmSettingsStore(new PlayerPrefsStore());
+            _preferences = new PreferencesStore(new PlayerPrefsStore());
             _clientInfo = new ClientInfo(
                 ClientInfo.FlummeriClientName, SystemInfo.deviceModel, _sessions.GetOrCreateDeviceId(), Application.version);
 
@@ -169,12 +175,14 @@ namespace Flummeri.UI.App
             _posters = new PosterImageLoader();
             _library?.Dispose();
             _library = null;
-            var library = new LibraryScreen(_kit, _panel.Content, client, _posters, item => ShowPlayer(client, item), SignedOut);
+            var session = client.Session!;
+            var settings = new UserSettings(_preferences, session.ServerId, session.UserId);
+            var library = new LibraryScreen(_kit, _panel.Content, client, _posters, settings, item => ShowPlayer(client, settings, item), SignedOut);
             Show(library);
             _library = library;
         }
 
-        private void ShowPlayer(JellyfinClient client, MediaItem item)
+        private void ShowPlayer(JellyfinClient client, UserSettings settings, MediaItem item)
         {
             var library = _library;
             Show(new PlayerScreen(
@@ -182,6 +190,8 @@ namespace Flummeri.UI.App
                 _panel.Content,
                 client,
                 item,
+                _films,
+                settings,
                 Camera.main,
                 _panel,
                 _room,

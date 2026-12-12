@@ -123,10 +123,6 @@ MonoBehaviour:
     m_Key: errors.unexpected
     m_Metadata:
       m_Items: []
-  - m_Id: 12429932093440
-    m_Key: player.back
-    m_Metadata:
-      m_Items: []
   - m_Id: 12429974036480
     m_Key: player.play
     m_Metadata:
@@ -241,6 +237,306 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31148397813760
     m_Key: player.buttonsHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181703667712
+    m_Key: player.library
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416448
+    m_Key: player.speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416449
+    m_Key: player.speed.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416450
+    m_Key: player.formatPage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416451
+    m_Key: player.screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416452
+    m_Key: player.screen.size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416453
+    m_Key: player.screen.size.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416454
+    m_Key: player.screen.size.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416455
+    m_Key: player.screen.size.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416456
+    m_Key: player.screen.size.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416457
+    m_Key: player.screen.zoom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416458
+    m_Key: player.screen.zoomReset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416459
+    m_Key: player.screen.shape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416460
+    m_Key: player.screen.flat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416461
+    m_Key: player.screen.curved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416462
+    m_Key: player.screen.aspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416463
+    m_Key: player.screen.immersiveNote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416464
+    m_Key: player.screen.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416465
+    m_Key: player.aspect.Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416466
+    m_Key: player.aspect.Ratio4x3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416467
+    m_Key: player.aspect.Ratio16x9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416468
+    m_Key: player.aspect.Ratio185x1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416469
+    m_Key: player.aspect.Ratio239x1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416470
+    m_Key: player.lyingDown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416471
+    m_Key: player.sittingUp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416472
+    m_Key: player.recentre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416473
+    m_Key: player.picture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416474
+    m_Key: player.picture.brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416475
+    m_Key: player.picture.contrast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416476
+    m_Key: player.picture.warmth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416477
+    m_Key: player.picture.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416478
+    m_Key: player.picture.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416479
+    m_Key: player.info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416480
+    m_Key: player.info.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416481
+    m_Key: player.info.file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416482
+    m_Key: player.info.frame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416483
+    m_Key: player.info.shownAs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416484
+    m_Key: player.info.video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416485
+    m_Key: player.info.videoDecoder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416486
+    m_Key: player.info.audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416487
+    m_Key: player.info.audioDecoder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416488
+    m_Key: player.info.dropped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416489
+    m_Key: player.info.buffered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70710549536768
+    m_Key: player.info.hdr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70710591479808
+    m_Key: player.info.hdr.toneMapped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70710591479809
+    m_Key: player.info.hdr.unconverted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360817553408
+    m_Key: player.picture.tuneFrame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496448
+    m_Key: player.picture.tunePause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496449
+    m_Key: player.picture.tuning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496450
+    m_Key: player.picture.tuningFrame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496451
+    m_Key: player.picture.tuned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496452
+    m_Key: player.picture.tunedFrame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496453
+    m_Key: player.picture.tuneFlat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496454
+    m_Key: player.picture.tuneFlatFrame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496455
+    m_Key: player.picture.tuneFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496456
+    m_Key: player.picture.tuneKept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 244582037053440
+    m_Key: player.picture.tuneFilm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469208948736
+    m_Key: player.picture.preferences.autoTune
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086080
+    m_Key: player.picture.preferences.manual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086081
+    m_Key: settings.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086082
+    m_Key: settings.picture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086083
+    m_Key: settings.picture.soft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086084
+    m_Key: settings.picture.standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086085
+    m_Key: settings.picture.punchy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086086
+    m_Key: settings.picture.custom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086087
+    m_Key: settings.picture.about
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086088
+    m_Key: settings.autoTune.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086089
+    m_Key: settings.autoTune.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086090
+    m_Key: settings.autoTune.about
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086091
+    m_Key: settings.playback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086092
+    m_Key: settings.audioLanguage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086093
+    m_Key: settings.audioLanguage.headset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086094
+    m_Key: settings.audioLanguage.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086095
+    m_Key: settings.audioLanguage.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086096
+    m_Key: settings.audioLanguage.where
     m_Metadata:
       m_Items: []
   m_Metadata:

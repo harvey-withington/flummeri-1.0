@@ -62,6 +62,31 @@ namespace Flummeri.Platform
 
         public void SelectAudioTrack(string trackId) => _player?.Call("selectAudioTrack", trackId);
 
+        public void PreferAudioLanguage(string? language) => _player?.Call("preferAudioLanguage", language ?? string.Empty);
+
+        public void ToneMapHdr(bool on, int width, int height) => _player?.Call("toneMapHdr", on, width, height);
+
+        public void SetSpeed(float speed) => _player?.Call("setSpeed", speed);
+
+        public DecoderInfo ReadDecoderInfo()
+        {
+            if (_player == null)
+            {
+                return DecoderInfo.Unknown;
+            }
+
+            // [video decoder, video format, audio decoder, audio format, dropped frames, HDR handling]; "" when unknown.
+            var info = _player.Call<string[]>("decoderInfo");
+            static string? Known(string value) => value.Length == 0 ? null : value;
+            return new DecoderInfo(
+                Known(info[0]),
+                Known(info[1]),
+                Known(info[2]),
+                Known(info[3]),
+                long.TryParse(info[4], out var dropped) ? dropped : 0,
+                int.TryParse(info[5], out var hdr) ? (HdrHandling)hdr : HdrHandling.None);
+        }
+
         public void Dispose()
         {
             if (_player == null)

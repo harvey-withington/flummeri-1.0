@@ -1,25 +1,12 @@
 using System;
-using System.Collections.Generic;
 using Flummeri.Core.Library;
 using Flummeri.Core.Session;
-using Flummeri.Core.Storage;
 using NUnit.Framework;
 
 namespace Flummeri.Core.Tests
 {
     public sealed class SessionStoreTests
     {
-        private sealed class MemoryStore : IKeyValueStore
-        {
-            public Dictionary<string, string> Values { get; } = new Dictionary<string, string>();
-
-            public string? Get(string key) => Values.TryGetValue(key, out var value) ? value : null;
-
-            public void Set(string key, string value) => Values[key] = value;
-
-            public void Remove(string key) => Values.Remove(key);
-        }
-
         private static readonly SavedSession Saved = new SavedSession(
             new Uri("http://jellyfin.test:8096/"),
             new AuthSession("server-1", "user-1", "Viewer", "token-1"));

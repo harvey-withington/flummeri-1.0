@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR.OpenXR;
 using UnityEngine.XR.OpenXR.CompositionLayers;
 
 namespace Flummeri.Rendering
@@ -37,6 +38,7 @@ namespace Flummeri.Rendering
         {
             ByLayer.Clear();
             Retired.Clear();
+            _canAdjustColour = null;
             OpenXRLayerProvider.Started -= Register;
             OpenXRLayerProvider.Started += Register;
             if (OpenXRLayerProvider.isStarted)
@@ -49,7 +51,15 @@ namespace Flummeri.Rendering
         {
             OpenXRLayerProvider.RegisterLayerHandler(typeof(VideoSphereLayerData), new VideoSphereHandler());
             OpenXRLayerProvider.RegisterLayerHandler(typeof(VideoScreenLayerData), new VideoScreenHandler());
+            OpenXRLayerProvider.RegisterLayerHandler(typeof(VideoCurvedScreenLayerData), new VideoCurvedScreenHandler());
         }
+
+        /// <summary>Whether the runtime can scale and bias a layer's colours (brightness, contrast, warmth).</summary>
+        public static bool CanAdjustColour =>
+            _canAdjustColour ??= OpenXRRuntime.IsExtensionEnabled("XR_KHR_composition_layer_color_scale_bias");
+
+        // Fixed once the OpenXR instance exists; asked for every frame, so remembered.
+        private static bool? _canAdjustColour;
 
         /// <summary>The android.view.Surface (JNI global reference) for a layer, or zero if it has none yet.</summary>
         public static IntPtr SurfaceFor(int layerId) => ByLayer.TryGetValue(layerId, out var owned) ? owned.Surface : IntPtr.Zero;

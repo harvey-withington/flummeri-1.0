@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Flummeri.Core.Playback;
 using Unity.XR.CompositionLayers.Services;
 using UnityEngine;
@@ -27,6 +29,7 @@ namespace Flummeri.Rendering
     {
         private readonly Dictionary<int, TNative> _rightEyes = new Dictionary<int, TNative>();
         private readonly Dictionary<int, int> _orders = new Dictionary<int, int>();
+        private readonly Dictionary<int, IntPtr> _colours = new Dictionary<int, IntPtr>();
 
         /// <summary>Builds one eye's native layer (or the only one, for mono).</summary>
         protected abstract TNative Describe(TData data, ulong swapchain, uint eyeVisibility, PixelRect rect, XrPosef pose, ulong space);
@@ -36,6 +39,9 @@ namespace Flummeri.Rendering
 
         /// <summary>Changes which part of the frame a native layer shows.</summary>
         protected abstract void Crop(ref TNative native, XrRect2Di rect);
+
+        /// <summary>Sets the native layer's next-structure pointer (the colour scale and bias, or null).</summary>
+        protected abstract unsafe void Chain(ref TNative native, void* next);
 
         // Unity's swapchain path isn't used (see SurfaceSwapchainFeature); CreateSwapchainAsync makes our own.
         protected override bool CreateSwapchain(CompositionLayerManager.LayerInfo layerInfo, out SwapchainCreateInfo swapchainCreateInfo)
@@ -111,6 +117,7 @@ namespace Flummeri.Rendering
             {
                 _orders.Remove(removedLayerId);
                 _rightEyes.Remove(removedLayerId);
+                FreeColour(removedLayerId);
                 OpenXRLayerUtility.RemoveActiveLayer(order);
                 VideoLayers.Retire(removedLayerId);
             }
@@ -124,7 +131,7 @@ namespace Flummeri.Rendering
             base.OnUpdate();
         }
 
-        private bool Follow(CompositionLayerManager.LayerInfo layerInfo, ref TNative nativeLayer)
+        private unsafe bool Follow(CompositionLayerManager.LayerInfo layerInfo, ref TNative nativeLayer)
         {
             if (!(layerInfo.Layer.LayerData is TData data))
             {
@@ -133,17 +140,53 @@ namespace Flummeri.Rendering
 
             var pose = PoseOf(layerInfo.Layer.transform);
             var space = OpenXRLayerUtility.GetCurrentAppSpace();
+            var next = ColourChain(layerInfo.Id, data.Colour);
             Place(ref nativeLayer, data, pose, space);
+            Chain(ref nativeLayer, next);
             if (_rightEyes.TryGetValue(layerInfo.Id, out var right))
             {
                 Place(ref right, data, pose, space);
                 Crop(ref right, RectOf(data.Flattened ? data.Eyes.Left : data.Eyes.Right));
+                Chain(ref right, next);
                 _rightEyes[layerInfo.Id] = right;
             }
 
             return true;
         }
 
+        // The colour struct lives in unmanaged memory, one per layer, read by the runtime at frame end.
+        private unsafe void* ColourChain(int layerId, ColourTransform? colour)
+        {
+            if (!(colour is ColourTransform transform) || !VideoLayers.CanAdjustColour)
+            {
+                return null;
+            }
+
+            if (!_colours.TryGetValue(layerId, out var buffer))
+            {
+                buffer = Marshal.AllocHGlobal(sizeof(XrColorScaleBias));
+                _colours[layerId] = buffer;
+            }
+
+            var native = (XrColorScaleBias*)buffer;
+            *native = new XrColorScaleBias
+            {
+                Type = XrColorScaleBias.TypeId,
+                Next = null,
+                Scale = new Vector4(transform.ScaleRed, transform.ScaleGreen, transform.ScaleBlue, 1f),
+                Bias = new Vector4(transform.BiasRed, transform.BiasGreen, transform.BiasBlue, 0f),
+            };
+            return native;
+        }
+
+        private void FreeColour(int layerId)
+        {
+            if (_colours.TryGetValue(layerId, out var buffer))
+            {
+                _colours.Remove(layerId);
+                Marshal.FreeHGlobal(buffer);
+            }
+        }
         private static XrPosef PoseOf(Transform transform)
         {
             var pose = OpenXRUtility.ComputePoseToWorldSpace(transform, CompositionLayerManager.mainCameraCache);

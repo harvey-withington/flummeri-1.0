@@ -1,21 +1,24 @@
 using System;
-using Flummeri.Core.Formats;
+using System.Threading;
+using System.Threading.Tasks;
 using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Library;
+using Flummeri.Core.Playback;
+using Flummeri.Core.Preferences;
 using Flummeri.Platform;
-using Flummeri.Rendering;
 using Flummeri.UI.Components;
 using Flummeri.UI.Localization;
+using Flummeri.UI.Player;
 using Flummeri.UI.Widgets;
 using UnityEngine;
 
 namespace Flummeri.UI.Screens
 {
     /// <summary>
-    /// Plays one item (Spike 2, decision 0003): Media3 decodes straight into a
-    /// compositor layer, a sphere for 180°/360° and a screen for flat video,
-    /// under the eye buffer so the controls draw over it. Direct play only;
-    /// nothing is reported to Jellyfin yet.
+    /// Plays one item: loads its details, then hands it to a
+    /// <see cref="PlaybackSession"/>, drawn by <see cref="PlayerControls"/> and
+    /// driven by <see cref="PlayerInput"/>. Stays alive (suspended) while the
+    /// library shows, so B goes back to the film where it was.
     /// </summary>
     public sealed class PlayerScreen : AppScreen
     {
@@ -24,56 +27,58 @@ namespace Flummeri.UI.Screens
         private readonly Camera _head;
         private readonly IControlsPanel _panel;
         private readonly GameObject? _room;
+        private readonly Action _onLibrary;
         private readonly Action<string> _onSignedOut;
-        private readonly PlayerControls _controls;
+        private readonly FilmSettingsStore _films;
+        private readonly UserSettings _settings;
         private readonly StatusMessage _status;
-        private readonly ControllerButtons _buttons = new ControllerButtons();
-        private readonly PictureDrag _drag;
-        private MediaItem? _item;
-        private AndroidVideoPlayer? _player;
-        private VideoSurface? _surface;
-        private PlaybackStage? _stage;
-        private ResolvedFormat? _resolved;
-        private IntPtr _attachedSurface;
-        private bool _opened;
+        private PlaybackSession? _session;
+        private PlayerControls? _controls;
+        private PlayerInput? _input;
+        private PictureTuner? _tuner;
+        private FilmKey? _film;
+        private ViewSettings? _kept; // the view as last saved (or as the film started)
         private bool _suspended;
-        private bool _resumePlaying;
 
         public PlayerScreen(
             UiKit kit,
             Transform parent,
             JellyfinClient client,
             MediaItem item,
+            FilmSettingsStore films,
+            UserSettings settings,
             Camera head,
             IControlsPanel panel,
             GameObject? room,
-            Action onBack,
+            Action onLibrary,
             Action<string> onSignedOut)
             : base(kit, parent, "Player")
         {
             _client = client;
             _summary = item;
+            _films = films;
+            _settings = settings;
+            _settings.Changed += FollowTaste;
             _head = head;
             _panel = panel;
             _room = room;
+            _onLibrary = onLibrary;
             _onSignedOut = onSignedOut;
-            _drag = new PictureDrag(head, () => panel.IsPointedAtByRightHand);
-            _controls = new PlayerControls(kit, Root, item.Name, onBack, PlayOrPause, Skip, SelectAudio, ChooseFormat);
             _status = new StatusMessage(kit, Root);
             EveryFrame.Attach(Root, Tick);
             Load();
         }
-
-        private static bool CanPlayHere => Application.platform == RuntimePlatform.Android;
 
         private void Load()
         {
             _status.ShowLoading(Strings.Get("player.opening"));
             Run(async cancellation =>
             {
-                _item = await _client.GetItemAsync(_summary.Id, cancellation);
+                var item = _client.GetItemAsync(_summary.Id, cancellation);
+                var preferences = ReadPreferencesAsync(cancellation);
+                await Task.WhenAll(item, preferences);
                 _status.Hide();
-                Show(VideoFormatResolver.Resolve(null, null, _item.FileName, _item.ServerVideo3DFormat));
+                Begin(item.Result, preferences.Result);
             }, error =>
             {
                 if ((error as JellyfinException)?.Kind == JellyfinErrorKind.Unauthorized)
@@ -86,51 +91,55 @@ namespace Flummeri.UI.Screens
             });
         }
 
-        private void ChooseFormat(VideoFormat format) => Show(new ResolvedFormat(format, FormatSource.UserOverride));
-
-        /// <summary>Puts the video on a layer for this format, replacing any layer it was on.</summary>
-        private void Show(ResolvedFormat resolved)
+        /// <summary>The user's Jellyfin playback settings; without them the film still plays, in the headset's language.</summary>
+        private async Task<PlaybackPreferences> ReadPreferencesAsync(CancellationToken cancellation)
         {
-            _resolved = resolved;
-            _controls.ShowFormat(resolved);
-            var item = _item;
-            if (item == null || _suspended)
+            try
             {
-                return;
+                return await _client.GetPlaybackPreferencesAsync(cancellation);
+            }
+            catch (JellyfinException e)
+            {
+                Debug.LogWarning($"Playback settings not read, using the headset's language: {e.Message}");
+                return PlaybackPreferences.None;
+            }
+        }
+
+        private void Begin(MediaItem item, PlaybackPreferences preferences)
+        {
+            var session = _client.Session!;
+            _film = new FilmKey(session.ServerId, session.UserId, item.Id);
+            var taste = _settings.Value.Taste;
+            var saved = _films.Load(_film, item.IsHdr, taste);
+            var start = saved ?? ViewSettings.Default with { Picture = PictureAdjustments.DefaultFor(item.IsHdr, taste) };
+            _session = new PlaybackSession(_client, item, start, preferences, _head, _panel, _room, Kit.Theme.VideoDim);
+            _kept = _session.View;
+            _tuner = new PictureTuner(_session, _client, new AndroidFrameGrabber());
+            _tuner.Tuned += Keep;
+            if (saved == null && _settings.Value.AutoTune)
+            {
+                _tuner.TuneAutomatically();
             }
 
-            if (!CanPlayHere)
+            _controls = new PlayerControls(Kit, Root, _session, _tuner, _settings, _onLibrary, _panel.Recentre);
+            _input = new PlayerInput(_session, _panel, _head, Kit.Theme.ControlsHideDelay);
+            if (_suspended)
             {
-                _controls.ShowMessage(Strings.Get("player.needsHeadset"), false);
-                return;
+                // B went back to the library while the film was loading: wait there for Resume.
+                _session.Suspend();
+            }
+            else
+            {
+                _input.SetActive(true);
             }
 
-            if (!(item.FrameWidth is int width && item.FrameHeight is int height && width > 0 && height > 0))
-            {
-                _controls.ShowMessage(Strings.Get("player.noFrameSize"), true);
-                return;
-            }
-
-            if (!VideoSurface.Supports(resolved.Format))
-            {
-                _controls.ShowMessage(Strings.Get("player.fisheye"), true);
-                return;
-            }
-
-            _stage ??= new PlaybackStage(_head, _room, Kit.Theme.VideoDim);
-            _player ??= new AndroidVideoPlayer();
-            DestroySurface();
-            _surface = VideoSurface.Create(resolved.Format, width, height, _head.transform.position, _panel.Front);
-            SetControlsShown(_panel.IsVisible);
+            _session.Start();
         }
 
         /// <summary>After a recentre: centre the film on the new front.</summary>
-        public void Recentre() => _surface?.Place(_head.transform.position, _panel.Front);
+        public void Recentre() => _session?.Recentre();
 
-        /// <summary>
-        /// While the library shows: pauses, and gives up the video layer and the
-        /// darkened stage so the room comes back. <see cref="Resume"/> undoes it.
-        /// </summary>
+        /// <summary>While the library shows: pauses, and gives up the picture so the room comes back.</summary>
         public void Suspend()
         {
             if (_suspended)
@@ -139,11 +148,9 @@ namespace Flummeri.UI.Screens
             }
 
             _suspended = true;
-            _resumePlaying = _player?.Snapshot.IsPlaying ?? false;
-            _player?.Pause();
-            DestroySurface();
-            _stage?.Dispose();
-            _stage = null;
+            Keep();
+            _session?.Suspend();
+            _input?.SetActive(false);
             SetVisible(false);
         }
 
@@ -157,136 +164,62 @@ namespace Flummeri.UI.Screens
 
             _suspended = false;
             SetVisible(true);
-            if (_resolved != null)
-            {
-                Show(_resolved);
-            }
-
-            SetControlsShown(false);
-            if (_resumePlaying)
-            {
-                _player?.Play();
-            }
+            _session?.Resume();
+            _input?.SetActive(true);
+            _input?.ShowControls(false);
         }
 
-        // The playback mapping (docs/UI-CONVENTIONS.md, Input): A or X hides or shows the controls,
-        // the right trigger drags the picture. B or Y (film to library and back) is the app's.
         private void Tick()
         {
-            _buttons.Update();
-            if (_buttons.PrimaryPressed)
-            {
-                SetControlsShown(!_panel.IsVisible);
-            }
-
-            _drag.Update(_surface);
-
-            if (_player == null || _item == null)
+            if (_session == null || _controls == null || _input == null)
             {
                 return;
             }
 
-            if (_surface != null && _surface.Surface != IntPtr.Zero && _surface.Surface != _attachedSurface)
+            _input.Update(_controls.IsScrubbing);
+            _session.Tick();
+            _tuner?.Tick();
+            if (_panel.IsVisible)
             {
-                _attachedSurface = _surface.Surface;
-                _player.AttachSurface(_attachedSurface);
-                if (!_opened)
-                {
-                    _opened = true;
-                    var start = _item.WatchState.IsResumable ? _item.WatchState.Position : TimeSpan.Zero;
-                    _player.Open(_client.GetDirectStreamUrl(_item.Id), _client.StreamHeaders(), start);
-                }
-            }
-
-            if (_opened)
-            {
-                _controls.Render(_player.Snapshot);
+                _controls.Render();
             }
         }
 
-        // While the controls show, the film is flat and dimmed: stereo depth could otherwise put
-        // the picture in front of them. They come back in front of the user's gaze, since in
-        // 180°/360° the user may have turned away from where they were.
-        private void SetControlsShown(bool shown)
+        // A new taste moves the middle of the dials; the film keeps its offsets from it.
+        private void FollowTaste()
         {
-            if (shown && !_panel.IsVisible)
+            var taste = _settings.Value.Taste;
+            if (_session != null && _session.View.Picture.Taste != taste)
             {
-                _panel.Summon();
-            }
-
-            _panel.SetVisible(shown);
-            if (_surface != null)
-            {
-                _surface.Flattened = shown;
-            }
-
-            if (_stage != null)
-            {
-                _stage.Dimmed = shown;
+                _session.SetView(_session.View with { Picture = _session.View.Picture with { Taste = taste } });
             }
         }
 
-        private void PlayOrPause()
+        /// <summary>Keeps how the film is being watched (speed aside), if it changed, for next time.</summary>
+        private void Keep()
         {
-            if (_player == null)
+            if (_session == null || _film == null)
             {
                 return;
             }
 
-            if (_player.Snapshot.IsPlaying)
-            {
-                _player.Pause();
-            }
-            else
-            {
-                _player.Play();
-            }
-        }
-
-        private void Skip(TimeSpan by)
-        {
-            if (_player == null)
+            var view = _session.View with { Speed = 1f };
+            if (view == _kept)
             {
                 return;
             }
 
-            var snapshot = _player.Snapshot;
-            var target = snapshot.Position + by;
-            if (target < TimeSpan.Zero)
-            {
-                target = TimeSpan.Zero;
-            }
-            else if (snapshot.Duration > TimeSpan.Zero && target > snapshot.Duration)
-            {
-                target = snapshot.Duration;
-            }
-
-            _player.SeekTo(target);
-        }
-
-        private void SelectAudio(string trackId) => _player?.SelectAudioTrack(trackId);
-
-        private void DestroySurface()
-        {
-            if (_surface == null)
-            {
-                return;
-            }
-
-            // Detach first: the decoder mustn't write to a surface that's going away.
-            _player?.AttachSurface(IntPtr.Zero);
-            _attachedSurface = IntPtr.Zero;
-            UnityEngine.Object.Destroy(_surface.gameObject);
-            _surface = null;
+            _films.Save(_film, view);
+            _kept = view;
         }
 
         protected override void OnDisposed()
         {
-            DestroySurface();
-            _player?.Dispose();
-            _player = null;
-            _stage?.Dispose();
-            _stage = null;
+            _settings.Changed -= FollowTaste;
+            Keep();
+            _tuner?.Dispose();
+            _input?.Dispose();
+            _session?.Dispose();
         }
     }
 }

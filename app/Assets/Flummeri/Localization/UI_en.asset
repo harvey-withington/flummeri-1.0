@@ -139,11 +139,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12429982425088
-    m_Localized: "\u221210 s"
+    m_Localized: Back 10 seconds
     m_Metadata:
       m_Items: []
   - m_Id: 12429982425089
-    m_Localized: +30 s
+    m_Localized: Forward 30 seconds
     m_Metadata:
       m_Items: []
   - m_Id: 12429982425090
@@ -247,7 +247,315 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31148397813760
-    m_Localized: A shows or hides these controls. B goes to the library and back. Hold the right trigger and move to drag the picture.
+    m_Localized: "A: show or hide the controls \xB7 B: library and back \xB7 Thumbstick: seek (left, right) and size (up, down) \xB7 Trigger on the picture: play or pause \xB7 Hold the grip: move the picture or these controls"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181703667712
+    m_Localized: Library (B)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416448
+    m_Localized: Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416449
+    m_Localized: "{0}\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416450
+    m_Localized: 3D and VR format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416451
+    m_Localized: Screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416452
+    m_Localized: Size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416453
+    m_Localized: Small
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416454
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416455
+    m_Localized: Large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416456
+    m_Localized: Huge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416457
+    m_Localized: Zoom {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416458
+    m_Localized: Full size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416459
+    m_Localized: Shape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416460
+    m_Localized: Flat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416461
+    m_Localized: Curved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416462
+    m_Localized: Aspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416463
+    m_Localized: "A 180\xB0 or 360\xB0 picture surrounds you, so it has no screen shape or aspect ratio to choose."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416464
+    m_Localized: Thumbstick up and down resizes the picture any time; hold the trigger and move to drag it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416465
+    m_Localized: The film's own
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416466
+    m_Localized: 4:3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416467
+    m_Localized: 16:9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416468
+    m_Localized: 1.85:1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416469
+    m_Localized: 2.39:1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416470
+    m_Localized: Lying down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416471
+    m_Localized: Sitting up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416472
+    m_Localized: Recentre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416473
+    m_Localized: Picture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416474
+    m_Localized: Brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416475
+    m_Localized: Contrast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416476
+    m_Localized: Warmth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416477
+    m_Localized: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416478
+    m_Localized: This headset can't adjust a video's colours, so these are off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416479
+    m_Localized: Video info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416480
+    m_Localized: not known yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416481
+    m_Localized: 'File: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416482
+    m_Localized: 'Frame: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416483
+    m_Localized: 'Shown as: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416484
+    m_Localized: 'Video: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416485
+    m_Localized: 'Video decoder: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416486
+    m_Localized: 'Audio: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416487
+    m_Localized: 'Audio decoder: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416488
+    m_Localized: 'Dropped frames: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47181741416489
+    m_Localized: 'Buffered ahead: {0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70710549536768
+    m_Localized: 'HDR: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70710591479808
+    m_Localized: converted to SDR on the GPU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70710591479809
+    m_Localized: not converted (looks flat)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360817553408
+    m_Localized: Tune from this frame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496448
+    m_Localized: Pause on a frame with dark shadows and bright highlights, then tune from it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496449
+    m_Localized: "Tuning the picture: {0} of {1} frames read\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496450
+    m_Localized: "Tuning the picture from this frame\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496451
+    m_Localized: Picture tuned from {0} frames through the film.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496452
+    m_Localized: Picture tuned from this frame.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496453
+    m_Localized: The frames read were all one flat colour, so there was nothing to tune from.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496454
+    m_Localized: This frame is one flat colour, so there's nothing to tune from.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496455
+    m_Localized: 'Couldn''t read frames to tune from: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496456
+    m_Localized: Tuning finished, but you'd changed the picture, so your settings stay.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496457
+    m_Localized: 'Tune new films automatically: On'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223360859496458
+    m_Localized: 'Tune new films automatically: Off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 244582037053440
+    m_Localized: Tune from the whole film
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469208948736
+    m_Localized: 'Picture taste: {0}. New films are tuned automatically. Change both in Settings (B, then the gear).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086080
+    m_Localized: 'Picture taste: {0}. New films aren''t tuned automatically. Change both in Settings (B, then the gear).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086081
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086082
+    m_Localized: Picture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086083
+    m_Localized: Soft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086084
+    m_Localized: Standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086085
+    m_Localized: Punchy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086086
+    m_Localized: Custom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086087
+    m_Localized: Films start with this picture, and tuning aims for its blacks and whites. Moving a dial makes it your own (Custom). Each film's own picture settings stay relative to it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086088
+    m_Localized: 'Tune new films automatically: On'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086089
+    m_Localized: 'Tune new films automatically: Off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086090
+    m_Localized: Reads frames from through a film the first time it plays, and sets its picture from them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086091
+    m_Localized: Playback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086092
+    m_Localized: 'Audio language: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086093
+    m_Localized: 'Audio language: none set, so the headset''s ({0})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086094
+    m_Localized: "Audio language: reading it from Jellyfin\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086095
+    m_Localized: 'Couldn''t read the audio language from Jellyfin: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248469255086096
+    m_Localized: 'Set it in Jellyfin: Settings, Playback, Audio language preference. A track picked in the player still wins.'
     m_Metadata:
       m_Items: []
   references:

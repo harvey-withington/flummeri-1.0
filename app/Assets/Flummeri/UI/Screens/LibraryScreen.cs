@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Library;
+using Flummeri.Core.Preferences;
 using Flummeri.Platform;
 using Flummeri.UI.Components;
 using Flummeri.UI.Localization;
+using Flummeri.UI.Settings;
 using Flummeri.UI.Widgets;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,7 +15,8 @@ namespace Flummeri.UI.Screens
 {
     /// <summary>
     /// The user's libraries as tabs, and the chosen one as a poster grid,
-    /// newest added first, loading more as the user scrolls. A rejected token
+    /// newest added first, loading more as the user scrolls. The gear after the
+    /// tabs opens Settings in the grid's place; a tab goes back. A rejected token
     /// hands back to sign-in through <c>onSignedOut</c>.
     /// </summary>
     public sealed class LibraryScreen : AppScreen
@@ -24,8 +27,12 @@ namespace Flummeri.UI.Screens
         private readonly Action<string> _onSignedOut;
         private readonly RectTransform _tabs;
         private readonly Dictionary<string, Button> _tabButtons = new Dictionary<string, Button>();
+        private readonly RectTransform _browse;
         private readonly PosterGrid _grid;
         private readonly StatusMessage _status;
+        private readonly SettingsPage _settings;
+        private readonly IconButton _settingsButton;
+        private bool _audioLanguageRead;
         private LibraryBrowser? _browser;
 
         public LibraryScreen(
@@ -33,6 +40,7 @@ namespace Flummeri.UI.Screens
             Transform parent,
             JellyfinClient client,
             PosterImageLoader posters,
+            UserSettings settings,
             Action<MediaItem> onPlay,
             Action<string> onSignedOut)
             : base(kit, parent, "Library")
@@ -43,11 +51,17 @@ namespace Flummeri.UI.Screens
             var header = kit.Row("Header", Root);
             _tabs = kit.Row("Tabs", header);
             _tabs.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            _settingsButton = kit.IconButton(header, Icon.Settings, Strings.Get("settings.open"), ShowSettings);
             var user = kit.Text(header, Strings.Get("library.signedInAs", client.Session?.UserName ?? string.Empty), TextStyle.Caption);
             user.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
 
-            _status = new StatusMessage(kit, Root);
-            _grid = new PosterGrid(kit, Root, posters, PosterUrl, onPlay);
+            // The grid and its status share one area, which Settings takes over while open.
+            _browse = kit.Column("Browse", Root);
+            _browse.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
+            _status = new StatusMessage(kit, _browse);
+            _grid = new PosterGrid(kit, _browse, posters, PosterUrl, onPlay);
+            _settings = new SettingsPage(kit, Root, settings);
+            _settings.SetVisible(false);
             _grid.NearEnd += LoadMore;
 
             LoadLibraries();
@@ -79,21 +93,48 @@ namespace Flummeri.UI.Screens
             }, error => ShowError(error, LoadLibraries));
         }
 
-        private void Select(MediaLibrary library)
+        private void ShowSettings()
         {
-            if (_browser?.Library.Id == library.Id)
+            SetSettingsOpen(true);
+            if (_audioLanguageRead)
             {
                 return;
             }
 
+            _audioLanguageRead = true;
+            Run(async cancellation => _settings.ShowAudioLanguage(await _client.GetPlaybackPreferencesAsync(cancellation)),
+                error =>
+                {
+                    _audioLanguageRead = false;
+                    _settings.ShowAudioLanguageFailed(ErrorText.For(error, _client.ServerUrl));
+                });
+        }
+
+        private void SetSettingsOpen(bool open)
+        {
+            _settings.SetVisible(open);
+            _browse.gameObject.SetActive(!open);
+            _settingsButton.Interactable = !open;
             foreach (var tab in _tabButtons)
             {
-                // The open tab is shown by being the one you can't press, not by colour alone.
-                tab.Value.interactable = tab.Key != library.Id;
+                tab.Value.interactable = open || tab.Key != _browser?.Library.Id;
+            }
+        }
+
+        protected override void OnDisposed() => _settings.Detach();
+
+        private void Select(MediaLibrary library)
+        {
+            if (_browser?.Library.Id == library.Id)
+            {
+                SetSettingsOpen(false);
+                return;
             }
 
             _grid.Clear();
             _browser = new LibraryBrowser(_client, library);
+            // The open tab is shown by being the one you can't press, not by colour alone.
+            SetSettingsOpen(false);
             _status.ShowLoading();
             LoadMore();
         }

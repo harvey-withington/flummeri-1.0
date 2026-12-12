@@ -31,8 +31,7 @@ namespace Flummeri.UI.Theme
         [SerializeField] private float _panelWidth = 2.2f;
         [SerializeField] private float _panelHeight = 1.35f;
         [SerializeField] private float _panelDrop = 0.15f;
-        [Tooltip("While a video plays the panel shrinks to this height and drops below the picture.")]
-        [SerializeField] private float _playbackPanelHeight = 0.6f;
+        [Tooltip("While a video plays the panel fits the controls and drops this far below eye level.")]
         [SerializeField] private float _playbackPanelDrop = 0.75f;
         [Tooltip("While a video plays the controls come this close (m), in front of the picture's apparent depth: " +
             "stereo VR video often looks about an arm's length away, and controls behind it can't be focused on.")]
@@ -49,8 +48,17 @@ namespace Flummeri.UI.Theme
         [Tooltip("How far one thumbstick scroll step moves a list.")]
         [SerializeField] private float _scrollStep = 0.8f;
 
+        [Tooltip("Icon button glyphs.")]
+        [SerializeField] private float _iconSize = 1.5f;
+
+        [Header("Icons")]
+        [Tooltip("Material Icons Round (Apache-2.0); glyphs by codepoint, see Widgets/Icon.cs.")]
+        [SerializeField] private Font? _iconFont;
+
         [Header("Motion (seconds)")]
         [SerializeField] private float _transition = 0.2f;
+        [Tooltip("While a film plays, the controls hide after this long without input.")]
+        [SerializeField] private float _controlsHideDelay = 5f;
 
         public Color Backdrop => _backdrop;
         public Color Floor => _floor;
@@ -72,8 +80,6 @@ namespace Flummeri.UI.Theme
         /// <summary>How far below eye level the panel's centre sits (m).</summary>
         public float PanelDrop => _panelDrop;
 
-        public float PlaybackPanelHeight => _playbackPanelHeight;
-
         /// <summary>How far below eye level the panel's centre sits while a video plays (m).</summary>
         public float PlaybackPanelDrop => _playbackPanelDrop;
 
@@ -87,7 +93,10 @@ namespace Flummeri.UI.Theme
         public float Spacing => _spacing;
         public float PosterWidth => _posterWidth;
         public float ScrollStep => _scrollStep;
+        public float IconSize => _iconSize;
+        public Font? IconFont => _iconFont;
         public float Transition => _transition;
+        public float ControlsHideDelay => _controlsHideDelay;
 
         /// <summary>Canvas units (mm) for a size in degrees, seen at the panel's distance.</summary>
         public float Millimetres(float degrees) =>

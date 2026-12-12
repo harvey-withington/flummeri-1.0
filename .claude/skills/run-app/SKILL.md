@@ -14,16 +14,21 @@ headset, so say so rather than calling them done.
 
 ### On the Quest 3 (tested 2026-12-12)
 
-Build in batch mode (about 6 minutes cold), then install and launch over USB.
+Build in batch mode (about 6 minutes cold), then install over USB.
 Batch mode fails if an Editor already has `app/` open; don't close one you
 didn't start, ask instead.
+
+**Don't launch the app yourself.** Someone is usually wearing the headset,
+and launching takes the focus away from whatever they're doing (it cancels
+text they're typing in another app). Install, say it's ready, and let them
+start it; read the log after they have.
 
 ```powershell
 $ed = "C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe"
 & $ed -batchmode -buildTarget Android -projectPath app `
   -executeMethod Flummeri.Editor.QuestBuild.Development -logFile $env:TEMP\flummeri-build.log | Out-Null
 adb install -r app\Builds\Android\flummeri.apk
-adb shell monkey -p com.goodeggsoftware.flummeri -c android.intent.category.LAUNCHER 1
+# They start the app in the headset; then:
 adb logcat -d -s Unity:*        # look for XR_SESSION_STATE_FOCUSED and no exceptions
 ```
 

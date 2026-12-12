@@ -48,7 +48,11 @@ Rows marked *planned* don't exist yet; they are what to build first.
   of them.
 - Films play centred on the user's front (their level gaze at launch, on
   putting the headset on, or at a recentre), not on wherever they happened
-  to be looking when they picked one. A recentre re-centres the film.
+  to be looking when they picked one. A picture the user has moved stays
+  where they put it (through a format change or a trip to the library) until
+  a recentre re-centres it.
+- Anything held follows the pointer through a 1€ filter (`SmoothedVector`):
+  controller jitter, magnified at a screen's distance, is disorientating.
 
 ## Input
 
@@ -60,16 +64,24 @@ the left controller do what A and B do.
 | Input | Hands | Does |
 |---|---|---|
 | Trigger | Pinch | Select, press |
-| Grip | Grab | Pick up a poster or a panel *(proposed)* |
+| Trigger on the picture, playing | | Play or pause ("shoot the screen") |
+| Hold grip on a panel | Grab | Move the panel: it follows the pointer from where it was gripped, turning to face the user (upright) |
+| Hold grip on the picture, playing | | Move a screen the same way; turn a 180°/360° picture (heading and elevation, never rolled) |
 | Thumbstick up/down | Pinch and drag | Scroll |
 | Thumbstick left/right | | Snap turn |
+| Thumbstick left/right, playing | | Seek back 10 s / forward 30 s, repeating while held |
+| Thumbstick up/down, playing | | Size the screen (zoom a 180°/360° picture out) |
 | A / X, playing | | Hide or show the controls; shown, they come in front of the gaze |
 | B / Y | | Between the film and the library, both ways; the film pauses while the library shows |
-| Hold right trigger and move, playing | | Drag the picture round the user: left/right turns it about the vertical, up/down raises or lowers it, never rolled. A pull that starts on the controls is a click |
 | Menu | Palm-up menu | Playback / app menu *(proposed)* |
 
-In code, `ControllerButtons` reports A/X and B/Y presses and `PictureDrag`
-does the trigger drag; the B toggle belongs to `FlummeriApp`, the rest to
+Either controller works for every row. A trigger or grip that starts on a
+panel belongs to the panel. The controls hide by themselves after
+`ControlsHideDelay` while the film plays and nothing is pointed at or held.
+
+In code, `ControllerButtons` reports button presses, `ControllerRays` gives
+the drawn pointer rays, `PictureGrab` does the picture's trigger and grip and
+`MainPanel` its own grip; the B toggle belongs to `FlummeriApp`, the rest to
 `PlayerScreen`.
 
 ## Theme tokens
@@ -83,7 +95,7 @@ does the trigger drag; the B toggle belongs to `FlummeriApp`, the rest to
 | `Danger` | Destructive actions and errors |
 | `Watched` / `Progress` | Watched badge, resume bar |
 | `PanelDistance` / `PanelWidth` / `PanelHeight` / `PanelDrop` | Panel placement and size (m) |
-| `PlaybackPanelDistance` / `PlaybackPanelHeight` / `PlaybackPanelDrop` | The controls strip during playback (m): nearer than any picture, scaled to keep its angular size |
+| `PlaybackPanelDistance` / `PlaybackPanelDrop` | The controls during playback (m): nearer than any picture, scaled to keep its angular size; the panel fits the controls' height |
 | `VideoDim` | Laid over a playing video while its controls show; alpha is how much it darkens |
 | `TextCaption` / `TextBody` / `TextTitle` / `TextDisplay` | Text sizes (degrees) |
 | `TargetMin` | Smallest pointable target (degrees) |
@@ -113,6 +125,11 @@ from `ErrorText.For(error, server)`.
 | `PlayerControls` | title, back, play/pause, skip, audio, format callbacks | Transport row, audio track buttons (the playing one disabled), format choices with where the format came from, the buttons hint. `Render(snapshot)` each frame |
 | `EveryFrame` | component, action | `EveryFrame.Attach(root, tick)`: a per-frame callback for plain-C# screens, stopped with the root |
 | `ControllerButtons` | | `Update()` once a frame, then `PrimaryPressed` (A/X) and `SecondaryPressed` (B/Y) for that frame |
-| `PictureDrag` | head camera, "pointing at controls?" | Right-trigger drag of a `VideoSurface` (see Input) |
+| `ControllerRays` | hand | `TryGetRay`: the drawn far ray (never the poke interactor). Panels test the ray against their own rectangle, so they're solid: a ray on a panel never reaches the picture behind |
+| `RayGrab` | ray, hit point, position | Holds something where the ray hit it: `Follow(ray)` gives its smoothed position; the caller turns it to face the user |
+| `SmoothedVector` | min cutoff, beta | 1€ filter for anything that follows a controller |
+| `PictureGrab` | session, panel, head camera | The picture's trigger (play/pause) and grip (move or turn) for both hands (see Input) |
+| `Dial` | label, onChanged | A labelled -1..1 slider with its value as a percentage from the middle; `Show(value)` sets it without reporting a change. The picture dials in the player and in Settings |
+| `SettingsPage` | user settings | Settings, behind the gear after the library tabs: picture style (Soft / Standard / Punchy / Custom, the chosen one unpressable like a tab) and its dials (moving one makes it Custom), automatic tuning, the Jellyfin audio language and where to change it. Kept on the headset per user; a playing film follows a change |
 | `ConfirmDialog` *planned* | title, message, confirm label, danger | Awaitable, resolves `true`/`false`; Back cancels |
 | `Toasts` *planned* | `ShowToast(message, kind)` | In view, not head-locked; errors stay until dismissed |

@@ -1,7 +1,15 @@
+#nullable enable
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Flummeri.Core.Preferences;
+using Flummeri.Core.Storage;
+using Flummeri.UI.App;
+using Flummeri.UI.Settings;
+using Flummeri.UI.Theme;
+using Flummeri.UI.Widgets;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -12,8 +20,9 @@ namespace Flummeri.PlayMode.Tests
 {
     /// <summary>
     /// Loads the app's scene signed out, checks the first screen says what the
-    /// user needs, and saves what the head camera sees to
-    /// $FLUMMERI_CAPTURE_DIR/main-scene.png (when set) for a visual check.
+    /// user needs, and saves what the head camera sees to $FLUMMERI_CAPTURE_DIR
+    /// (main-scene.png, settings.png; when set) for a visual check. Screens past
+    /// sign-in are built straight into the panel.
     /// </summary>
     public sealed class MainSceneSmokeTests
     {
@@ -26,15 +35,8 @@ namespace Flummeri.PlayMode.Tests
             PlayerPrefs.DeleteKey(SessionKey);
             try
             {
-                SceneManager.LoadScene("Main");
-                var deadline = Time.realtimeSinceStartup + 10f;
-                while (Time.realtimeSinceStartup < deadline && !Texts().Any(t => t == "Choose a server"))
-                {
-                    yield return null;
-                }
-
-                yield return new WaitForSeconds(0.5f);
-                Capture();
+                yield return LoadSignedOut();
+                Capture("main-scene.png");
                 Assert.That(Texts(), Does.Contain("Choose a server"));
                 Assert.That(Texts(), Does.Contain("Add a server"), "The unavailable action stays visible.");
             }
@@ -47,10 +49,62 @@ namespace Flummeri.PlayMode.Tests
             }
         }
 
-        private static string[] Texts() =>
-            UnityEngine.Object.FindObjectsByType<TextMeshProUGUI>(FindObjectsSortMode.None).Select(t => t.text).ToArray();
+        [UnityTest]
+        public IEnumerator Settings_show_the_picture_styles_and_where_to_set_the_audio_language()
+        {
+            var savedSession = PlayerPrefs.GetString(SessionKey, string.Empty);
+            PlayerPrefs.DeleteKey(SessionKey);
+            try
+            {
+                yield return LoadSignedOut();
+                var panel = UnityEngine.Object.FindFirstObjectByType<MainPanel>();
+                foreach (Transform screen in panel.Content)
+                {
+                    screen.gameObject.SetActive(false);
+                }
 
-        private static void Capture()
+#if UNITY_EDITOR
+                var theme = UnityEditor.AssetDatabase.LoadAssetAtPath<FlummeriTheme>("Assets/Flummeri/UI/Theme/FlummeriTheme.asset");
+#else
+                Assert.Ignore("The theme asset is loaded through the Editor.");
+                FlummeriTheme theme = null!;
+#endif
+                var settings = new UserSettings(new PreferencesStore(new MemoryStore()), "server", "user");
+                settings.Change(p => p.WithTaste(p.Taste with { Contrast = 0.3f }));
+                var page = new SettingsPage(new UiKit(theme), panel.Content, settings);
+                UiKit.Stretch(page.Root);
+                yield return new WaitForSeconds(0.5f);
+                Capture("settings.png");
+
+                Assert.That(Texts(), Is.SupersetOf(new[] { "Soft", "Standard", "Punchy", "Custom", "+30%" }));
+                Assert.That(Texts(), Does.Contain("Tune new films automatically: On"));
+                Assert.That(Texts().Any(t => t.StartsWith("Set it in Jellyfin")), "Where to change the audio language is shown.");
+            }
+            finally
+            {
+                if (savedSession.Length > 0)
+                {
+                    PlayerPrefs.SetString(SessionKey, savedSession);
+                }
+            }
+        }
+
+        private static IEnumerator LoadSignedOut()
+        {
+            SceneManager.LoadScene("Main");
+            var deadline = Time.realtimeSinceStartup + 10f;
+            while (Time.realtimeSinceStartup < deadline && !Texts().Any(t => t == "Choose a server"))
+            {
+                yield return null;
+            }
+
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        private static string[] Texts() =>
+            UnityEngine.Object.FindObjectsByType<TextMeshProUGUI>(FindObjectsInactive.Exclude).Select(t => t.text).ToArray();
+
+        private static void Capture(string name)
         {
             var folder = Environment.GetEnvironmentVariable("FLUMMERI_CAPTURE_DIR");
             var camera = Camera.main;
@@ -69,9 +123,20 @@ namespace Flummeri.PlayMode.Tests
             image.Apply();
             camera.targetTexture = previous;
             RenderTexture.active = null;
-            File.WriteAllBytes(Path.Combine(folder, "main-scene.png"), image.EncodeToPNG());
+            File.WriteAllBytes(Path.Combine(folder, name), image.EncodeToPNG());
             UnityEngine.Object.Destroy(image);
             target.Release();
+        }
+
+        private sealed class MemoryStore : IKeyValueStore
+        {
+            private readonly Dictionary<string, string> _values = new Dictionary<string, string>();
+
+            public string? Get(string key) => _values.TryGetValue(key, out var value) ? value : null;
+
+            public void Set(string key, string value) => _values[key] = value;
+
+            public void Remove(string key) => _values.Remove(key);
         }
     }
 }

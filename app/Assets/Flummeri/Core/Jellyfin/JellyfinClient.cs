@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Flummeri.Core.Jellyfin.Dto;
 using Flummeri.Core.Library;
+using Flummeri.Core.Playback;
 using Newtonsoft.Json;
 
 namespace Flummeri.Core.Jellyfin
@@ -157,6 +158,16 @@ namespace Flummeri.Core.Jellyfin
             var dto = await SendAsync<BaseItemDto>(
                 HttpVerb.Get, $"Items/{Uri.EscapeDataString(itemId)}", Params(("userId", session.UserId)), null, cancellationToken);
             return DtoMapper.ToItem(dto);
+        }
+
+        /// <summary>The signed-in user's playback settings from their Jellyfin account.</summary>
+        public async Task<PlaybackPreferences> GetPlaybackPreferencesAsync(CancellationToken cancellationToken)
+        {
+            var session = RequireSession();
+            var user = await SendAsync<UserDto>(
+                HttpVerb.Get, $"Users/{Uri.EscapeDataString(session.UserId)}", null, null, cancellationToken);
+            var language = user.Configuration?.AudioLanguagePreference;
+            return new PlaybackPreferences(string.IsNullOrWhiteSpace(language) ? null : language!.Trim());
         }
 
         /// <summary>

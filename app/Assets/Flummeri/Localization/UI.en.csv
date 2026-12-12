@@ -21,11 +21,11 @@ library.empty,This library is empty.
 library.none,Your account can't see any libraries on this server.
 library.signedInAs,Signed in as {0}
 poster.watched,Watched
-player.back,Back
+player.library,Library (B)
 player.play,Play
 player.pause,Pause
-player.skipBack,−10 s
-player.skipForward,+30 s
+player.skipBack,Back 10 seconds
+player.skipForward,Forward 30 seconds
 player.time,{0} / {1}
 player.opening,Opening the video…
 player.buffering,Buffering…
@@ -39,10 +39,68 @@ player.format.source.Server,(from Jellyfin)
 player.format.source.LibraryDefault,(the library's default)
 player.format.source.Filename,(from the file name)
 player.format.source.UserOverride,(your choice)
-player.buttonsHint,"A shows or hides these controls. B goes to the library and back. Hold the right trigger and move to drag the picture."
+player.buttonsHint,"A: show or hide the controls · B: library and back · Thumbstick: seek (left, right) and size (up, down) · Trigger on the picture: play or pause · Hold the grip: move the picture or these controls"
 player.needsHeadset,Video plays on the headset only. Run FLUMMERI on the Quest to watch.
 player.noFrameSize,"Jellyfin hasn't measured this video yet, so FLUMMERI can't size its screen. Rescan the library and try again."
 player.fisheye,Fisheye video can't be shown yet.
+player.speed,Speed
+player.speed.value,{0}×
+player.formatPage,3D and VR format
+player.screen,Screen
+player.screen.size,Size
+player.screen.size.0,Small
+player.screen.size.1,Medium
+player.screen.size.2,Large
+player.screen.size.3,Huge
+player.screen.zoom,Zoom {0}%
+player.screen.zoomReset,Full size
+player.screen.shape,Shape
+player.screen.flat,Flat
+player.screen.curved,Curved
+player.screen.aspect,Aspect
+player.screen.immersiveNote,"A 180° or 360° picture surrounds you, so it has no screen shape or aspect ratio to choose."
+player.screen.hint,"Thumbstick up and down resizes the picture any time; hold the trigger and move to drag it."
+player.aspect.Auto,The film's own
+player.aspect.Ratio4x3,4:3
+player.aspect.Ratio16x9,16:9
+player.aspect.Ratio185x1,1.85:1
+player.aspect.Ratio239x1,2.39:1
+player.lyingDown,Lying down
+player.sittingUp,Sitting up
+player.recentre,Recentre
+player.picture,Picture
+player.picture.brightness,Brightness
+player.picture.contrast,Contrast
+player.picture.warmth,Warmth
+player.picture.reset,Reset
+player.picture.tuneFrame,Tune from this frame
+player.picture.tuneFilm,Tune from the whole film
+player.picture.tunePause,"Pause on a frame with dark shadows and bright highlights, then tune from it."
+player.picture.tuning,"Tuning the picture: {0} of {1} frames read…"
+player.picture.tuningFrame,Tuning the picture from this frame…
+player.picture.tuned,Picture tuned from {0} frames through the film.
+player.picture.tunedFrame,Picture tuned from this frame.
+player.picture.tuneFlat,"The frames read were all one flat colour, so there was nothing to tune from."
+player.picture.tuneFlatFrame,"This frame is one flat colour, so there's nothing to tune from."
+player.picture.tuneFailed,Couldn't read frames to tune from: {0}
+player.picture.tuneKept,"Tuning finished, but you'd changed the picture, so your settings stay."
+player.picture.preferences.autoTune,"Picture taste: {0}. New films are tuned automatically. Change both in Settings (B, then the gear)."
+player.picture.preferences.manual,"Picture taste: {0}. New films aren't tuned automatically. Change both in Settings (B, then the gear)."
+player.picture.unavailable,"This headset can't adjust a video's colours, so these are off."
+player.info,Video info
+player.info.unknown,not known yet
+player.info.file,File: {0}
+player.info.frame,Frame: {0}
+player.info.shownAs,Shown as: {0}
+player.info.video,Video: {0}
+player.info.hdr,HDR: {0}
+player.info.hdr.toneMapped,converted to SDR on the GPU
+player.info.hdr.unconverted,not converted (looks flat)
+player.info.videoDecoder,Video decoder: {0}
+player.info.audio,Audio: {0}
+player.info.audioDecoder,Audio decoder: {0}
+player.info.dropped,Dropped frames: {0}
+player.info.buffered,Buffered ahead: {0} s
 format.flat2d,Flat 2D
 format.flat3dSbs,3D side-by-side
 format.flat3dOu,3D over-under
@@ -56,3 +114,19 @@ errors.unauthorized,The server didn't accept this sign-in. Sign in again.
 errors.server,The server had a problem (HTTP {0}). Try again.
 errors.invalidResponse,The server's answer didn't make sense. Is this a Jellyfin server?
 errors.unexpected,Something went wrong: {0}
+settings.open,Settings
+settings.picture,Picture
+settings.picture.soft,Soft
+settings.picture.standard,Standard
+settings.picture.punchy,Punchy
+settings.picture.custom,Custom
+settings.picture.about,"Films start with this picture, and tuning aims for its blacks and whites. Moving a dial makes it your own (Custom). Each film's own picture settings stay relative to it."
+settings.autoTune.on,Tune new films automatically: On
+settings.autoTune.off,Tune new films automatically: Off
+settings.autoTune.about,"Reads frames from through a film the first time it plays, and sets its picture from them."
+settings.playback,Playback
+settings.audioLanguage,Audio language: {0}
+settings.audioLanguage.headset,"Audio language: none set, so the headset's ({0})"
+settings.audioLanguage.loading,Audio language: reading it from Jellyfin…
+settings.audioLanguage.failed,Couldn't read the audio language from Jellyfin: {0}
+settings.audioLanguage.where,"Set it in Jellyfin: Settings, Playback, Audio language preference. A track picked in the player still wins."

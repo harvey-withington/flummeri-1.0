@@ -7,7 +7,6 @@ using Flummeri.UI.Widgets;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 
 namespace Flummeri.UI.App
@@ -16,6 +15,8 @@ namespace Flummeri.UI.App
     /// The world-space panel the screens are drawn on: canvas units are
     /// millimetres. It's placed once, in front of where the user is looking
     /// when tracking starts, and then stays put in the room (never head-locked).
+    /// Point at it and hold either grip to move it: it follows the pointer, held
+    /// where it was gripped, turning to face the user.
     /// </summary>
     public sealed class MainPanel : MonoBehaviour, IControlsPanel
     {
@@ -28,6 +29,9 @@ namespace Flummeri.UI.App
         private TrackedDeviceGraphicRaycaster _raycaster = null!;
         private bool _playing;
         private readonly List<XRInputSubsystem> _inputs = new List<XRInputSubsystem>();
+        private readonly RayGrab _grab = new RayGrab();
+        private XRNode? _holding;
+        private readonly Dictionary<XRNode, bool> _gripWasDown = new Dictionary<XRNode, bool>();
 
         /// <summary>Where screens go: the panel's area inside its padding.</summary>
         public RectTransform Content { get; private set; } = null!;
@@ -127,17 +131,51 @@ namespace Flummeri.UI.App
         public event Action? Recentred;
 
         /// <summary>
-        /// While a video plays the panel becomes a short strip below the picture,
-        /// nearer than the picture's apparent depth (see the theme); afterwards it
-        /// goes back to full size where it was.
+        /// While a video plays the panel drops below the picture, nearer than the
+        /// picture's apparent depth (see the theme), and is as tall as the controls;
+        /// afterwards it goes back to full size where it was.
         /// </summary>
         public void SetPlaybackLayout(bool playing)
         {
             _playing = playing;
             SetVisible(true);
-            var height = playing ? _theme.PlaybackPanelHeight : _theme.PanelHeight;
-            ((RectTransform)transform).sizeDelta = new Vector2(_theme.PanelWidth, height) * 1000f;
+            ((RectTransform)transform).sizeDelta = new Vector2(_theme.PanelWidth, _theme.PanelHeight) * 1000f;
             Place(Front, playing);
+        }
+
+        // During playback the panel is as tall as the controls (their option pages come and go).
+        private void LateUpdate()
+        {
+            if (!_playing)
+            {
+                return;
+            }
+
+            var screen = FirstActiveChild(Content);
+            if (screen == null)
+            {
+                return;
+            }
+
+            var rect = (RectTransform)transform;
+            var height = LayoutUtility.GetPreferredHeight(screen) + _theme.Millimetres(_theme.Spacing) * 4f;
+            if (!Mathf.Approximately(rect.sizeDelta.y, height))
+            {
+                rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
+            }
+        }
+
+        private static RectTransform? FirstActiveChild(Transform parent)
+        {
+            foreach (Transform child in parent)
+            {
+                if (child.gameObject.activeSelf)
+                {
+                    return (RectTransform)child;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>Brings the panel in front of where the user is looking now, at eye level, whatever the layout.</summary>
@@ -156,29 +194,67 @@ namespace Flummeri.UI.App
             _raycaster.enabled = visible;
         }
 
-        public bool IsPointedAtByRightHand => IsPointedAt(InteractorHandedness.Right);
+        bool IControlsPanel.IsPointedAt => IsPointedAtBy(XRNode.RightHand) || IsPointedAtBy(XRNode.LeftHand);
 
-        /// <summary>Whether a <paramref name="hand"/> controller's UI ray is on the visible panel now.</summary>
-        private bool IsPointedAt(InteractorHandedness hand)
+        public bool IsHeld => _holding != null;
+
+        /// <summary>A recentre from the controls: as if the user had recentred the headset.</summary>
+        public void Recentre()
         {
-            if (!IsVisible)
+            PlaceInFront();
+            Recentred?.Invoke();
+        }
+
+        /// <summary>Whether a <paramref name="hand"/> controller's ray is on the visible panel now.</summary>
+        public bool IsPointedAtBy(XRNode hand) =>
+            ControllerRays.TryGetRay(hand, out var ray) && TryHit(ray, out _);
+
+        // The panel is solid to the rays by its own shape, whatever the UI module
+        // last reported, so a ray on it never reaches the picture behind.
+        private bool TryHit(Ray ray, out Vector3 point)
+        {
+            point = default;
+            var plane = new Plane(transform.forward, transform.position);
+            if (!IsVisible || !plane.Raycast(ray, out var distance))
             {
                 return false;
             }
 
-            foreach (var interactor in FindObjectsByType<XRBaseInteractor>(FindObjectsSortMode.None))
+            point = ray.GetPoint(distance);
+            var local = transform.InverseTransformPoint(point);
+            return ((RectTransform)transform).rect.Contains(new Vector2(local.x, local.y));
+        }
+
+        // A grip pressed while pointing at the panel takes hold of it till it's let go.
+        private void Update()
+        {
+            foreach (var hand in ControllerRays.Hands)
             {
-                if (interactor.handedness == hand &&
-                    interactor is IUIInteractor ui &&
-                    ui.TryGetUIModel(out var model) &&
-                    model.currentRaycast.gameObject is GameObject hit &&
-                    hit.transform.IsChildOf(transform))
+                var down = ControllerButtons.IsDown(hand, CommonUsages.gripButton);
+                _gripWasDown.TryGetValue(hand, out var was);
+                _gripWasDown[hand] = down;
+                if (_holding == hand && !down)
                 {
-                    return true;
+                    _holding = null;
+                }
+                else if (_holding == null && down && !was
+                    && ControllerRays.TryGetRay(hand, out var ray)
+                    && TryHit(ray, out var hit))
+                {
+                    _holding = hand;
+                    _grab.Begin(ray, hit, transform.position);
                 }
             }
 
-            return false;
+            if (_holding is XRNode holding && ControllerRays.TryGetRay(holding, out var pointer))
+            {
+                var position = _grab.Follow(pointer, Time.unscaledDeltaTime);
+                var toward = position - _head.transform.position;
+                if (toward.sqrMagnitude > 0.0001f)
+                {
+                    transform.SetPositionAndRotation(position, Quaternion.LookRotation(toward, Vector3.up));
+                }
+            }
         }
 
         /// <summary>Makes the user's current gaze their front, and puts the panel there.</summary>

@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Library;
+using Flummeri.Core.Playback;
 using NUnit.Framework;
 
 namespace Flummeri.Core.Tests
@@ -62,6 +63,32 @@ namespace Flummeri.Core.Tests
             await new JellyfinClient(Server, Client, transport, Session).GetLibrariesAsync(CancellationToken.None);
 
             Assert.That(transport.Last.Headers[AuthorizationHeader.Name], Does.Contain("Token=\"token-1\""));
+        }
+
+        [Test]
+        public async Task Reads_the_users_audio_language()
+        {
+            var transport = new FakeTransport().Reply(
+                200, "{\"Id\":\"user-1\",\"Configuration\":{\"AudioLanguagePreference\":\"eng\"}}");
+
+            var preferences = await new JellyfinClient(Server, Client, transport, Session)
+                .GetPlaybackPreferencesAsync(CancellationToken.None);
+
+            Assert.That(preferences.AudioLanguage, Is.EqualTo("eng"));
+            Assert.That(transport.Last.Uri.AbsolutePath, Is.EqualTo("/Users/user-1"));
+        }
+
+        [TestCase("{\"Id\":\"user-1\",\"Configuration\":{\"AudioLanguagePreference\":\"\"}}")]
+        [TestCase("{\"Id\":\"user-1\",\"Configuration\":{}}")]
+        [TestCase("{\"Id\":\"user-1\"}")]
+        public async Task No_audio_language_when_the_user_has_not_chosen(string body)
+        {
+            var transport = new FakeTransport().Reply(200, body);
+
+            var preferences = await new JellyfinClient(Server, Client, transport, Session)
+                .GetPlaybackPreferencesAsync(CancellationToken.None);
+
+            Assert.That(preferences, Is.EqualTo(PlaybackPreferences.None));
         }
 
         [Test]
@@ -193,6 +220,19 @@ namespace Flummeri.Core.Tests
             Assert.That((item.FrameWidth, item.FrameHeight), Is.EqualTo((8192, 4096)));
             Assert.That(transport.Last.Uri.AbsolutePath, Is.EqualTo("/Items/v1"));
             Assert.That(FakeTransport.QueryOf(transport.Last)["userId"], Is.EqualTo("user-1"));
+            Assert.That(item.IsHdr, Is.False);
+        }
+
+        [Test]
+        public async Task An_item_is_hdr_when_its_video_stream_is()
+        {
+            var transport = new FakeTransport().Reply(
+                200,
+                "{\"Id\":\"v1\",\"Type\":\"Movie\",\"MediaStreams\":[{\"Type\":\"Audio\"},{\"Type\":\"Video\",\"VideoRange\":\"HDR\"}]}");
+
+            var item = await new JellyfinClient(Server, Client, transport, Session).GetItemAsync("v1", CancellationToken.None);
+
+            Assert.That(item.IsHdr, Is.True);
         }
 
         [Test]

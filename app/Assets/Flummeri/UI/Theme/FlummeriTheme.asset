@@ -35,3 +35,4 @@ MonoBehaviour:
   _spacing: 0.7
   _posterWidth: 6.5
   _transition: 0.2
+  _iconFont: {fileID: 12800000, guid: a6198d627cab40c8bcefa3ba343995fc, type: 3}

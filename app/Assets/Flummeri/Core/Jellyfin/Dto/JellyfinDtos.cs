@@ -38,6 +38,14 @@ namespace Flummeri.Core.Jellyfin.Dto
         public string Id { get; set; } = string.Empty;
 
         public string? Name { get; set; }
+
+        public UserConfigurationDto? Configuration { get; set; }
+    }
+
+    internal sealed class UserConfigurationDto
+    {
+        // ISO 639-2 (e.g. "eng"); empty when the user hasn't chosen.
+        public string? AudioLanguagePreference { get; set; }
     }
 
     internal sealed class BaseItemDtoQueryResult
@@ -97,6 +105,16 @@ namespace Flummeri.Core.Jellyfin.Dto
         public List<string>? Genres { get; set; }
 
         public UserItemDataDto? UserData { get; set; }
+
+        public List<MediaStreamDto>? MediaStreams { get; set; }
+    }
+
+    internal sealed class MediaStreamDto
+    {
+        public string? Type { get; set; }
+
+        // "SDR" or "HDR" (HDR10, HLG, Dolby Vision...).
+        public string? VideoRange { get; set; }
     }
 
     internal sealed class UserItemDataDto
