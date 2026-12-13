@@ -2,6 +2,7 @@
     "name": "Flummeri.UI",
     "rootNamespace": "Flummeri.UI",
     "references": [
+        "Flummeri.Cinema",
         "Flummeri.Core",
         "Flummeri.Platform",
         "Flummeri.Rendering",

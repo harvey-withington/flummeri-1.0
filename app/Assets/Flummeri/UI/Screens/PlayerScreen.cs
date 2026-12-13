@@ -138,7 +138,8 @@ namespace Flummeri.UI.Screens
             var formats = new FormatChoice(_formats.LoadFilm(_film), library, forLibrary, item.FileName, item.ServerVideo3DFormat);
             _keptFormats = (formats.ForFilm, formats.ForLibrary);
             _session = new PlaybackSession(
-                _client, item, formats, start, _settings.Value.Screen, preferences, _head, _panel, _room, Kit.Theme.VideoDim);
+                _client, item, formats, start, _settings.Value.Screen, preferences, _head, _panel,
+                new FilmSurroundings(_room, _settings.Value.Environment), Kit.Theme.VideoDim);
             _kept = _session.View;
             var film = _film;
             _session.Changed += () => KeepFormats(formats, film); // at once: a format is chosen seldom, and deliberately

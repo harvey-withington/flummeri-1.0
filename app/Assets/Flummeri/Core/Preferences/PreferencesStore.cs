@@ -42,7 +42,10 @@ namespace Flummeri.Core.Preferences
 
                 var custom = new PictureTaste(dto.Brightness, dto.Contrast, dto.Warmth).Clamped();
                 var screen = new ScreenSettings(dto.ScreenShape, dto.ScreenSize, dto.ImmersiveSize).Clamped();
-                return new UserPreferences(dto.Style, custom, dto.AutoTune) { Screen = screen };
+                var environment = Enum.IsDefined(typeof(CinemaEnvironment), dto.Environment)
+                    ? dto.Environment
+                    : UserPreferences.Default.Environment;
+                return new UserPreferences(dto.Style, custom, dto.AutoTune) { Screen = screen, Environment = environment };
             }
             catch (JsonException)
             {
@@ -62,6 +65,7 @@ namespace Flummeri.Core.Preferences
                 ScreenShape = preferences.Screen.Shape,
                 ScreenSize = preferences.Screen.Size,
                 ImmersiveSize = preferences.Screen.ImmersiveSize,
+                Environment = preferences.Environment,
             };
             _store.Set(KeyOf(serverId, userId), JsonConvert.SerializeObject(dto));
         }
@@ -85,6 +89,8 @@ namespace Flummeri.Core.Preferences
             public float ScreenSize { get; set; } = 1f;
 
             public float ImmersiveSize { get; set; } = 1f;
+
+            public CinemaEnvironment Environment { get; set; } = UserPreferences.Default.Environment;
         }
     }
 }

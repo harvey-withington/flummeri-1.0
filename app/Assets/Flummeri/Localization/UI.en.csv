@@ -228,6 +228,10 @@ player.subtitles.failed,Couldn't load the subtitles: {0}
 player.subtitles.unknownLanguage,Unknown language
 player.subtitles.titled,{0} ({1})
 player.subtitles.forced,{0} · forced
+settings.cinema,Surroundings
+settings.cinema.none,Plain dark
+settings.cinema.blackHole,Black hole
+settings.cinema.about,"What's round a flat film's screen. 180° and 360° films fill the view themselves. A change shows from the next film."
 settings.panels,Panels
 settings.panels.reset,Reset panels
 settings.panels.about,"Panels stay where you move them with the grip until the app closes. Reset brings them back in front of you, with the film."

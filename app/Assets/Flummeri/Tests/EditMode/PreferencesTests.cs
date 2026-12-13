@@ -35,6 +35,7 @@ namespace Flummeri.Core.Tests
             var preferences = new UserPreferences(PictureStyle.Soft, new PictureTaste(0.2f, -0.3f, 0.1f), AutoTune: false)
             {
                 Screen = new ScreenSettings(ScreenShape.Curved, 1.6f, 0.8f),
+                Environment = CinemaEnvironment.None,
             };
 
             new PreferencesStore(memory).Save("server-1", "user-1", preferences);

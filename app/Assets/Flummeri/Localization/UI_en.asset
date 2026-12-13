@@ -990,6 +990,22 @@ MonoBehaviour:
     m_Localized: Hide private libraries
     m_Metadata:
       m_Items: []
+  - m_Id: 609347364184064
+    m_Localized: Surroundings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 609347406127104
+    m_Localized: Plain dark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 609347406127105
+    m_Localized: Black hole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 609347406127106
+    m_Localized: "What's round a flat film's screen. 180\xB0 and 360\xB0 films fill the view themselves. A change shows from the next film."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

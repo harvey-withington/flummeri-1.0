@@ -2,6 +2,7 @@
     "name": "Flummeri.PlayMode.Tests",
     "rootNamespace": "Flummeri.PlayMode.Tests",
     "references": [
+        "Flummeri.Cinema",
         "Flummeri.Core",
         "Flummeri.Platform",
         "Flummeri.UI",

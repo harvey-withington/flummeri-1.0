@@ -17,7 +17,8 @@ namespace Flummeri.UI.Settings
     /// The signed-in user's settings, in the library panel behind the gear:
     /// their picture taste (a preset, or their own dials, which a moved dial
     /// switches to), automatic tuning, and the audio language Jellyfin plays in,
-    /// with where to change it, and a reset for panels moved somewhere awkward.
+    /// with where to change it, the cinema environment round a flat film, and a
+    /// reset for panels moved somewhere awkward.
     /// Changes are kept as they're made. The screen's shape and size are set in
     /// the player (and kept for every film).
     /// </summary>
@@ -25,6 +26,7 @@ namespace Flummeri.UI.Settings
     {
         private readonly UserSettings _settings;
         private readonly Dictionary<PictureStyle, Button> _styles = new Dictionary<PictureStyle, Button>();
+        private readonly Dictionary<CinemaEnvironment, Button> _environments = new Dictionary<CinemaEnvironment, Button>();
         private readonly Dial _brightness;
         private readonly Dial _contrast;
         private readonly Dial _warmth;
@@ -58,6 +60,16 @@ namespace Flummeri.UI.Settings
             kit.Text(Root, Strings.Get("settings.playback"), TextStyle.Title);
             _audioLanguage = kit.Text(Root, Strings.Get("settings.audioLanguage.loading"), TextStyle.Body);
             kit.Text(Root, Strings.Get("settings.audioLanguage.where"), TextStyle.Caption);
+
+            kit.Text(Root, Strings.Get("settings.cinema"), TextStyle.Title);
+            var environments = kit.Row("Environments", Root);
+            foreach (CinemaEnvironment environment in Enum.GetValues(typeof(CinemaEnvironment)))
+            {
+                _environments[environment] = kit.Button(
+                    environments, Strings.Get(EnvironmentKey(environment)), () => settings.Change(p => p with { Environment = environment }));
+            }
+
+            kit.Text(Root, Strings.Get("settings.cinema.about"), TextStyle.Caption);
 
             kit.Text(Root, Strings.Get("settings.panels"), TextStyle.Title);
             kit.Button(Root, Strings.Get("settings.panels.reset"), resetPanels);
@@ -100,6 +112,12 @@ namespace Flummeri.UI.Settings
         public void Detach() => _settings.Changed -= Refresh;
 
 
+        private static string EnvironmentKey(CinemaEnvironment environment) => environment switch
+        {
+            CinemaEnvironment.BlackHole => "settings.cinema.blackHole",
+            _ => "settings.cinema.none",
+        };
+
         private void ChangeTaste(Func<PictureTaste, PictureTaste> change) =>
             _settings.Change(p => p.WithTaste(change(p.Taste)));
 
@@ -110,6 +128,11 @@ namespace Flummeri.UI.Settings
             {
                 // The chosen style is shown by being the one you can't press, as library tabs are.
                 style.Value.interactable = style.Key != preferences.Style;
+            }
+
+            foreach (var environment in _environments)
+            {
+                environment.Value.interactable = environment.Key != preferences.Environment;
             }
 
             var taste = preferences.Taste;

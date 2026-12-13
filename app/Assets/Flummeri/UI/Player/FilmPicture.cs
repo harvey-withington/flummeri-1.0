@@ -9,7 +9,7 @@ namespace Flummeri.UI.Player
 {
     /// <summary>
     /// Where a film is seen: its compositor layer (<see cref="VideoSurface"/>),
-    /// the darkened stage around it, and where the user has put it (dragged,
+    /// the darkened stage and the environment around it (<see cref="FilmSurroundings"/>), and where the user has put it (dragged,
     /// recentred, tilted for lying down), kept when the layer is rebuilt for a
     /// new format or screen shape, or comes back after the library.
     /// </summary>
@@ -20,17 +20,17 @@ namespace Flummeri.UI.Player
 
         private readonly Camera _head;
         private readonly IControlsPanel _panel;
-        private readonly GameObject? _room;
+        private readonly FilmSurroundings _surroundings;
         private readonly Color _dim;
         private PlaybackStage? _stage;
         private (Pose Pose, ScreenShape Shape)? _placed; // where the picture was when its layer went, until a recentre
         private bool _controlsShown = true;
 
-        public FilmPicture(Camera head, IControlsPanel panel, GameObject? room, Color dim)
+        public FilmPicture(Camera head, IControlsPanel panel, FilmSurroundings surroundings, Color dim)
         {
             _head = head;
             _panel = panel;
-            _room = room;
+            _surroundings = surroundings;
             _dim = dim;
         }
 
@@ -42,7 +42,7 @@ namespace Flummeri.UI.Player
         /// <summary>Makes a layer for <paramref name="format"/> (in place of any before), where the last one was.</summary>
         public VideoSurface Show(VideoFormat format, int frameWidth, int frameHeight, ViewSettings view)
         {
-            _stage ??= new PlaybackStage(_head, _room, _dim);
+            _stage ??= new PlaybackStage(_head, _surroundings.Room, _dim);
             Remove();
             var surface = VideoSurface.Create(format, frameWidth, frameHeight, _head.transform.position, _panel.Front, view);
             if (_placed is var (pose, shape))
@@ -59,6 +59,7 @@ namespace Flummeri.UI.Player
             }
 
             Surface = surface;
+            _surroundings.Surround(surface, _head.transform.position);
             SetControlsShown(_controlsShown);
             return surface;
         }
@@ -79,6 +80,7 @@ namespace Flummeri.UI.Player
         /// <summary>Gives up the darkened stage too (the library is showing), till the next <see cref="Show"/>.</summary>
         public void RemoveStage()
         {
+            _surroundings.Dispose();
             _stage?.Dispose();
             _stage = null;
         }
@@ -88,7 +90,11 @@ namespace Flummeri.UI.Player
         {
             _placed = null;
             LyingDown = false;
-            Surface?.Place(_head.transform.position, _panel.Front);
+            if (Surface != null)
+            {
+                Surface.Place(_head.transform.position, _panel.Front);
+                _surroundings.Recentre(_head.transform.position, Surface.Facing);
+            }
         }
 
         /// <summary>Tilts the picture up for watching lying back, or back to level.</summary>
@@ -111,6 +117,7 @@ namespace Flummeri.UI.Player
         public void SetControlsShown(bool shown)
         {
             _controlsShown = shown;
+            _surroundings.Watching = !shown;
             if (Surface != null)
             {
                 Surface.Flattened = shown;

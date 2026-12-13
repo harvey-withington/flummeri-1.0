@@ -1,0 +1,88 @@
+// The disk's far side, bent by gravity over the top of the shadow and
+// (thinner) under it, with the thin photon ring at the shadow's edge. Not
+// simulated: drawn on a square facing the viewer, centred on the hole, its
+// uv's middle the hole's centre and _Shadow the shadow's radius in uv halves.
+Shader "Flummeri/BlackHole/Halo"
+{
+    Properties
+    {
+        _Streaks ("Streaks", 2D) = "white" {}
+        _Repeat ("Times round", Float) = 6
+        _Speed ("Speed", Float) = 0.008
+        _Brightness ("Brightness", Float) = 1.6
+        _Hot ("Hot", Color) = (1, 0.86, 0.62, 1)
+        _Warm ("Warm", Color) = (1, 0.45, 0.12, 1)
+        _Cool ("Cool", Color) = (0.3, 0.05, 0.015, 1)
+        _Shadow ("Shadow radius", Float) = 0.6
+        _TopWidth ("Arc width over the top", Float) = 0.4
+        _BottomWidth ("Arc width underneath", Float) = 0.12
+    }
+
+    SubShader
+    {
+        // Before the disk, which passes in front of its lower arc.
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent-510" "RenderPipeline" = "UniversalPipeline" }
+
+        Pass
+        {
+            Blend One OneMinusSrcAlpha, Zero One
+            ZWrite Off
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "BlackHoleCommon.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings output;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.uv = input.uv;
+                return output;
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                float2 p = input.uv * 2.0 - 1.0;
+                float length_ = max(length(p), 1e-4);
+                float radius = length_ / _Shadow; // 1 at the shadow's edge
+                float up = p.y / length_;         // the sine of the angle round
+
+                // The arc: wide over the top, thin underneath, gone at the sides where the disk itself is.
+                float width = lerp(_BottomWidth, _TopWidth, smoothstep(-1.0, 1.0, up));
+                float across = (radius - 1.03) / width;
+                float arc = smoothstep(0.0, 0.1, across) * (1.0 - smoothstep(0.35, 1.0, across)) * smoothstep(0.05, 0.35, abs(up));
+                float round = atan2(p.y, p.x) / (2.0 * PI) + 0.5;
+                float4 gas = Gas(round, saturate(across), 0.35 + saturate(across)) * arc;
+
+                // The photon ring: light that orbited the hole before escaping, hugging the shadow.
+                float ring = exp(-pow((radius - 1.006) / 0.006, 2.0));
+                gas.rgb += _Hot.rgb * ring * _Brightness * 0.9;
+                gas.a = saturate(gas.a + ring);
+                return half4(gas);
+            }
+            ENDHLSL
+        }
+    }
+}

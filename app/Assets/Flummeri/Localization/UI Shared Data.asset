@@ -943,6 +943,22 @@ MonoBehaviour:
     m_Key: library.private.hide
     m_Metadata:
       m_Items: []
+  - m_Id: 609347364184064
+    m_Key: settings.cinema
+    m_Metadata:
+      m_Items: []
+  - m_Id: 609347406127104
+    m_Key: settings.cinema.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 609347406127105
+    m_Key: settings.cinema.blackHole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 609347406127106
+    m_Key: settings.cinema.about
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

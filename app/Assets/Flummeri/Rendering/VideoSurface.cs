@@ -85,6 +85,7 @@ namespace Flummeri.Rendering
             surface._data = data;
             surface.Show(view);
             surface.Place(eye, front);
+            ScreenWindow.Attach(surface);
 
             surface._layer = host.AddComponent<CompositionLayer>();
             surface._layer.ChangeLayerDataType(data);

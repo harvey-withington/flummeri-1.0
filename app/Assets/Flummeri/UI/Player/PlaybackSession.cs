@@ -45,13 +45,13 @@ namespace Flummeri.UI.Player
             PlaybackPreferences preferences,
             Camera head,
             IControlsPanel panel,
-            GameObject? room,
+            FilmSurroundings surroundings,
             Color dim)
         {
             _client = client;
             Item = item;
             _preferences = preferences;
-            _picture = new FilmPicture(head, panel, room, dim);
+            _picture = new FilmPicture(head, panel, surroundings, dim);
             Formats = formats;
             Format = formats.Resolved;
             Stream = new FilmStream(client, item, CanPlayHere, preferences.AudioLanguage);

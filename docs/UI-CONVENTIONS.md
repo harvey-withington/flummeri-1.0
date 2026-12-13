@@ -53,6 +53,12 @@ Rows marked *planned* don't exist yet; they are what to build first.
   a recentre re-centres it.
 - Anything held follows the pointer through a 1€ filter (`SmoothedVector`):
   controller jitter, magnified at a screen's distance, is disorientating.
+- A cinema environment (Settings, Surroundings) surrounds flat films only;
+  a 180°/360° picture fills the view itself. Its scenery sits far off (tens
+  of metres), so both eyes see the same picture and nothing competes with
+  the screen for focus; only the user's own seat (deck, glass) is close, and
+  it never moves. It dims while the film is watched with the controls away,
+  and never covers or tints the film: the screen's window cuts through it.
 
 ## Input
 

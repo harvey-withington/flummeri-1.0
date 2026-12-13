@@ -56,7 +56,11 @@ app/Assets/Flummeri/
                    AndroidVideoPlayer (the Media3 plugin's adapter)
   Rendering/       Flummeri.Rendering: video on OpenXR composition layers
                    (decision 0003): surface swapchains, layer handlers,
-                   VideoSurface, the playback stage and dimmer
+                   VideoSurface, the screen's window through whatever
+                   surrounds it, the playback stage and dimmer
+  Cinema/          Flummeri.Cinema: environments round a flat film, one
+                   folder each (BlackHole/), Shared/ meshes and noise, and
+                   their unlit shaders in Resources/
   UI/              Flummeri.UI: theme, strings, widgets, components, screens,
                    App/ (FlummeriApp starts the app and moves between screens)
   Localization/    UI.en.csv (source), the UI string table, locale, settings
@@ -64,13 +68,18 @@ app/Assets/Flummeri/
   Editor/          build, settings, scene and string tools
   Tests/
     EditMode/      Core tests (NUnit 3): run in Unity and by `npm test`
-    PlayMode/      scene smoke test with an optional screenshot
+    PlayMode/      scene and environment smoke tests with optional screenshots
 ```
 
 `Assets/Plugins/Android/FlummeriVideo.androidlib` is the Android library
 that wraps Media3 ExoPlayer; Gradle fetches Media3 at build time.
 
-Still to come: `Cinema/` and `Selection/` (one folder per prototype).
+Still to come: `Selection/` (one folder per prototype).
+
+An environment is drawn in the eye buffer, over the compositor layer the
+film plays on, so the film shows only through the transparent window
+`ScreenWindow` cuts where the screen is. Draw environments opaque (alpha 1)
+and before the window (render queue below Transparent-200).
 
 Core targets what Unity 6 compiles: C# 9 on .NET Standard 2.1. So no
 file-scoped namespaces, global usings or `required`; records need the
