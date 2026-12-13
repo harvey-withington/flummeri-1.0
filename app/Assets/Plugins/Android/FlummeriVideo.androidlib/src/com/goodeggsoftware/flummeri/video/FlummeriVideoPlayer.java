@@ -90,13 +90,22 @@ public final class FlummeriVideoPlayer {
 
     /** The video MIME types this device has decoders for (video/avc, video/hevc...). */
     public static String[] decodableVideoTypes() {
+        return decodableTypes("video/");
+    }
+
+    /** The audio MIME types the headset has decoders for (DTS and TrueHD aren't among them on a Quest 3). */
+    public static String[] decodableAudioTypes() {
+        return decodableTypes("audio/");
+    }
+
+    private static String[] decodableTypes(String kind) {
         TreeSet<String> types = new TreeSet<>();
         for (MediaCodecInfo codec : new MediaCodecList(MediaCodecList.ALL_CODECS).getCodecInfos()) {
             if (codec.isEncoder()) {
                 continue;
             }
             for (String type : codec.getSupportedTypes()) {
-                if (type.startsWith("video/")) {
+                if (type.startsWith(kind)) {
                     types.add(type.toLowerCase(Locale.ROOT));
                 }
             }

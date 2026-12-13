@@ -47,7 +47,11 @@ namespace Flummeri.UI.Components
             Frame.gameObject.AddComponent<RectMask2D>();
             _image = UiKit.Node("Image", Frame).gameObject.AddComponent<RawImage>();
             _image.raycastTarget = false;
-            _image.enabled = false;
+            // Hidden by colour, never by disabling: a RectMask2D turns clipping off for
+            // a graphic enabled outside it and culls it a frame late, so a poster that
+            // loaded off-screen would flash outside the panel. Clear meshes aren't drawn.
+            _image.canvasRenderer.cullTransparentMesh = true;
+            _image.color = Color.clear;
             _fit = _image.gameObject.AddComponent<AspectRatioFitter>();
             _fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             ViewSignals.For(Frame.gameObject).Destroyed += Hide;
@@ -112,7 +116,7 @@ namespace Flummeri.UI.Components
             if (_image != null)
             {
                 _image.texture = null;
-                _image.enabled = false;
+                _image.color = Color.clear;
             }
         }
 
@@ -130,7 +134,7 @@ namespace Flummeri.UI.Components
                 _held = (loader, url);
                 _fit.aspectRatio = (float)texture.width / texture.height;
                 _image.texture = texture;
-                _image.enabled = true;
+                _image.color = Color.white;
             }
             catch (OperationCanceledException)
             {

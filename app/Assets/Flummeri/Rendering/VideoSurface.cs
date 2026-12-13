@@ -119,6 +119,15 @@ namespace Flummeri.Rendering
             ? transform.position + transform.rotation * Vector3.forward * curved.Radius
             : transform.position;
 
+        /// <summary>A screen's picture width and height (m, along a curved screen's arc); zero for a sphere.</summary>
+        public Vector2 ScreenSize => _data switch
+        {
+            VideoScreenLayerData flat => new Vector2(flat.Width, flat.Height),
+            VideoCurvedScreenLayerData curved => new Vector2(
+                curved.CentralAngle * curved.Radius, curved.CentralAngle * curved.Radius / curved.AspectRatio),
+            _ => Vector2.zero,
+        };
+
         /// <summary>Moves a screen's middle to <paramref name="centre"/>, turned upright to face <paramref name="eye"/>.</summary>
         public void MoveScreen(Vector3 centre, Vector3 eye)
         {

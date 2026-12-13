@@ -61,9 +61,8 @@ namespace Flummeri.UI.Components
             viewport.gameObject.AddComponent<Image>().color = Color.clear;
             _scroll.viewport = viewport;
 
-            var width = kit.Mm(kit.Theme.PosterWidth);
             var gap = kit.Mm(kit.Theme.Spacing);
-            _cell = new Vector2(width, width / PosterCard.PosterAspect + kit.Mm(kit.Theme.TextBody) * 2.6f + kit.Mm(kit.Theme.TextCaption) * 1.6f);
+            _cell = PosterCard.Size(kit);
             _spacing = new Vector2(gap, gap * 1.5f);
 
             // Cards are placed by hand: a layout group would lay out every item's card.

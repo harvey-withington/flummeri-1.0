@@ -14,32 +14,23 @@ using UnityEngine;
 namespace Flummeri.UI.Player
 {
     /// <summary>
-    /// One film playing (decision 0003): the Media3 player, the compositor layer
-    /// it decodes into, and how the user has chosen to see it (format and
-    /// <see cref="ViewSettings"/>). The controls and input drive it; it knows
-    /// nothing of buttons. The file plays as it is unless the headset can't decode it (<see cref="FilmStream"/>).
+    /// One film playing (decision 0003): the Media3 player, the picture it
+    /// decodes into (<see cref="FilmPicture"/>), and how the user has chosen to
+    /// see it (format and <see cref="ViewSettings"/>). The controls and input
+    /// drive it; it knows nothing of buttons. The file plays as it is unless
+    /// the headset can't decode it (<see cref="FilmStream"/>).
     /// </summary>
     public sealed class PlaybackSession : IDisposable
     {
-        // "Lying down" tilts the picture up by this much.
-        private const float LyingDownPitch = -55f;
-
         private readonly JellyfinClient _client;
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
-        private readonly Camera _head;
-        private readonly IControlsPanel _panel;
-        private readonly GameObject? _room;
-        private readonly Color _dim;
         private readonly PlaybackPreferences _preferences;
+        private readonly FilmPicture _picture;
         private AndroidVideoPlayer? _player;
-        private VideoSurface? _surface;
-        private PlaybackStage? _stage;
-        private (Pose Pose, ScreenShape Shape)? _placed; // where the picture was when its layer went, until a recentre
         private IntPtr _attachedSurface;
         private bool _opened;
         private bool _suspended;
         private bool _resumePlaying;
-        private bool _controlsShown = true;
         private string? _pictureProblem; // why the picture can't be shown here
         private string? _streamProblem; // the server wouldn't convert the film
 
@@ -48,6 +39,7 @@ namespace Flummeri.UI.Player
         public PlaybackSession(
             JellyfinClient client,
             MediaItem item,
+            FormatChoice formats,
             ViewSettings start,
             ScreenSettings screen,
             PlaybackPreferences preferences,
@@ -59,17 +51,21 @@ namespace Flummeri.UI.Player
             _client = client;
             Item = item;
             _preferences = preferences;
-            _head = head;
-            _panel = panel;
-            _room = room;
-            _dim = dim;
-            Format = VideoFormatResolver.Resolve(null, null, item.FileName, item.ServerVideo3DFormat);
-            Stream = new FilmStream(client, item, CanPlayHere);
+            _picture = new FilmPicture(head, panel, room, dim);
+            Formats = formats;
+            Format = formats.Resolved;
+            Stream = new FilmStream(client, item, CanPlayHere, preferences.AudioLanguage);
             Screen = screen;
             View = (start with { Shape = screen.Shape }).WithSize(screen.SizeFor(Immersive));
         }
 
         public MediaItem Item { get; }
+
+        /// <summary>The film's server, for saying what went wrong talking to it.</summary>
+        public Uri ServerUrl => _client.ServerUrl;
+
+        /// <summary>The format chosen for the film and its library's default, to keep.</summary>
+        public FormatChoice Formats { get; }
 
         public ResolvedFormat Format { get; private set; }
 
@@ -81,17 +77,16 @@ namespace Flummeri.UI.Player
         /// <summary>Whether the picture is a 180°/360° sphere (no screen shape or aspect to choose).</summary>
         public bool Immersive => Format.Format.Projection == Projection.Equirectangular;
 
-        public bool LyingDown { get; private set; }
+        public bool LyingDown => _picture.LyingDown;
 
         public FilmStream Stream { get; }
 
         /// <summary>Why the film can't be shown, if it can't (shown in place of the playback state).</summary>
         public string? Problem => _pictureProblem ?? _streamProblem;
 
-
         public PlaybackSnapshot Snapshot => _player?.Snapshot ?? PlaybackSnapshot.Idle;
 
-        public VideoSurface? Surface => _surface;
+        public VideoSurface? Surface => _picture.Surface;
 
         /// <summary>Raised when the format or view changes, so the controls can show it.</summary>
         public event Action? Changed;
@@ -100,11 +95,25 @@ namespace Flummeri.UI.Player
 
         public void Start() => ShowPicture();
 
-        public void ChooseFormat(VideoFormat format)
+        /// <summary>Shows the film as <paramref name="format"/> from now on, or with null, as worked out (library default, file name, server).</summary>
+        public void ChooseFormat(VideoFormat? format) => ChangeFormats(formats => formats.ForFilm = format);
+
+        /// <summary>Makes <paramref name="format"/> the default for the film's library, or with null, clears it.</summary>
+        public void ChooseLibraryFormat(VideoFormat? format) => ChangeFormats(formats => formats.ForLibrary = formats.Library == null ? null : format);
+
+        private void ChangeFormats(Action<FormatChoice> change)
         {
-            var wasImmersive = Immersive;
-            Format = new ResolvedFormat(format, FormatSource.UserOverride);
-            if (Immersive != wasImmersive)
+            var was = Format;
+            change(Formats);
+            Format = Formats.Resolved;
+            if (Format.Format == was.Format)
+            {
+                // Only where it came from changed: the picture stays as it is.
+                Changed?.Invoke();
+                return;
+            }
+
+            if (Immersive != (was.Format.Projection == Projection.Equirectangular))
             {
                 // A sphere's size and a screen's are different things: each has its own.
                 View = View.WithSize(Screen.SizeFor(Immersive));
@@ -128,21 +137,22 @@ namespace Flummeri.UI.Player
         /// <summary>Applies a new view: live where the layer allows it, by rebuilding the layer for a new screen shape.</summary>
         public void SetView(ViewSettings view)
         {
+            var surface = _picture.Surface;
             var speedChanged = !Mathf.Approximately(view.Speed, View.Speed);
-            View = _surface != null ? view.WithSize(_surface.LimitSize(view.Size)) : view;
+            View = surface != null ? view.WithSize(surface.LimitSize(view.Size)) : view;
             Screen = (Screen with { Shape = View.Shape }).WithSize(Immersive, View.Size);
             if (speedChanged)
             {
                 _player?.SetSpeed(View.Speed);
             }
 
-            if (_surface != null && !_surface.Immersive && _surface.Shape != View.Shape)
+            if (surface != null && !surface.Immersive && surface.Shape != View.Shape)
             {
                 ShowPicture();
                 return;
             }
 
-            _surface?.Show(View);
+            surface?.Show(View);
             Changed?.Invoke();
         }
 
@@ -187,43 +197,19 @@ namespace Flummeri.UI.Player
         /// <summary>Puts the picture back in front of the user (their new front), level, forgetting any drag.</summary>
         public void Recentre()
         {
-            _placed = null;
-            LyingDown = false;
-            _surface?.Place(_head.transform.position, _panel.Front);
+            _picture.Recentre();
             Changed?.Invoke();
         }
 
         /// <summary>Tilts the picture up for watching lying back, or back to level.</summary>
         public void ToggleLyingDown()
         {
-            if (_surface == null)
-            {
-                return;
-            }
-
-            LyingDown = !LyingDown;
-            var yaw = _surface.Facing.eulerAngles.y;
-            _surface.Aim(_head.transform.position, Quaternion.Euler(LyingDown ? LyingDownPitch : 0f, yaw, 0f));
+            _picture.ToggleLyingDown();
             Changed?.Invoke();
         }
 
-        /// <summary>
-        /// While the controls show, the film is flat and dimmed: stereo depth could
-        /// otherwise put the picture in front of them.
-        /// </summary>
-        public void SetControlsShown(bool shown)
-        {
-            _controlsShown = shown;
-            if (_surface != null)
-            {
-                _surface.Flattened = shown;
-            }
-
-            if (_stage != null)
-            {
-                _stage.Dimmed = shown;
-            }
-        }
+        /// <inheritdoc cref="FilmPicture.SetControlsShown"/>
+        public void SetControlsShown(bool shown) => _picture.SetControlsShown(shown);
 
         /// <summary>While the library shows: pauses, and gives up the layer and the darkened stage.</summary>
         public void Suspend()
@@ -236,9 +222,8 @@ namespace Flummeri.UI.Player
             _suspended = true;
             _resumePlaying = _player?.Snapshot.IsPlaying ?? false;
             _player?.Pause();
-            DestroySurface();
-            _stage?.Dispose();
-            _stage = null;
+            RemovePicture();
+            _picture.RemoveStage();
         }
 
         public void Resume()
@@ -259,31 +244,38 @@ namespace Flummeri.UI.Player
         /// <summary>Once a frame: hands the decoder its surface when the layer has one, and opens the stream the first time.</summary>
         public void Tick()
         {
-            if (_player == null || _surface == null || _surface.Surface == IntPtr.Zero || _surface.Surface == _attachedSurface)
+            var surface = _picture.Surface;
+            if (_player == null || surface == null || surface.Surface == IntPtr.Zero || surface.Surface == _attachedSurface)
             {
                 return;
             }
 
-            _attachedSurface = _surface.Surface;
+            _attachedSurface = surface.Surface;
             _player.AttachSurface(_attachedSurface);
             if (!_opened)
             {
                 _opened = true;
-                var start = Item.WatchState.IsResumable ? Item.WatchState.Position : TimeSpan.Zero;
-                _player.PreferAudioLanguage(_preferences.AudioLanguage);
-                // The Quest's decoder can't tone-map HDR, so the GPU does (SdrVideoRenderer.java).
-                _player.ToneMapHdr(Item.IsHdr, Item.FrameWidth ?? 0, Item.FrameHeight ?? 0);
-                AsyncWork.Run(async cancellation =>
-                {
-                    var url = await Stream.UrlAsync(cancellation);
-                    _player?.Open(url, _client.StreamHeaders(), start);
-                    _player?.SetSpeed(View.Speed);
-                }, _lifetime.Token, error =>
-                {
-                    _streamProblem = Strings.Get("player.convertFailed", ErrorText.For(error, _client.ServerUrl));
-                    Changed?.Invoke();
-                });
+                Open(_player);
             }
+        }
+
+        private void Open(AndroidVideoPlayer player)
+        {
+            var start = Item.WatchState.IsResumable ? Item.WatchState.Position : TimeSpan.Zero;
+            player.PreferAudioLanguage(_preferences.AudioLanguage);
+            // The Quest's decoder can't tone-map HDR, so the GPU does (SdrVideoRenderer.java).
+            player.ToneMapHdr(Item.IsHdr, Item.FrameWidth ?? 0, Item.FrameHeight ?? 0);
+            AsyncWork.Run(async cancellation =>
+            {
+                var url = await Stream.UrlAsync(cancellation);
+                _player?.Open(url, _client.StreamHeaders(), start);
+                _player?.SetSpeed(View.Speed);
+            }, _lifetime.Token, error =>
+            {
+                var key = Stream.Conversion == Conversion.Audio ? "player.convertFailed.audio" : "player.convertFailed";
+                _streamProblem = Strings.Get(key, ErrorText.For(error, _client.ServerUrl));
+                Changed?.Invoke();
+            });
         }
 
         /// <summary>Puts the video on a layer for the current format and view, keeping where the user aimed it.</summary>
@@ -310,53 +302,35 @@ namespace Flummeri.UI.Player
             }
             else
             {
-                _stage ??= new PlaybackStage(_head, _room, _dim);
                 _player ??= new AndroidVideoPlayer();
-                DestroySurface();
-                _surface = VideoSurface.Create(Format.Format, width, height, _head.transform.position, _panel.Front, View);
-                if (_placed is var (pose, shape))
-                {
-                    // Where the user moved it; a new shape stands at its own distance, facing the same way.
-                    if (shape == _surface.Shape)
-                    {
-                        _surface.Pose = pose;
-                    }
-                    else
-                    {
-                        _surface.Aim(_head.transform.position, pose.rotation);
-                    }
-                }
-
-                View = View.WithSize(_surface.LimitSize(View.Size));
-                SetControlsShown(_controlsShown);
+                RemovePicture();
+                var surface = _picture.Show(Format.Format, width, height, View);
+                View = View.WithSize(surface.LimitSize(View.Size));
             }
 
             Changed?.Invoke();
         }
 
-        private void DestroySurface()
+        // Detaches first: the decoder mustn't write to a surface that's going away.
+        private void RemovePicture()
         {
-            if (_surface == null)
+            if (_picture.Surface == null)
             {
                 return;
             }
 
-            // Detach first: the decoder mustn't write to a surface that's going away.
-            _placed = (_surface.Pose, _surface.Shape);
             _player?.AttachSurface(IntPtr.Zero);
             _attachedSurface = IntPtr.Zero;
-            UnityEngine.Object.Destroy(_surface.gameObject);
-            _surface = null;
+            _picture.Remove();
         }
 
         public void Dispose()
         {
             _lifetime.Cancel();
-            DestroySurface();
+            RemovePicture();
             _player?.Dispose();
             _player = null;
-            _stage?.Dispose();
-            _stage = null;
+            _picture.Dispose();
         }
     }
 }

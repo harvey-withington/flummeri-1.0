@@ -1,5 +1,6 @@
 using System;
-using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Library;
 using Flummeri.Core.Preferences;
@@ -15,8 +16,9 @@ using UnityEngine.UI;
 namespace Flummeri.UI.Screens
 {
     /// <summary>
-    /// The user's libraries as tabs, and the chosen one as a poster grid that
-    /// loads more as the user scrolls. Under the tabs, the toolbar sorts,
+    /// Home (Continue Watching and Next Up, where it opens) and the user's
+    /// libraries as tabs; a library shows as a poster grid that loads more as
+    /// the user scrolls. Under the tabs, the toolbar sorts,
     /// filters, searches and jumps A–Z; each library keeps its sort, and opens
     /// unfiltered. The gear after the tabs opens Settings in the grid's place;
     /// a tab goes back. A rejected token hands back to sign-in through
@@ -29,8 +31,7 @@ namespace Flummeri.UI.Screens
         private readonly JellyfinClient _client;
         private readonly LibrarySortStore _sorts;
         private readonly Action<string> _onSignedOut;
-        private readonly RectTransform _tabs;
-        private readonly Dictionary<string, Button> _tabButtons = new Dictionary<string, Button>();
+        private readonly LibraryTabs _tabs;
         private readonly FilterOptionsCache _filterOptions;
         private readonly RectTransform _browse;
         private readonly LibraryToolbar _toolbar;
@@ -39,6 +40,7 @@ namespace Flummeri.UI.Screens
         private readonly SettingsPage _settings;
         private readonly IconButton _settingsButton;
         private readonly SeriesPage _series;
+        private readonly HomePage _home;
         private string? _optionsLoading;
         private LibraryBrowser? _browser;
 
@@ -60,8 +62,15 @@ namespace Flummeri.UI.Screens
             _onSignedOut = onSignedOut;
 
             var header = kit.Row("Header", Root);
-            _tabs = kit.Row("Tabs", header);
-            _tabs.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            _tabs = new LibraryTabs(kit, header, ShowHome);
+            // Hiding the private libraries leaves one that was open, and its series.
+            _tabs.PrivateHidden += () =>
+            {
+                if (!_home.IsOpen && _browser != null && _tabs.IsPrivate(_browser.Library.Id))
+                {
+                    ShowHome();
+                }
+            };
             _settingsButton = kit.IconButton(header, Icon.Settings, Strings.Get("settings.open"), ShowSettings);
             var user = kit.Text(header, Strings.Get("library.signedInAs", client.Session?.UserName ?? string.Empty), TextStyle.Caption);
             user.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
@@ -88,6 +97,7 @@ namespace Flummeri.UI.Screens
             _toolbar.Root.SetAsFirstSibling();
             _toolbar.Changed += Browse;
             _series = new SeriesPage(kit, _browse, client, posters, onPlay, () => SetSeriesOpen(null), SignedOut);
+            _home = new HomePage(kit, _browse, client, posters, onPlay, SignedOut);
             _toolbar.MenuOpened += () => LoadOptions(_browser?.Library);
             _settings = new SettingsPage(kit, Root, settings, resetPanels);
             _settings.SetVisible(false);
@@ -96,30 +106,50 @@ namespace Flummeri.UI.Screens
             LoadLibraries();
         }
 
-        private Uri? PosterUrl(MediaItem item) =>
-            item.PrimaryImageTag == null ? null : _client.GetPrimaryImageUrl(item.Id, item.PrimaryImageTag, PosterPixelHeight);
+        private Uri? PosterUrl(MediaItem item) => _client.GetPosterUrl(item, PosterPixelHeight);
 
         private void LoadLibraries()
         {
             _status.ShowLoading();
             Run(async cancellation =>
             {
-                var libraries = await _client.GetLibrariesAsync(cancellation);
+                var librariesRead = _client.GetLibrariesAsync(cancellation);
+                var privateRead = _client.GetPrivateLibraryIdsAsync(cancellation);
+                await Task.WhenAll(librariesRead, privateRead);
+                var libraries = librariesRead.Result;
                 foreach (var library in libraries)
                 {
-                    var button = Kit.Button(_tabs, library.Name, () => Select(library));
-                    _tabButtons.Add(library.Id, button);
+                    _tabs.Add(library, privateRead.Result.Any(id => JellyfinIds.Same(id, library.Id)), Select);
                 }
 
-                var first = DefaultLibrary.Choose(libraries);
-                if (first == null)
+                if (libraries.Count == 0)
                 {
                     _status.ShowInfo(Strings.Get("library.none"));
                     return;
                 }
 
-                Select(first);
+                ShowHome();
             }, error => ShowError(error, LoadLibraries));
+        }
+
+        /// <summary>Continue Watching and Next Up in place of the toolbar and grid, read afresh.</summary>
+        private void ShowHome()
+        {
+            _toolbar.CloseMenu();
+            _series.Close();
+            _home.Open(Lifetime);
+            _toolbar.Root.gameObject.SetActive(false);
+            _grid.Root.parent.gameObject.SetActive(false);
+            SetSettingsOpen(false);
+        }
+
+        // Back from a film: Home shows where the user has got to.
+        protected override void OnShownAgain()
+        {
+            if (_home.IsOpen && _browse.gameObject.activeSelf)
+            {
+                _home.Open(Lifetime);
+            }
         }
 
         private void ShowSettings()
@@ -134,16 +164,14 @@ namespace Flummeri.UI.Screens
             _settings.SetVisible(open);
             _browse.gameObject.SetActive(!open);
             _settingsButton.Interactable = !open;
-            foreach (var tab in _tabButtons)
-            {
-                tab.Value.interactable = open || _series.IsOpen || tab.Key != _browser?.Library.Id;
-            }
+            _tabs.ShowOpen(!open && _home.IsOpen, open || _series.IsOpen ? null : _browser?.Library.Id);
         }
 
         protected override void OnDisposed() => _settings.Detach();
 
         private void Select(MediaLibrary library)
         {
+            _home.Close();
             SetSeriesOpen(null);
             if (_browser?.Library.Id == library.Id)
             {

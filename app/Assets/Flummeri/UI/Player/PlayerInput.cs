@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using Flummeri.UI.Screens;
 using Flummeri.UI.Widgets;
 using UnityEngine;
 using UnityEngine.XR;
-using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 
 namespace Flummeri.UI.Player
 {
@@ -13,10 +11,10 @@ namespace Flummeri.UI.Player
     /// shows or hides the controls, either thumbstick seeks (left/right) and
     /// sizes the picture (up/down), the trigger on the picture plays or pauses
     /// and the grip moves it (<see cref="PictureGrab"/>). The controls
-    /// hide by themselves after a while without input. Snap turn is paused, so
-    /// the thumbsticks are free. B or Y belongs to the app (film and library).
+    /// hide by themselves after a while without input. The rig has no turning,
+    /// so the thumbsticks are free. B or Y belongs to the app (film and library).
     /// </summary>
-    public sealed class PlayerInput : IDisposable
+    public sealed class PlayerInput
     {
         public static readonly TimeSpan SkipBack = TimeSpan.FromSeconds(-10);
         public static readonly TimeSpan SkipForward = TimeSpan.FromSeconds(30);
@@ -34,7 +32,6 @@ namespace Flummeri.UI.Player
         private readonly float _hideDelay;
         private readonly ControllerButtons _buttons = new ControllerButtons();
         private readonly PictureGrab _grab;
-        private readonly List<LocomotionProvider> _paused = new List<LocomotionProvider>();
         private int _seekDirection;
         private float _nextRepeat;
         private float _idle;
@@ -45,34 +42,6 @@ namespace Flummeri.UI.Player
             _panel = panel;
             _hideDelay = hideDelay;
             _grab = new PictureGrab(session, panel, head);
-        }
-
-        /// <summary>Takes the thumbsticks from locomotion (true) or gives them back (false).</summary>
-        public void SetActive(bool active)
-        {
-            if (active)
-            {
-                foreach (var provider in UnityEngine.Object.FindObjectsByType<LocomotionProvider>(FindObjectsInactive.Exclude))
-                {
-                    if (provider.enabled)
-                    {
-                        provider.enabled = false;
-                        _paused.Add(provider);
-                    }
-                }
-
-                return;
-            }
-
-            foreach (var provider in _paused)
-            {
-                if (provider != null)
-                {
-                    provider.enabled = true;
-                }
-            }
-
-            _paused.Clear();
         }
 
         /// <summary>Shows the controls in front of the user's gaze, or hides them.</summary>
@@ -156,6 +125,5 @@ namespace Flummeri.UI.Player
         private static Vector2 Stick(XRNode hand) =>
             InputDevices.GetDeviceAtXRNode(hand).TryGetFeatureValue(CommonUsages.primary2DAxis, out var value) ? value : Vector2.zero;
 
-        public void Dispose() => SetActive(false);
     }
 }

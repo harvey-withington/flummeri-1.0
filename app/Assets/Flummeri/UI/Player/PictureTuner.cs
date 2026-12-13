@@ -46,12 +46,13 @@ namespace Flummeri.UI.Player
 
         /// <summary>
         /// Tuning can work for this film: it reads frames from the file, which
-        /// for a film the server converts would need a decoder the headset lacks.
+        /// for a film whose video the server converts would need a decoder the
+        /// headset lacks (converted audio doesn't matter).
         /// </summary>
-        public bool CanTune => Available && !_session.Stream.Converted;
+        public bool CanTune => Available && _session.Stream.Conversion != Conversion.Video;
 
         /// <summary>The paused frame can be tuned from (not while playing: the frame keeps changing).</summary>
-        public bool CanTuneFromFrame => CanTune &&!IsBusy && !_session.Snapshot.IsPlaying
+        public bool CanTuneFromFrame => CanTune && !IsBusy && !_session.Snapshot.IsPlaying
             && _session.Snapshot.Status == PlaybackStatus.Ready;
 
         /// <summary>The film can be tuned from frames through it, playing or paused.</summary>

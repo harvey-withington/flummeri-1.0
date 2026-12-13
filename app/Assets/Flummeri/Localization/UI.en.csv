@@ -202,6 +202,32 @@ poster.yearAndEpisodes,{0} · {1}
 player.convertFailed,"The headset can't decode this film's video, and the server couldn't convert it: {0}"
 player.picture.converted,"Tuning reads frames from the film's file, which the headset can't decode (the server converts this one as it plays). Set the picture with the dials."
 player.info.converted,"Converted by the server: the file's {0} video, to H.264, as it plays"
+player.convertFailed.audio,"The headset can't decode any of this film's audio, and the server couldn't convert it: {0}"
+player.info.audioConverted,"Audio converted by the server: the file's {0}, to Dolby Digital, as it plays (the video as it is)"
+player.info.reportFailed,"Couldn't tell Jellyfin how far you've got: {0}"
+player.format.automatic,Work it out
+player.format.setLibrary,Default for the library
+player.format.clearLibrary,Clear library default
+player.format.library.default,"Every film in {0} without its own format shows as {1}, unless its file name says otherwise. A format you pick here is kept for this film."
+player.format.library.none,"{0} has no default format. A format you pick here is kept for this film; Default for the library uses it for every film there."
+player.format.library.unknown,"The film's library isn't known, so it can't have a default format. A format you pick here is kept for this film."
+home.tab,Home
+library.private.show,Show private libraries
+library.private.hide,Hide private libraries
+home.continue,Continue Watching
+home.continue.empty,"Nothing part-watched. A film or episode you stop part-way through shows here."
+home.nextUp,Next Up
+home.nextUp.empty,"No next episodes. Once you've watched an episode of a show, the next one shows here."
+poster.episode,S{0} E{1} · {2}
+player.subtitles,Subtitles
+player.subtitles.off,Off
+player.subtitles.loading,"Loading subtitles… The first time, the server reads them out of the whole file, which can take a minute."
+player.subtitles.none,This film has no subtitles on the server.
+player.subtitles.pictures,"Greyed-out subtitles are pictures (PGS or DVD), which can't be shown yet."
+player.subtitles.failed,Couldn't load the subtitles: {0}
+player.subtitles.unknownLanguage,Unknown language
+player.subtitles.titled,{0} ({1})
+player.subtitles.forced,{0} · forced
 settings.panels,Panels
 settings.panels.reset,Reset panels
 settings.panels.about,"Panels stay where you move them with the grip until the app closes. Reset brings them back in front of you, with the film."

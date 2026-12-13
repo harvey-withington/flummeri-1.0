@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Threading;
 using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Playback;
@@ -93,7 +92,7 @@ namespace Flummeri.UI.Settings
         {
             _audioLanguage.text = string.IsNullOrEmpty(preferences.AudioLanguage)
                 ? Strings.Get("settings.audioLanguage.headset", CultureInfo.CurrentCulture.DisplayName)
-                : Strings.Get("settings.audioLanguage", LanguageName(preferences.AudioLanguage!));
+                : Strings.Get("settings.audioLanguage", LanguageNames.For(preferences.AudioLanguage!));
         }
 
 
@@ -118,15 +117,6 @@ namespace Flummeri.UI.Settings
             _contrast.Show(taste.Contrast);
             _warmth.Show(taste.Warmth);
             _autoTuneLabel.text = Strings.Get(preferences.AutoTune ? "settings.autoTune.on" : "settings.autoTune.off");
-
-        }
-
-        // Jellyfin keeps ISO 639-2 codes ("eng"); a culture that knows it names it, else the code shows.
-        private static string LanguageName(string code)
-        {
-            var culture = CultureInfo.GetCultures(CultureTypes.NeutralCultures)
-                .FirstOrDefault(c => string.Equals(c.ThreeLetterISOLanguageName, code, StringComparison.OrdinalIgnoreCase));
-            return culture?.DisplayName ?? code;
         }
     }
 }

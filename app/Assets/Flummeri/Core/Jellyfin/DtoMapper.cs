@@ -33,8 +33,10 @@ namespace Flummeri.Core.Jellyfin
                     && string.Equals(stream.VideoRange, "HDR", StringComparison.OrdinalIgnoreCase)) ?? false,
                 VideoCodec = dto.MediaStreams?.FirstOrDefault(stream =>
                     string.Equals(stream.Type, "Video", StringComparison.OrdinalIgnoreCase))?.Codec,
+                Streams = dto.MediaStreams?.Select(ToStream).ToArray() ?? Array.Empty<ItemStream>(),
                 SeriesId = dto.SeriesId,
                 SeriesName = dto.SeriesName,
+                SeriesPrimaryImageTag = dto.SeriesPrimaryImageTag,
                 SeasonId = dto.SeasonId,
                 IndexNumber = dto.IndexNumber,
                 ParentIndexNumber = dto.ParentIndexNumber,
@@ -91,6 +93,23 @@ namespace Flummeri.Core.Jellyfin
                     data.IsFavorite);
 
         /// <summary>The last part of a server path, whether it uses / or \.</summary>
+        private static ItemStream ToStream(MediaStreamDto dto) => new ItemStream(
+            dto.Type?.ToLowerInvariant() switch
+            {
+                "video" => ItemStreamKind.Video,
+                "audio" => ItemStreamKind.Audio,
+                "subtitle" => ItemStreamKind.Subtitle,
+                _ => ItemStreamKind.Other,
+            },
+            dto.Index,
+            dto.Codec,
+            string.IsNullOrWhiteSpace(dto.Language) ? null : dto.Language,
+            string.IsNullOrWhiteSpace(dto.DisplayTitle) ? null : dto.DisplayTitle,
+            dto.IsDefault,
+            dto.IsForced,
+            dto.IsExternal,
+            dto.IsTextSubtitleStream);
+
         private static string? FileNameOf(string? path)
         {
             if (string.IsNullOrEmpty(path))

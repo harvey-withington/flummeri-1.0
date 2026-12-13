@@ -41,9 +41,10 @@ namespace Flummeri.Core.Tests
                 transport,
                 new AuthSession("s", "user-1", "Viewer", "t"));
 
-            var url = await client.StartConversionAsync("v1", CancellationToken.None);
+            var stream = await client.StartConversionAsync("v1", Conversion.Video, null, CancellationToken.None);
 
-            Assert.That(url.AbsoluteUri, Is.EqualTo("http://jellyfin.test:8096/videos/v1/master.m3u8?PlaySessionId=p1"));
+            Assert.That(stream.Url.AbsoluteUri, Is.EqualTo("http://jellyfin.test:8096/videos/v1/master.m3u8?PlaySessionId=p1"));
+            Assert.That(stream.PlaySessionId, Is.EqualTo("p1"));
             Assert.That(transport.Sent[0].Uri.AbsolutePath, Is.EqualTo("/Items/v1/PlaybackInfo"));
             Assert.That(transport.Sent[0].JsonBody, Does.Contain("\"EnableDirectPlay\":false").And.Contain("\"Protocol\":\"hls\"").And.Contain("\"VideoCodec\":\"h264\""));
         }
@@ -58,7 +59,7 @@ namespace Flummeri.Core.Tests
                 transport,
                 new AuthSession("s", "user-1", "Viewer", "t"));
 
-            var error = Assert.ThrowsAsync<JellyfinException>(() => client.StartConversionAsync("v1", CancellationToken.None));
+            var error = Assert.ThrowsAsync<JellyfinException>(() => client.StartConversionAsync("v1", Conversion.Video, null, CancellationToken.None));
             Assert.That(error!.Message, Does.Contain("NotAllowed"));
         }
     }

@@ -136,6 +136,37 @@ namespace Flummeri.UI.Widgets
             return scroll;
         }
 
+        /// <summary>
+        /// A horizontal scrolling strip of the given height: build into
+        /// <paramref name="content"/>, a row that grows with its children. A
+        /// sideways drag anywhere on it scrolls.
+        /// </summary>
+        public ScrollRect HorizontalScroll(string name, Transform parent, float height, out RectTransform content, float? gap = null)
+        {
+            var rect = Node(name, parent);
+            rect.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            var scroll = rect.gameObject.AddComponent<ScrollRect>();
+            scroll.vertical = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = Mm(Theme.ScrollStep);
+
+            var viewport = Node("Viewport", rect);
+            Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<Image>().color = Color.clear;
+            scroll.viewport = viewport;
+
+            content = Row("Content", viewport, gap: gap);
+            content.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
+            content.anchorMin = new Vector2(0f, 0f);
+            content.anchorMax = new Vector2(0f, 1f);
+            content.pivot = new Vector2(0f, 0.5f);
+            content.sizeDelta = Vector2.zero;
+            content.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll.content = content;
+            return scroll;
+        }
+
         /// <summary>Removes a container's children; they leave the layout at once, not at the frame's end.</summary>
         public static void ClearChildren(Transform parent)
         {

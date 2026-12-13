@@ -28,7 +28,20 @@ namespace Flummeri.UI.Screens
         protected CancellationToken Lifetime => _lifetime.Token;
 
         /// <summary>Hides the screen without ending it, e.g. the library while a video plays over it.</summary>
-        public void SetVisible(bool visible) => Root.gameObject.SetActive(visible);
+        public void SetVisible(bool visible)
+        {
+            var shown = visible && !Root.gameObject.activeSelf;
+            Root.gameObject.SetActive(visible);
+            if (shown)
+            {
+                OnShownAgain();
+            }
+        }
+
+        /// <summary>The screen came back after being hidden (the library after a film): a chance to refresh.</summary>
+        protected virtual void OnShownAgain()
+        {
+        }
 
         public void Dispose()
         {

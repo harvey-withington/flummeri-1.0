@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Flummeri.Core.Formats;
 using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Library;
 using Flummeri.Core.Playback;
@@ -30,14 +31,17 @@ namespace Flummeri.UI.Screens
         private readonly Action _onLibrary;
         private readonly Action<string> _onSignedOut;
         private readonly FilmSettingsStore _films;
+        private readonly FormatStore _formats;
         private readonly UserSettings _settings;
         private readonly StatusMessage _status;
         private PlaybackSession? _session;
         private PlayerControls? _controls;
         private PlayerInput? _input;
         private PictureTuner? _tuner;
+        private PlaybackFollower? _follower;
         private FilmKey? _film;
         private ViewSettings? _kept; // the view as last saved (or as the film started)
+        private (VideoFormat? ForFilm, VideoFormat? ForLibrary) _keptFormats;
         private ScreenSettings? _keptScreen; // the user's screen as last saved or followed
         private bool _suspended;
 
@@ -47,6 +51,7 @@ namespace Flummeri.UI.Screens
             JellyfinClient client,
             MediaItem item,
             FilmSettingsStore films,
+            FormatStore formats,
             UserSettings settings,
             Camera head,
             IControlsPanel panel,
@@ -58,6 +63,7 @@ namespace Flummeri.UI.Screens
             _client = client;
             _summary = item;
             _films = films;
+            _formats = formats;
             _settings = settings;
             _settings.Changed += FollowSettings;
             _head = head;
@@ -77,9 +83,10 @@ namespace Flummeri.UI.Screens
             {
                 var item = _client.GetItemAsync(_summary.Id, cancellation);
                 var preferences = ReadPreferencesAsync(cancellation);
-                await Task.WhenAll(item, preferences);
+                var library = ReadLibraryAsync(cancellation);
+                await Task.WhenAll(item, preferences, library);
                 _status.Hide();
-                Begin(item.Result, preferences.Result);
+                Begin(item.Result, preferences.Result, library.Result);
             }, error =>
             {
                 if ((error as JellyfinException)?.Kind == JellyfinErrorKind.Unauthorized)
@@ -106,15 +113,35 @@ namespace Flummeri.UI.Screens
             }
         }
 
-        private void Begin(MediaItem item, PlaybackPreferences preferences)
+        /// <summary>The film's library, for its default format; without it the film still plays, with no library default.</summary>
+        private async Task<MediaLibrary?> ReadLibraryAsync(CancellationToken cancellation)
+        {
+            try
+            {
+                return await _client.GetLibraryOfAsync(_summary.Id, cancellation);
+            }
+            catch (JellyfinException e)
+            {
+                Debug.LogWarning($"Library of the film not found, so no library format: {e.Message}");
+                return null;
+            }
+        }
+
+        private void Begin(MediaItem item, PlaybackPreferences preferences, MediaLibrary? library)
         {
             var session = _client.Session!;
             _film = new FilmKey(session.ServerId, session.UserId, item.Id);
             var taste = _settings.Value.Taste;
             var saved = _films.Load(_film, item.IsHdr, taste);
             var start = saved ?? ViewSettings.Default with { Picture = PictureAdjustments.DefaultFor(item.IsHdr, taste) };
-            _session = new PlaybackSession(_client, item, start, _settings.Value.Screen, preferences, _head, _panel, _room, Kit.Theme.VideoDim);
+            var forLibrary = library == null ? null : _formats.LoadLibrary(session.ServerId, session.UserId, library.Id);
+            var formats = new FormatChoice(_formats.LoadFilm(_film), library, forLibrary, item.FileName, item.ServerVideo3DFormat);
+            _keptFormats = (formats.ForFilm, formats.ForLibrary);
+            _session = new PlaybackSession(
+                _client, item, formats, start, _settings.Value.Screen, preferences, _head, _panel, _room, Kit.Theme.VideoDim);
             _kept = _session.View;
+            var film = _film;
+            _session.Changed += () => KeepFormats(formats, film); // at once: a format is chosen seldom, and deliberately
             _keptScreen = _session.Screen;
             _tuner = new PictureTuner(_session, _client, new AndroidFrameGrabber());
             _tuner.Tuned += Keep;
@@ -123,16 +150,14 @@ namespace Flummeri.UI.Screens
                 _tuner.TuneAutomatically();
             }
 
-            _controls = new PlayerControls(Kit, Root, _session, _tuner, _settings, _onLibrary, _panel.Recentre);
+            _follower = new PlaybackFollower(Kit, _client, _session, preferences, _head);
+            _controls = new PlayerControls(
+                Kit, Root, _session, _tuner, _follower.Reporter, _follower.Subtitles, _settings, _onLibrary, _panel.Recentre);
             _input = new PlayerInput(_session, _panel, _head, Kit.Theme.ControlsHideDelay);
             if (_suspended)
             {
                 // B went back to the library while the film was loading: wait there for Resume.
                 _session.Suspend();
-            }
-            else
-            {
-                _input.SetActive(true);
             }
 
             _session.Start();
@@ -152,7 +177,7 @@ namespace Flummeri.UI.Screens
             _suspended = true;
             Keep();
             _session?.Suspend();
-            _input?.SetActive(false);
+            _follower?.Suspend();
             SetVisible(false);
         }
 
@@ -167,7 +192,6 @@ namespace Flummeri.UI.Screens
             _suspended = false;
             SetVisible(true);
             _session?.Resume();
-            _input?.SetActive(true);
             _input?.ShowControls(false);
         }
 
@@ -181,6 +205,8 @@ namespace Flummeri.UI.Screens
             _input.Update(_controls.IsScrubbing);
             _session.Tick();
             _tuner?.Tick();
+            _follower?.Tick();
+
             if (_panel.IsVisible)
             {
                 _controls.Render();
@@ -212,7 +238,8 @@ namespace Flummeri.UI.Screens
 
         /// <summary>
         /// Keeps how the film is being watched, if it changed, for next time: the
-        /// screen for every film, the rest (speed aside) for this one.
+        /// screen for every film, the rest (speed aside) for this one. (Formats
+        /// are kept as they're chosen.)
         /// </summary>
         private void Keep()
         {
@@ -220,6 +247,7 @@ namespace Flummeri.UI.Screens
             {
                 return;
             }
+
 
             // Only a change made in the player: Settings may have changed the screen since.
             var screen = _session.Screen;
@@ -239,12 +267,27 @@ namespace Flummeri.UI.Screens
             _kept = view;
         }
 
+        private void KeepFormats(FormatChoice formats, FilmKey film)
+        {
+            if (formats.ForFilm != _keptFormats.ForFilm)
+            {
+                _formats.SaveFilm(film, formats.ForFilm);
+            }
+
+            if (formats.Library != null && formats.ForLibrary != _keptFormats.ForLibrary)
+            {
+                _formats.SaveLibrary(film.ServerId, film.UserId, formats.Library.Id, formats.ForLibrary);
+            }
+
+            _keptFormats = (formats.ForFilm, formats.ForLibrary);
+        }
+
         protected override void OnDisposed()
         {
             _settings.Changed -= FollowSettings;
             Keep();
+            _follower?.Dispose(); // before the session: it reads where the film got to
             _tuner?.Dispose();
-            _input?.Dispose();
             _session?.Dispose();
         }
     }

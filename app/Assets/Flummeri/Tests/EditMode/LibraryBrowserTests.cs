@@ -93,15 +93,5 @@ namespace Flummeri.Core.Tests
             Assert.That(browser.Items.Select(i => i.Id), Is.EqualTo(new[] { "a" }));
             Assert.That(FakeTransport.QueryOf(transport.Last)["StartIndex"], Is.EqualTo("0"));
         }
-
-        [Test]
-        public void The_default_library_is_the_first_movies_library()
-        {
-            var shows = new MediaLibrary("lib-0", "Series", LibraryKind.TvShows);
-
-            Assert.That(DefaultLibrary.Choose(new[] { shows, Films }), Is.EqualTo(Films));
-            Assert.That(DefaultLibrary.Choose(new[] { shows }), Is.EqualTo(shows));
-            Assert.That(DefaultLibrary.Choose(Array.Empty<MediaLibrary>()), Is.Null);
-        }
     }
 }

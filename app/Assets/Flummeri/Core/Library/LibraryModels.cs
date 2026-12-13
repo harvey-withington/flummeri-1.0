@@ -85,9 +85,15 @@ namespace Flummeri.Core.Library
         /// <summary>The main video's codec as Jellyfin names it (h264, mpeg2video…); only known for a single item.</summary>
         public string? VideoCodec { get; init; }
 
+        /// <summary>The file's video, audio and subtitle streams, in Jellyfin's order; only known for a single item.</summary>
+        public IReadOnlyList<ItemStream> Streams { get; init; } = Array.Empty<ItemStream>();
+
         public string? SeriesId { get; init; }
 
         public string? SeriesName { get; init; }
+
+        /// <summary>The series' poster (cache key) for an episode, which shows it in place of its own still among films.</summary>
+        public string? SeriesPrimaryImageTag { get; init; }
 
         public string? SeasonId { get; init; }
 

@@ -1,5 +1,8 @@
+using System;
 using System.Globalization;
+using System.Linq;
 using System.Text;
+using Flummeri.Core.Library;
 using Flummeri.Core.Playback;
 using Flummeri.UI.Localization;
 using Flummeri.UI.Widgets;
@@ -17,12 +20,14 @@ namespace Flummeri.UI.Player
         private const int MaxFileNameLength = 64;
 
         private readonly PlaybackSession _session;
+        private readonly PlaybackReporter _reporter;
         private readonly TextMeshProUGUI _text;
         private float _nextRefresh;
 
-        public InfoPage(UiKit kit, Transform parent, PlaybackSession session)
+        public InfoPage(UiKit kit, Transform parent, PlaybackSession session, PlaybackReporter reporter)
         {
             _session = session;
+            _reporter = reporter;
             Root = kit.Column("Info", parent);
             _text = kit.Text(Root, string.Empty, TextStyle.Muted);
         }
@@ -49,7 +54,7 @@ namespace Flummeri.UI.Player
             Line(lines, "player.info.frame", item.FrameWidth is int w && item.FrameHeight is int h ? $"{w} × {h}" : unknown);
             Line(lines, "player.info.shownAs", FormatText.Label(_session.Format.Format));
             Line(lines, "player.info.video", decoders.VideoFormat ?? unknown);
-            if (_session.Stream.Converted)
+            if (_session.Stream.Conversion == Conversion.Video)
             {
                 Line(lines, "player.info.converted", item.VideoCodec ?? unknown);
             }
@@ -64,9 +69,29 @@ namespace Flummeri.UI.Player
             Line(lines, "player.info.videoDecoder", decoders.VideoDecoder ?? unknown);
             Line(lines, "player.info.audio", decoders.AudioFormat ?? unknown);
             Line(lines, "player.info.audioDecoder", decoders.AudioDecoder ?? unknown);
+            if (_session.Stream.Conversion == Conversion.Audio)
+            {
+                Line(lines, "player.info.audioConverted", AudioCodecList(item) ?? unknown);
+            }
+
             Line(lines, "player.info.dropped", decoders.DroppedFrames.ToString(CultureInfo.CurrentCulture));
             Line(lines, "player.info.buffered", ahead.TotalSeconds > 0 ? ahead.TotalSeconds.ToString("0", CultureInfo.CurrentCulture) : "0");
+            if (_reporter.LastError is Exception error)
+            {
+                Line(lines, "player.info.reportFailed", ErrorText.For(error, _session.ServerUrl));
+            }
+
             _text.text = lines.ToString().TrimEnd();
+        }
+
+        private static string? AudioCodecList(MediaItem item)
+        {
+            var codecs = item.Streams
+                .Where(s => s.Kind == ItemStreamKind.Audio && !s.IsExternal && s.Codec != null)
+                .Select(s => s.Codec!.ToUpperInvariant())
+                .Distinct()
+                .ToList();
+            return codecs.Count > 0 ? string.Join(", ", codecs) : null;
         }
 
         private static string Shorten(string text)

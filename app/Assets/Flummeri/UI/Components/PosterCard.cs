@@ -12,7 +12,8 @@ namespace Flummeri.UI.Components
 {
     /// <summary>
     /// One film or series: poster, title, a Watched badge and a resume bar
-    /// (<see cref="ItemImage"/>). A series says how many episodes are left.
+    /// (<see cref="ItemImage"/>). A series says how many episodes are left; an
+    /// episode is titled by its series, with its number and name below.
     /// Shared by every browser and selection prototype (docs/UI-CONVENTIONS.md).
     /// </summary>
     public sealed class PosterCard
@@ -43,6 +44,13 @@ namespace Flummeri.UI.Components
             Bind(item);
         }
 
+        /// <summary>The room a card takes: its poster, two lines of title and a caption.</summary>
+        public static Vector2 Size(UiKit kit)
+        {
+            var width = kit.Mm(kit.Theme.PosterWidth);
+            return new Vector2(width, width / PosterAspect + kit.Mm(kit.Theme.TextBody) * 2.6f + kit.Mm(kit.Theme.TextCaption) * 1.6f);
+        }
+
         /// <summary>The item the card shows now.</summary>
         public MediaItem Item { get; private set; }
 
@@ -53,7 +61,7 @@ namespace Flummeri.UI.Components
         {
             Item = item;
             _poster.Bind(item);
-            _title.text = item.Name;
+            _title.text = item.Kind == ItemKind.Episode && item.SeriesName != null ? item.SeriesName : item.Name;
             var caption = Caption(item);
             _caption.text = caption ?? string.Empty;
             _caption.gameObject.SetActive(caption != null);
@@ -66,9 +74,17 @@ namespace Flummeri.UI.Components
         /// <summary>Gives the poster back (the card left the view), leaving the plain frame.</summary>
         public void HidePoster() => _poster.Hide();
 
-        // The year; for a series with episodes to go, how many as well.
+        // The year; for a series with episodes to go, how many as well; for an episode
+        // (titled by its series), which one.
         private static string? Caption(MediaItem item)
         {
+            if (item.Kind == ItemKind.Episode && item.SeriesName != null)
+            {
+                return item.ParentIndexNumber is int season && item.IndexNumber is int number
+                    ? Strings.Get("poster.episode", season, number, item.Name)
+                    : item.Name;
+            }
+
             var year = item.ProductionYear?.ToString();
             if (item.Kind != ItemKind.Series || !(item.WatchState.UnplayedCount is int left) || left <= 0 || item.WatchState.Played)
             {

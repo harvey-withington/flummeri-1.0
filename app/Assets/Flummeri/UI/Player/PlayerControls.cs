@@ -36,7 +36,8 @@ namespace Flummeri.UI.Player
         private string? _hovered;
 
         public PlayerControls(
-            UiKit kit, Transform parent, PlaybackSession session, PictureTuner tuner, UserSettings settings, Action onLibrary, Action onRecentre)
+            UiKit kit, Transform parent, PlaybackSession session, PictureTuner tuner, PlaybackReporter reporter,
+            FilmSubtitles subtitles, UserSettings settings, Action onLibrary, Action onRecentre)
         {
             _kit = kit;
             _session = session;
@@ -71,12 +72,14 @@ namespace Flummeri.UI.Player
             var pages = _area.Root;
             AddPage(toolbar, Icon.Speed, "player.speed", new SpeedPage(kit, pages, session));
             AddPage(toolbar, Icon.Audio, "player.audio", new AudioPage(kit, pages, session));
+            AddPage(toolbar, Icon.Subtitles, "player.subtitles", new SubtitlesPage(kit, pages, subtitles));
             AddPage(toolbar, Icon.Format3D, "player.formatPage", new FormatPage(kit, pages, session));
             AddPage(toolbar, Icon.Screen, "player.screen", new ScreenPage(kit, pages, session, onRecentre));
             AddPage(toolbar, Icon.Picture, "player.picture", new PicturePage(kit, pages, session, tuner, settings));
-            AddPage(toolbar, Icon.Info, "player.info", new InfoPage(kit, pages, session));
+            AddPage(toolbar, Icon.Info, "player.info", new InfoPage(kit, pages, session, reporter));
 
             session.Changed += _area.Refresh;
+            subtitles.Changed += _area.Refresh;
         }
 
         public RectTransform Root { get; }

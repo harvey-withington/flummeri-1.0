@@ -21,7 +21,7 @@ namespace Flummeri.Core.Jellyfin
     /// transport must be called from the main thread, so continuations stay
     /// on the caller's context.
     /// </remarks>
-    public sealed class JellyfinClient
+    public sealed partial class JellyfinClient
     {
         private static readonly JsonSerializerSettings JsonSettings = new JsonSerializerSettings
         {
@@ -146,60 +146,6 @@ namespace Flummeri.Core.Jellyfin
                 .OrderBy(l => l.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ToArray();
 
-        public async Task<ItemPage> GetSeasonsAsync(string seriesId, CancellationToken cancellationToken)
-        {
-            var session = RequireSession();
-            var result = await SendAsync<BaseItemDtoQueryResult>(
-                HttpVerb.Get,
-                $"Shows/{Uri.EscapeDataString(seriesId)}/Seasons",
-                Params(("userId", session.UserId), ("isMissing", "false"), ("enableUserData", "true"),
-                    ("fields", ItemQuery.ListFields)),
-                null,
-                cancellationToken);
-            return DtoMapper.ToPage(result);
-        }
-
-        /// <summary>One season's episodes; fetched per season so long series stay quick.</summary>
-        public async Task<ItemPage> GetEpisodesAsync(string seriesId, string seasonId, CancellationToken cancellationToken)
-        {
-            var session = RequireSession();
-            var result = await SendAsync<BaseItemDtoQueryResult>(
-                HttpVerb.Get,
-                $"Shows/{Uri.EscapeDataString(seriesId)}/Episodes",
-                Params(("userId", session.UserId), ("seasonId", seasonId), ("isMissing", "false"),
-                    ("enableUserData", "true"), ("fields", ItemQuery.ListFields + ",Overview")),
-                null,
-                cancellationToken);
-            return DtoMapper.ToPage(result);
-        }
-
-        public async Task<ItemPage> GetContinueWatchingAsync(int limit, CancellationToken cancellationToken)
-        {
-            var session = RequireSession();
-            var result = await SendAsync<BaseItemDtoQueryResult>(
-                HttpVerb.Get,
-                "UserItems/Resume",
-                Params(("userId", session.UserId), ("limit", Invariant(limit)),
-                    ("includeItemTypes", "Movie,Episode,Video"), ("enableUserData", "true"),
-                    ("fields", ItemQuery.ListFields)),
-                null,
-                cancellationToken);
-            return DtoMapper.ToPage(result);
-        }
-
-        public async Task<ItemPage> GetNextUpAsync(int limit, CancellationToken cancellationToken)
-        {
-            var session = RequireSession();
-            var result = await SendAsync<BaseItemDtoQueryResult>(
-                HttpVerb.Get,
-                "Shows/NextUp",
-                Params(("userId", session.UserId), ("limit", Invariant(limit)), ("enableResumable", "false"),
-                    ("enableUserData", "true"), ("fields", ItemQuery.ListFields)),
-                null,
-                cancellationToken);
-            return DtoMapper.ToPage(result);
-        }
-
         /// <summary>One item with everything a player needs: its file name and frame size.</summary>
         public async Task<MediaItem> GetItemAsync(string itemId, CancellationToken cancellationToken)
         {
@@ -215,58 +161,15 @@ namespace Flummeri.Core.Jellyfin
             var session = RequireSession();
             var user = await SendAsync<UserDto>(
                 HttpVerb.Get, $"Users/{Uri.EscapeDataString(session.UserId)}", null, null, cancellationToken);
-            var language = user.Configuration?.AudioLanguagePreference;
-            return new PlaybackPreferences(string.IsNullOrWhiteSpace(language) ? null : language!.Trim());
-        }
-
-        /// <summary>
-        /// The original file, served as is (direct play: no transcoding). The
-        /// player must send <see cref="StreamHeaders"/> with every request.
-        /// </summary>
-        public Uri GetDirectStreamUrl(string itemId)
-        {
-            RequireSession();
-            return BuildUri(
-                $"Videos/{Uri.EscapeDataString(itemId)}/stream",
-                Params(("static", "true"), ("mediaSourceId", itemId), ("deviceId", _client.DeviceId)));
-        }
-
-        /// <summary>
-        /// Asks the server to convert a film the headset can't decode, as it
-        /// plays: H.264 video in HLS segments, audio copied where the player
-        /// takes it as is. Returns the stream to play (send <see cref="StreamHeaders"/>
-        /// with it). Seeking works: the server restarts at the segment asked for,
-        /// and ends the conversion itself once nothing asks for segments.
-        /// </summary>
-        public async Task<Uri> StartConversionAsync(string itemId, CancellationToken cancellationToken)
-        {
-            var session = RequireSession();
-            var request = new PlaybackInfoRequestDto
+            var configuration = user.Configuration;
+            return new PlaybackPreferences(Language(configuration?.AudioLanguagePreference))
             {
-                UserId = session.UserId,
-                MediaSourceId = itemId,
-                MaxStreamingBitrate = ConvertedBitrate,
-                DeviceProfile = new DeviceProfileDto
-                {
-                    Name = ClientInfo.FlummeriClientName,
-                    MaxStreamingBitrate = ConvertedBitrate,
-                    TranscodingProfiles = new[] { new TranscodingProfileDto() },
-                },
+                SubtitleLanguage = Language(configuration?.SubtitleLanguagePreference),
+                SubtitleMode = Enum.TryParse<SubtitleMode>(configuration?.SubtitleMode, true, out var mode) ? mode : SubtitleMode.Default,
             };
-            var answer = await SendAsync<PlaybackInfoResponseDto>(
-                HttpVerb.Post, $"Items/{Uri.EscapeDataString(itemId)}/PlaybackInfo", null, request, cancellationToken);
-            var url = answer.MediaSources?.FirstOrDefault(s => !string.IsNullOrEmpty(s.TranscodingUrl))?.TranscodingUrl;
-            if (url == null)
-            {
-                throw new JellyfinException(
-                    JellyfinErrorKind.Server, $"The server wouldn't convert this film{(answer.ErrorCode == null ? "" : $" ({answer.ErrorCode})")}.");
-            }
 
-            return new Uri(ServerUrl.AbsoluteUri.TrimEnd('/') + "/" + url.TrimStart('/'));
+            static string? Language(string? code) => string.IsNullOrWhiteSpace(code) ? null : code!.Trim();
         }
-        /// <summary>Headers for requests the player makes itself, carrying the token.</summary>
-        public IReadOnlyDictionary<string, string> StreamHeaders() =>
-            new Dictionary<string, string> { [AuthorizationHeader.Name] = AuthorizationHeader.Build(_client, RequireSession().AccessToken) };
 
         /// <summary>
         /// A poster URL at the height it will be drawn. Jellyfin serves images
@@ -278,6 +181,16 @@ namespace Flummeri.Core.Jellyfin
                 $"Items/{Uri.EscapeDataString(itemId)}/Images/Primary",
                 Params(("fillHeight", Invariant(fillHeight)), ("quality", Invariant(quality)))
                     .Concat(imageTag == null ? Enumerable.Empty<KeyValuePair<string, string>>() : Params(("tag", imageTag!))));
+
+        /// <summary>
+        /// The poster to show for an item among others: its own, or for an
+        /// episode its series' (an episode's own image is a wide still); null if
+        /// it has none.
+        /// </summary>
+        public Uri? GetPosterUrl(MediaItem item, int fillHeight) =>
+            item.Kind == ItemKind.Episode && item.SeriesId != null && item.SeriesPrimaryImageTag != null
+                ? GetPrimaryImageUrl(item.SeriesId, item.SeriesPrimaryImageTag, fillHeight)
+                : item.PrimaryImageTag == null ? null : GetPrimaryImageUrl(item.Id, item.PrimaryImageTag, fillHeight);
 
         private AuthSession RequireSession() =>
             Session ?? throw new InvalidOperationException("Sign in before calling this.");
@@ -299,10 +212,41 @@ namespace Flummeri.Core.Jellyfin
             object? body,
             CancellationToken cancellationToken)
         {
+            var response = await SendRequestAsync(verb, path, query, body, cancellationToken);
+            try
+            {
+                var value = JsonConvert.DeserializeObject<T>(response.Body, JsonSettings);
+                if (value == null)
+                {
+                    throw new JsonSerializationException("Empty body.");
+                }
+
+                return value;
+            }
+            catch (JsonException e)
+            {
+                throw new JellyfinException(
+                    JellyfinErrorKind.InvalidResponse, $"Couldn't read the answer from {path}.", response.StatusCode, e);
+            }
+        }
+
+        /// <summary>Sends a request whose answer has no body to read (204 No Content).</summary>
+        private Task SendWithoutAnswerAsync(HttpVerb verb, string path, object? body, CancellationToken cancellationToken) =>
+            SendRequestAsync(verb, path, null, body, cancellationToken);
+
+        // Sends with the token, turning a failure to reach the server or an error status into a JellyfinException.
+        private async Task<HttpResponse> SendRequestAsync(
+            HttpVerb verb,
+            string path,
+            IEnumerable<KeyValuePair<string, string>>? query,
+            object? body,
+            CancellationToken cancellationToken,
+            string accept = "application/json")
+        {
             var headers = new Dictionary<string, string>
             {
                 [AuthorizationHeader.Name] = AuthorizationHeader.Build(_client, Session?.AccessToken),
-                ["Accept"] = "application/json",
+                ["Accept"] = accept,
             };
             var json = body == null ? null : JsonConvert.SerializeObject(body, JsonSettings);
             var request = new HttpRequest(verb, BuildUri(path, query), headers, json);
@@ -326,22 +270,7 @@ namespace Flummeri.Core.Jellyfin
                 throw ErrorFor(response.StatusCode, path);
             }
 
-
-            try
-            {
-                var value = JsonConvert.DeserializeObject<T>(response.Body, JsonSettings);
-                if (value == null)
-                {
-                    throw new JsonSerializationException("Empty body.");
-                }
-
-                return value;
-            }
-            catch (JsonException e)
-            {
-                throw new JellyfinException(
-                    JellyfinErrorKind.InvalidResponse, $"Couldn't read the answer from {path}.", response.StatusCode, e);
-            }
+            return response;
         }
 
         private static JellyfinException ErrorFor(int status, string path)
@@ -363,8 +292,5 @@ namespace Flummeri.Core.Jellyfin
             pairs.Select(p => new KeyValuePair<string, string>(p.Key, p.Value));
 
         private static string Invariant(int value) => value.ToString(CultureInfo.InvariantCulture);
-
-        // Plenty for the old files that need converting; the LAN carries it easily.
-        private const int ConvertedBitrate = 20_000_000;
     }
 }

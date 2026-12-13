@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using Flummeri.Core.Formats;
 using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Library;
 using Flummeri.Core.Playback;
@@ -32,6 +33,7 @@ namespace Flummeri.UI.App
         private MainPanel _panel = null!;
         private SessionStore _sessions = null!;
         private FilmSettingsStore _films = null!;
+        private FormatStore _formats = null!;
         private PreferencesStore _preferences = null!;
         private LibrarySortStore _librarySorts = null!;
         private ClientInfo _clientInfo = null!;
@@ -54,6 +56,7 @@ namespace Flummeri.UI.App
 
             _sessions = new SessionStore(new PlayerPrefsStore());
             _films = new FilmSettingsStore(new PlayerPrefsStore());
+            _formats = new FormatStore(new PlayerPrefsStore());
             _preferences = new PreferencesStore(new PlayerPrefsStore());
             _librarySorts = new LibrarySortStore(new PlayerPrefsStore());
             _clientInfo = new ClientInfo(
@@ -193,6 +196,7 @@ namespace Flummeri.UI.App
                 client,
                 item,
                 _films,
+                _formats,
                 settings,
                 Camera.main,
                 _panel,

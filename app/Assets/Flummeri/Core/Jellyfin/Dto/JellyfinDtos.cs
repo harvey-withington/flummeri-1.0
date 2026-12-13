@@ -46,6 +46,14 @@ namespace Flummeri.Core.Jellyfin.Dto
     {
         // ISO 639-2 (e.g. "eng"); empty when the user hasn't chosen.
         public string? AudioLanguagePreference { get; set; }
+
+        public string? SubtitleLanguagePreference { get; set; }
+
+        // Default, Always, OnlyForced, None or Smart.
+        public string? SubtitleMode { get; set; }
+
+        // Libraries left out of Latest media, and so out of Continue Watching and Next Up.
+        public List<string>? LatestItemsExcludes { get; set; }
     }
 
     internal sealed class BaseItemDtoQueryResult
@@ -92,6 +100,8 @@ namespace Flummeri.Core.Jellyfin.Dto
 
         public string? SeriesName { get; set; }
 
+        public string? SeriesPrimaryImageTag { get; set; }
+
         public string? SeasonId { get; set; }
 
         public int? IndexNumber { get; set; }
@@ -120,6 +130,20 @@ namespace Flummeri.Core.Jellyfin.Dto
 
         // "SDR" or "HDR" (HDR10, HLG, Dolby Vision...).
         public string? VideoRange { get; set; }
+
+        public int Index { get; set; }
+
+        public string? Language { get; set; }
+
+        public string? DisplayTitle { get; set; }
+
+        public bool IsDefault { get; set; }
+
+        public bool IsForced { get; set; }
+
+        public bool IsExternal { get; set; }
+
+        public bool IsTextSubtitleStream { get; set; }
     }
 
     internal sealed class UserItemDataDto

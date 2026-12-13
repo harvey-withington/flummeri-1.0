@@ -29,20 +29,18 @@ namespace Flummeri.Platform
         }
 
         private static string[]? _decodableVideoTypes;
+        private static string[]? _decodableAudioTypes;
 
         /// <summary>The video MIME types the headset has decoders for, asked once (see <c>VideoCodecs</c>).</summary>
-        public static IReadOnlyCollection<string> DecodableVideoTypes
-        {
-            get
-            {
-                if (_decodableVideoTypes == null)
-                {
-                    using var player = new AndroidJavaClass(JavaClass);
-                    _decodableVideoTypes = player.CallStatic<string[]>("decodableVideoTypes");
-                }
+        public static IReadOnlyCollection<string> DecodableVideoTypes => _decodableVideoTypes ??= DecodableTypes("decodableVideoTypes");
 
-                return _decodableVideoTypes;
-            }
+        /// <summary>The audio MIME types the headset has decoders for, asked once (see <c>AudioCodecs</c>).</summary>
+        public static IReadOnlyCollection<string> DecodableAudioTypes => _decodableAudioTypes ??= DecodableTypes("decodableAudioTypes");
+
+        private static string[] DecodableTypes(string method)
+        {
+            using var player = new AndroidJavaClass(JavaClass);
+            return player.CallStatic<string[]>(method);
         }
 
         public PlaybackSnapshot Snapshot => _player == null ? PlaybackSnapshot.Idle : Read(_player);

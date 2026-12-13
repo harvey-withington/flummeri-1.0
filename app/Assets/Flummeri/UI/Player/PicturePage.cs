@@ -84,7 +84,7 @@ namespace Flummeri.UI.Player
             // What tuning is doing or got wrong; why it can't work for this film; else, while playing, how to tune from a frame.
             var error = _tuner.StatusIsError;
             var status = _tuner.IsBusy || error ? _tuner.Status
-                : _session.Stream.Converted ? Strings.Get("player.picture.converted")
+                : _session.Stream.Conversion == Conversion.Video ? Strings.Get("player.picture.converted")
                 : !_session.Snapshot.IsPlaying || !VideoLayers.CanAdjustColour ? _tuner.Status
                 : Strings.Get("player.picture.tunePause");
 

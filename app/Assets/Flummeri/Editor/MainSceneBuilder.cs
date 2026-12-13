@@ -27,9 +27,9 @@ namespace Flummeri.Editor
         const string FloorMaterialPath = "Assets/Flummeri/Scenes/Floor.mat";
         const string DefaultInputActions = "XRI Default Input Actions";
 
-        // Locomotion the browser doesn't use: the thumbstick scrolls instead.
-        // Snap turn stays (docs/UI-CONVENTIONS.md, Input).
-        static readonly string[] DisabledRigParts = { "Move", "Grab Move", "Teleportation", "Climb", "Gravity", "Jump", "Teleport Interactor" };
+        // No locomotion: the thumbsticks scroll, seek and size the picture, and the
+        // grip places panels and the picture, so turning isn't needed (docs/UI-CONVENTIONS.md, Input).
+        static readonly string[] DisabledRigParts = { "Move", "Turn", "Grab Move", "Teleportation", "Climb", "Gravity", "Jump", "Teleport Interactor" };
 
         [MenuItem("FLUMMERI/Generate main scene")]
         public static void Generate()

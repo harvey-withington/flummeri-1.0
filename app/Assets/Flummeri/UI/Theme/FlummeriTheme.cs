@@ -25,6 +25,8 @@ namespace Flummeri.UI.Theme
         [SerializeField] private Color _progress = new Color(0.98f, 0.8f, 0.3f);
         [Tooltip("Laid over a playing video while its controls show; alpha is how much it darkens.")]
         [SerializeField] private Color _videoDim = new Color(0f, 0f, 0f, 0.6f);
+        [Tooltip("Round subtitle letters, so they read on any picture.")]
+        [SerializeField] private Color _subtitleOutline = new Color(0f, 0f, 0f, 0.9f);
 
         [Header("Placement (metres)")]
         [SerializeField] private float _panelDistance = 2f;
@@ -45,6 +47,8 @@ namespace Flummeri.UI.Theme
         [SerializeField] private float _targetMin = 2f;
         [SerializeField] private float _spacing = 0.7f;
         [SerializeField] private float _posterWidth = 6.5f;
+        [Tooltip("Subtitle text, at whatever distance the picture is.")]
+        [SerializeField] private float _textSubtitle = 1.6f;
         [Tooltip("How far one thumbstick scroll step moves a list.")]
         [SerializeField] private float _scrollStep = 0.8f;
 
@@ -72,6 +76,7 @@ namespace Flummeri.UI.Theme
         public Color Watched => _watched;
         public Color Progress => _progress;
         public Color VideoDim => _videoDim;
+        public Color SubtitleOutline => _subtitleOutline;
 
         public float PanelDistance => _panelDistance;
         public float PanelWidth => _panelWidth;
@@ -92,6 +97,7 @@ namespace Flummeri.UI.Theme
         public float TargetMin => _targetMin;
         public float Spacing => _spacing;
         public float PosterWidth => _posterWidth;
+        public float TextSubtitle => _textSubtitle;
         public float ScrollStep => _scrollStep;
         public float IconSize => _iconSize;
         public Font? IconFont => _iconFont;

@@ -148,6 +148,84 @@ namespace Flummeri.PlayMode.Tests
         }
 
         [UnityTest]
+        public IEnumerator Home_shows_what_to_continue_and_says_when_there_are_no_next_episodes()
+        {
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            using var posters = new Flummeri.Platform.PosterImageLoader();
+            var home = new HomePage(kit, content, TestClient(), posters, _ => { }, _ => false);
+            UiKit.Stretch(home.Root);
+            var started = new WatchState(false, TimeSpan.FromMinutes(40), 45, null, false);
+            var resume = new ItemPage(new[]
+            {
+                new MediaItem { Id = "film-1", Name = "Film 0001", Kind = ItemKind.Movie, ProductionYear = 2001, WatchState = started },
+                new MediaItem
+                {
+                    Id = "episode-1", Name = "The Arrival", Kind = ItemKind.Episode, SeriesName = "Show 0001",
+                    ParentIndexNumber = 2, IndexNumber = 3, WatchState = started,
+                },
+            }, 2, 0);
+            home.Show(resume, new ItemPage(Array.Empty<MediaItem>(), 0, 0), System.Threading.CancellationToken.None);
+            yield return new WaitForSeconds(0.3f);
+            Capture("home.png");
+
+            Assert.That(Texts(), Is.SupersetOf(new[] { "Continue Watching", "Film 0001", "Show 0001", "S2 E3 · The Arrival", "Next Up" }));
+            Assert.That(Texts().Any(t => t.StartsWith("No next episodes")), "An empty strip says why.");
+        }
+
+        [UnityTest]
+        public IEnumerator Subtitles_page_names_each_track_and_says_why_pictures_cant_be_picked()
+        {
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            var film = new MediaItem
+            {
+                Id = "film-1",
+                Streams = new[]
+                {
+                    new ItemStream(ItemStreamKind.Subtitle, 2, "subrip", "eng", null, false, false, false, true),
+                    new ItemStream(ItemStreamKind.Subtitle, 3, "subrip", "eng", "SDH", false, false, true, true),
+                    new ItemStream(ItemStreamKind.Subtitle, 4, "subrip", "ger", null, false, true, false, true),
+                    new ItemStream(ItemStreamKind.Subtitle, 5, "PGSSUB", "fre", null, false, false, false, false),
+                },
+            };
+            var none = new Flummeri.Core.Playback.PlaybackPreferences("eng") { SubtitleMode = Flummeri.Core.Playback.SubtitleMode.None };
+            using var subtitles = new Flummeri.UI.Player.FilmSubtitles(TestClient(), film, none);
+            var page = new Flummeri.UI.Player.SubtitlesPage(kit, content, subtitles);
+            UiKit.Stretch(page.Root);
+            page.Refresh();
+            yield return new WaitForSeconds(0.3f);
+            Capture("subtitles.png");
+
+            Assert.That(Texts(), Is.SupersetOf(new[] { "Off", "English", "English (SDH)", "German · forced", "French" }));
+            Assert.That(Texts().Any(t => t.StartsWith("Greyed-out subtitles are pictures")), "Why the French track can't be picked is shown.");
+        }
+
+        [UnityTest]
+        public IEnumerator Private_libraries_stay_hidden_till_the_more_button()
+        {
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            var row = kit.Row("Header", content);
+            var tabs = new LibraryTabs(kit, row, () => { });
+            tabs.Add(new MediaLibrary("lib-1", "Films", LibraryKind.Movies), false, _ => { });
+            tabs.Add(new MediaLibrary("lib-2", "Private Clips", LibraryKind.HomeVideos), true, _ => { });
+            yield return null;
+            Assert.That(Texts(), Does.Contain("Films"));
+            Assert.That(Texts(), Does.Not.Contain("Private Clips"));
+
+            row.Find("Tabs/Show private libraries").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.That(Texts(), Does.Contain("Private Clips"));
+            Assert.That(tabs.PrivateShown);
+        }
+
+        private static Flummeri.Core.Jellyfin.JellyfinClient TestClient() => new Flummeri.Core.Jellyfin.JellyfinClient(
+            new Uri("http://jellyfin.test:8096"),
+            new Flummeri.Core.Jellyfin.ClientInfo("FLUMMERI", "Editor", "device", "0.1.0"),
+            new Flummeri.Platform.UnityWebRequestTransport());
+
+        [UnityTest]
         public IEnumerator Poster_grid_keeps_one_screenful_of_cards_however_long_the_library()
         {
             yield return LoadSignedOut();
