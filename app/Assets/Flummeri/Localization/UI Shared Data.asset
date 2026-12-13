@@ -547,14 +547,6 @@ MonoBehaviour:
     m_Key: player.picture.tuning.applied
     m_Metadata:
       m_Items: []
-  - m_Id: 260551362994176
-    m_Key: settings.screen
-    m_Metadata:
-      m_Items: []
-  - m_Id: 260551404937216
-    m_Key: settings.screen.sizes
-    m_Metadata:
-      m_Items: []
   - m_Id: 260551404937217
     m_Key: player.screen.everyFilm
     m_Metadata:
@@ -781,6 +773,70 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 266773877219382
     m_Key: library.showStatus.Unreleased
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732738236416
+    m_Key: series.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732771790848
+    m_Key: series.titleAndYear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179456
+    m_Key: series.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179457
+    m_Key: series.noEpisodes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179458
+    m_Key: episode.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179459
+    m_Key: episode.minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179460
+    m_Key: episode.inProgress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179461
+    m_Key: episode.details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179462
+    m_Key: poster.episodesLeft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179463
+    m_Key: poster.yearAndEpisodes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 502337306091520
+    m_Key: player.convertFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 502337343840256
+    m_Key: player.picture.converted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 502337343840257
+    m_Key: player.info.converted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 520248062107648
+    m_Key: settings.panels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 520248099856384
+    m_Key: settings.panels.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 520248099856385
+    m_Key: settings.panels.about
     m_Metadata:
       m_Items: []
   m_Metadata:

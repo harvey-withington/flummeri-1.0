@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
+using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Playback;
 using Flummeri.Core.Preferences;
 using Flummeri.UI.Localization;
@@ -15,9 +17,10 @@ namespace Flummeri.UI.Settings
     /// <summary>
     /// The signed-in user's settings, in the library panel behind the gear:
     /// their picture taste (a preset, or their own dials, which a moved dial
-    /// switches to), automatic tuning, the screen every film plays on, and the
-    /// audio language Jellyfin plays in, with where to change it. Changes are kept
-    /// as they're made.
+    /// switches to), automatic tuning, and the audio language Jellyfin plays in,
+    /// with where to change it, and a reset for panels moved somewhere awkward.
+    /// Changes are kept as they're made. The screen's shape and size are set in
+    /// the player (and kept for every film).
     /// </summary>
     public sealed class SettingsPage
     {
@@ -27,12 +30,11 @@ namespace Flummeri.UI.Settings
         private readonly Dial _contrast;
         private readonly Dial _warmth;
         private readonly TextMeshProUGUI _autoTuneLabel;
-        private readonly Button _flat;
-        private readonly Button _curved;
-        private readonly TextMeshProUGUI _screenSizes;
         private readonly TextMeshProUGUI _audioLanguage;
+        private bool _audioLanguageRead;
 
-        public SettingsPage(UiKit kit, Transform parent, UserSettings settings)
+        /// <param name="resetPanels">Puts the panels back in front of the user, forgetting where they moved them.</param>
+        public SettingsPage(UiKit kit, Transform parent, UserSettings settings, Action resetPanels)
         {
             _settings = settings;
             Root = kit.Column("Settings", parent);
@@ -54,15 +56,13 @@ namespace Flummeri.UI.Settings
             _autoTuneLabel = autoTune.GetComponentInChildren<TextMeshProUGUI>();
             kit.Text(Root, Strings.Get("settings.autoTune.about"), TextStyle.Caption);
 
-            kit.Text(Root, Strings.Get("settings.screen"), TextStyle.Title);
-            var shapes = kit.Row("Screen Shapes", Root);
-            _flat = kit.Button(shapes, Strings.Get("player.screen.flat"), () => SetShape(ScreenShape.Flat));
-            _curved = kit.Button(shapes, Strings.Get("player.screen.curved"), () => SetShape(ScreenShape.Curved));
-            _screenSizes = kit.Text(Root, string.Empty, TextStyle.Caption);
-
             kit.Text(Root, Strings.Get("settings.playback"), TextStyle.Title);
             _audioLanguage = kit.Text(Root, Strings.Get("settings.audioLanguage.loading"), TextStyle.Body);
             kit.Text(Root, Strings.Get("settings.audioLanguage.where"), TextStyle.Caption);
+
+            kit.Text(Root, Strings.Get("settings.panels"), TextStyle.Title);
+            kit.Button(Root, Strings.Get("settings.panels.reset"), resetPanels);
+            kit.Text(Root, Strings.Get("settings.panels.about"), TextStyle.Caption);
 
             settings.Changed += Refresh;
             Refresh();
@@ -72,22 +72,34 @@ namespace Flummeri.UI.Settings
 
         public void SetVisible(bool visible) => Root.gameObject.SetActive(visible);
 
-        /// <summary>The language Jellyfin's audio preference names, or the headset's when it names none.</summary>
-        public void ShowAudioLanguage(PlaybackPreferences preferences)
+        /// <summary>Reads the audio language from the user's Jellyfin account, once; after a failure, again next time.</summary>
+        public void ReadAudioLanguage(JellyfinClient client, CancellationToken lifetime)
+        {
+            if (_audioLanguageRead)
+            {
+                return;
+            }
+
+            _audioLanguageRead = true;
+            AsyncWork.Run(async cancellation => ShowAudioLanguage(await client.GetPlaybackPreferencesAsync(cancellation)), lifetime, error =>
+            {
+                _audioLanguageRead = false;
+                _audioLanguage.text = Strings.Get("settings.audioLanguage.failed", ErrorText.For(error, client.ServerUrl));
+            });
+        }
+
+        // The language Jellyfin's audio preference names, or the headset's when it names none.
+        private void ShowAudioLanguage(PlaybackPreferences preferences)
         {
             _audioLanguage.text = string.IsNullOrEmpty(preferences.AudioLanguage)
                 ? Strings.Get("settings.audioLanguage.headset", CultureInfo.CurrentCulture.DisplayName)
                 : Strings.Get("settings.audioLanguage", LanguageName(preferences.AudioLanguage!));
         }
 
-        public void ShowAudioLanguageFailed(string reason) =>
-            _audioLanguage.text = Strings.Get("settings.audioLanguage.failed", reason);
 
         /// <summary>Stops following the settings (the page is going away).</summary>
         public void Detach() => _settings.Changed -= Refresh;
 
-        private void SetShape(ScreenShape shape) =>
-            _settings.Change(p => p with { Screen = p.Screen with { Shape = shape } });
 
         private void ChangeTaste(Func<PictureTaste, PictureTaste> change) =>
             _settings.Change(p => p.WithTaste(change(p.Taste)));
@@ -106,13 +118,7 @@ namespace Flummeri.UI.Settings
             _contrast.Show(taste.Contrast);
             _warmth.Show(taste.Warmth);
             _autoTuneLabel.text = Strings.Get(preferences.AutoTune ? "settings.autoTune.on" : "settings.autoTune.off");
-            var screen = preferences.Screen;
-            _flat.interactable = screen.Shape != ScreenShape.Flat;
-            _curved.interactable = screen.Shape != ScreenShape.Curved;
-            _screenSizes.text = Strings.Get(
-                "settings.screen.sizes",
-                Mathf.RoundToInt(screen.Size * 100f).ToString(CultureInfo.CurrentCulture),
-                Mathf.RoundToInt(screen.ImmersiveSize * 100f).ToString(CultureInfo.CurrentCulture));
+
         }
 
         // Jellyfin keeps ISO 639-2 codes ("eng"); a culture that knows it names it, else the code shows.

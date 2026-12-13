@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Library;
 using Flummeri.Core.Preferences;
@@ -26,7 +25,6 @@ namespace Flummeri.UI.Screens
     public sealed class LibraryScreen : AppScreen
     {
         private const int PosterPixelHeight = 480;
-        private const int SearchPauseMs = 600;
 
         private readonly JellyfinClient _client;
         private readonly LibrarySortStore _sorts;
@@ -40,9 +38,8 @@ namespace Flummeri.UI.Screens
         private readonly StatusMessage _status;
         private readonly SettingsPage _settings;
         private readonly IconButton _settingsButton;
-        private bool _audioLanguageRead;
+        private readonly SeriesPage _series;
         private string? _optionsLoading;
-        private int _searchTyped;
         private LibraryBrowser? _browser;
 
         public LibraryScreen(
@@ -53,7 +50,8 @@ namespace Flummeri.UI.Screens
             UserSettings settings,
             LibrarySortStore sorts,
             Action<MediaItem> onPlay,
-            Action<string> onSignedOut)
+            Action<string> onSignedOut,
+            Action resetPanels)
             : base(kit, parent, "Library")
         {
             _client = client;
@@ -75,13 +73,23 @@ namespace Flummeri.UI.Screens
             var results = kit.Column("Results", _browse);
             results.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
             _status = new StatusMessage(kit, results);
-            _grid = new PosterGrid(kit, results, posters, PosterUrl, onPlay);
-            _toolbar = new LibraryToolbar(kit, _browse, results);
+            // A series opens its seasons and episodes in the grid's place; anything else plays.
+            _grid = new PosterGrid(kit, results, posters, PosterUrl, item =>
+            {
+                if (item.Kind == ItemKind.Series)
+                {
+                    SetSeriesOpen(item);
+                    return;
+                }
+
+                onPlay(item);
+            });
+            _toolbar = new LibraryToolbar(kit, _browse, results, Lifetime);
             _toolbar.Root.SetAsFirstSibling();
             _toolbar.Changed += Browse;
-            _toolbar.SearchTyped += WaitForSearch;
+            _series = new SeriesPage(kit, _browse, client, posters, onPlay, () => SetSeriesOpen(null), SignedOut);
             _toolbar.MenuOpened += () => LoadOptions(_browser?.Library);
-            _settings = new SettingsPage(kit, Root, settings);
+            _settings = new SettingsPage(kit, Root, settings, resetPanels);
             _settings.SetVisible(false);
             _grid.NearEnd += LoadMore;
 
@@ -117,18 +125,7 @@ namespace Flummeri.UI.Screens
         private void ShowSettings()
         {
             SetSettingsOpen(true);
-            if (_audioLanguageRead)
-            {
-                return;
-            }
-
-            _audioLanguageRead = true;
-            Run(async cancellation => _settings.ShowAudioLanguage(await _client.GetPlaybackPreferencesAsync(cancellation)),
-                error =>
-                {
-                    _audioLanguageRead = false;
-                    _settings.ShowAudioLanguageFailed(ErrorText.For(error, _client.ServerUrl));
-                });
+            _settings.ReadAudioLanguage(_client, Lifetime);
         }
 
         private void SetSettingsOpen(bool open)
@@ -139,7 +136,7 @@ namespace Flummeri.UI.Screens
             _settingsButton.Interactable = !open;
             foreach (var tab in _tabButtons)
             {
-                tab.Value.interactable = open || tab.Key != _browser?.Library.Id;
+                tab.Value.interactable = open || _series.IsOpen || tab.Key != _browser?.Library.Id;
             }
         }
 
@@ -147,9 +144,9 @@ namespace Flummeri.UI.Screens
 
         private void Select(MediaLibrary library)
         {
+            SetSeriesOpen(null);
             if (_browser?.Library.Id == library.Id)
             {
-                SetSettingsOpen(false);
                 return;
             }
 
@@ -180,26 +177,30 @@ namespace Flummeri.UI.Screens
             StartBrowsing(browser.Library, view);
         }
 
+        /// <summary>Shows a series in place of the toolbar and grid, or (null) goes back to them as they were.</summary>
+        private void SetSeriesOpen(MediaItem? series)
+        {
+            _toolbar.CloseMenu();
+            if (series == null)
+            {
+                _series.Close();
+            }
+            else
+            {
+                _series.Open(series, Lifetime);
+            }
+
+            _toolbar.Root.gameObject.SetActive(series == null);
+            _grid.Root.parent.gameObject.SetActive(series == null);
+            SetSettingsOpen(false);
+        }
+
         private void StartBrowsing(MediaLibrary library, LibraryView view)
         {
             _grid.Clear();
             _browser = new LibraryBrowser(_client, library, view);
             _status.ShowLoading();
             LoadMore();
-        }
-
-        // Search runs once the user stops typing, not on every letter.
-        private void WaitForSearch()
-        {
-            var typed = ++_searchTyped;
-            Run(async cancellation =>
-            {
-                await Task.Delay(SearchPauseMs, cancellation);
-                if (typed == _searchTyped)
-                {
-                    _toolbar.ApplySearch();
-                }
-            }, _ => { });
         }
 
         /// <summary>The library's genres, years and so on for the menus; opening a menu after a failure tries again.</summary>

@@ -28,5 +28,6 @@ namespace Flummeri.UI.Widgets
         Settings = 0xe8b8,         // settings
         ArrowDownward = 0xe5db,    // arrow_downward
         ArrowUpward = 0xe5d8,      // arrow_upward
+        ArrowBack = 0xe5c4,        // arrow_back
     }
 }

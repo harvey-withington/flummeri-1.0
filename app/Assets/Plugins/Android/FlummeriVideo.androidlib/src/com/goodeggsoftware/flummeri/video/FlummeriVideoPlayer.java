@@ -1,6 +1,8 @@
 package com.goodeggsoftware.flummeri.video;
 
 import android.content.Context;
+import android.media.MediaCodecInfo;
+import android.media.MediaCodecList;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -26,6 +28,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.exoplayer.util.EventLogger;
 
 import java.util.ArrayList;
+import java.util.TreeSet;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -84,6 +87,22 @@ public final class FlummeriVideoPlayer {
             main.postDelayed(this, TICK_MS);
         }
     };
+
+    /** The video MIME types this device has decoders for (video/avc, video/hevc...). */
+    public static String[] decodableVideoTypes() {
+        TreeSet<String> types = new TreeSet<>();
+        for (MediaCodecInfo codec : new MediaCodecList(MediaCodecList.ALL_CODECS).getCodecInfos()) {
+            if (codec.isEncoder()) {
+                continue;
+            }
+            for (String type : codec.getSupportedTypes()) {
+                if (type.startsWith("video/")) {
+                    types.add(type.toLowerCase(Locale.ROOT));
+                }
+            }
+        }
+        return types.toArray(new String[0]);
+    }
 
     public FlummeriVideoPlayer(Context context) {
         this.context = context.getApplicationContext();

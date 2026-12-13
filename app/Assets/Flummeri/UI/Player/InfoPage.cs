@@ -49,6 +49,11 @@ namespace Flummeri.UI.Player
             Line(lines, "player.info.frame", item.FrameWidth is int w && item.FrameHeight is int h ? $"{w} × {h}" : unknown);
             Line(lines, "player.info.shownAs", FormatText.Label(_session.Format.Format));
             Line(lines, "player.info.video", decoders.VideoFormat ?? unknown);
+            if (_session.Stream.Converted)
+            {
+                Line(lines, "player.info.converted", item.VideoCodec ?? unknown);
+            }
+
             if (decoders.Hdr != HdrHandling.None)
             {
                 Line(lines, "player.info.hdr", Strings.Get(decoders.Hdr == HdrHandling.ToneMapped

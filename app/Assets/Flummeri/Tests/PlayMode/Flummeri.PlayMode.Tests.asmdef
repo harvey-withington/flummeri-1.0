@@ -3,6 +3,7 @@
     "rootNamespace": "Flummeri.PlayMode.Tests",
     "references": [
         "Flummeri.Core",
+        "Flummeri.Platform",
         "Flummeri.UI",
         "Unity.TextMeshPro",
         "UnityEngine.UI",

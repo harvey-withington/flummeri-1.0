@@ -179,7 +179,7 @@ namespace Flummeri.UI.App
             _library = null;
             var session = client.Session!;
             var settings = new UserSettings(_preferences, session.ServerId, session.UserId);
-            var library = new LibraryScreen(_kit, _panel.Content, client, _posters, settings, _librarySorts, item => ShowPlayer(client, settings, item), SignedOut);
+            var library = new LibraryScreen(_kit, _panel.Content, client, _posters, settings, _librarySorts, item => ShowPlayer(client, settings, item), SignedOut, _panel.ResetPlacement);
             Show(library);
             _library = library;
         }

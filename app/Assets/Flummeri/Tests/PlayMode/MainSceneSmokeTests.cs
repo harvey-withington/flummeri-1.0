@@ -9,6 +9,7 @@ using Flummeri.Core.Preferences;
 using Flummeri.Core.Storage;
 using Flummeri.UI.App;
 using Flummeri.UI.Browse;
+using Flummeri.UI.Components;
 using Flummeri.UI.Settings;
 using Flummeri.UI.Theme;
 using Flummeri.UI.Widgets;
@@ -24,7 +25,7 @@ namespace Flummeri.PlayMode.Tests
     /// <summary>
     /// Loads the app's scene signed out, checks the first screen says what the
     /// user needs, and saves what the head camera sees to $FLUMMERI_CAPTURE_DIR
-    /// (main-scene.png, settings.png, library-toolbar.png, library-menu.png;
+    /// (main-scene.png, settings.png, library-toolbar.png, library-menu.png, episodes.png, poster-grid.png;
     /// when set) for a visual check. Screens past sign-in are built straight
     /// into the panel.
     /// </summary>
@@ -66,7 +67,7 @@ namespace Flummeri.PlayMode.Tests
             var (kit, content) = EmptyPanel();
             var settings = new UserSettings(new PreferencesStore(new MemoryStore()), "server", "user");
             settings.Change(p => p.WithTaste(p.Taste with { Contrast = 0.3f }));
-            var page = new SettingsPage(kit, content, settings);
+            var page = new SettingsPage(kit, content, settings, () => { });
             UiKit.Stretch(page.Root);
             yield return new WaitForSeconds(0.5f);
             Capture("settings.png");
@@ -85,7 +86,7 @@ namespace Flummeri.PlayMode.Tests
             UiKit.Stretch(browse);
             var results = kit.Column("Results", browse);
             results.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
-            var toolbar = new LibraryToolbar(kit, browse, results);
+            var toolbar = new LibraryToolbar(kit, browse, results, System.Threading.CancellationToken.None);
             toolbar.Root.SetAsFirstSibling();
             var views = new List<LibraryView>();
             toolbar.Changed += views.Add;
@@ -115,6 +116,70 @@ namespace Flummeri.PlayMode.Tests
             Assert.That(views.Last().Sort, Is.EqualTo(LibrarySort.Title));
             Assert.That(views.Last().StartsFrom, Is.EqualTo("M"));
             Assert.That(Texts(), Does.Contain("Sort: Title"));
+        }
+
+        [UnityTest]
+        public IEnumerator Episodes_show_their_number_running_time_and_where_the_user_is()
+        {
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            var list = kit.Column("Episodes", content);
+            UiKit.Stretch(list);
+            var played = new WatchState(true, TimeSpan.Zero, 100, null, false);
+            var started = new WatchState(false, TimeSpan.FromMinutes(20), 45, null, false);
+            Row(1, "The Arrival", played);
+            Row(2, "A Long Way Down", started);
+            Row(3, "Third Time Lucky", WatchState.Unwatched);
+            yield return new WaitForSeconds(0.3f);
+            Capture("episodes.png");
+
+            Assert.That(Texts(), Is.SupersetOf(new[] { "1. The Arrival", "2. A Long Way Down", "45 min · In progress", "45 min · Watched", "45 min" }));
+
+            void Row(int number, string name, WatchState state) => new EpisodeRow(kit, list, new MediaItem
+            {
+                Id = "episode-" + number,
+                Name = name,
+                Kind = ItemKind.Episode,
+                IndexNumber = number,
+                RunTime = TimeSpan.FromMinutes(45),
+                Overview = "Something happens to someone, somewhere, and it matters more than they first think.",
+                WatchState = state,
+            }, _ => { });
+        }
+
+        [UnityTest]
+        public IEnumerator Poster_grid_keeps_one_screenful_of_cards_however_long_the_library()
+        {
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            using var posters = new Flummeri.Platform.PosterImageLoader();
+            var grid = new PosterGrid(kit, content, posters, _ => null, _ => { });
+            UiKit.Stretch(grid.Root);
+            yield return null;
+            var played = new WatchState(true, TimeSpan.Zero, 100, null, false);
+            grid.Append(Enumerable.Range(1, 2000).Select(n => new MediaItem
+            {
+                Id = "film-" + n,
+                Name = $"Film {n:0000}",
+                Kind = ItemKind.Movie,
+                ProductionYear = 1990 + n % 30,
+                WatchState = n % 3 == 0 ? played : WatchState.Unwatched,
+            }), System.Threading.CancellationToken.None);
+            yield return new WaitForSeconds(0.3f);
+            Capture("poster-grid.png");
+
+            var cards = grid.Root.Find("Viewport/Content");
+            Assert.That(grid.Count, Is.EqualTo(2000));
+            Assert.That(Texts(), Does.Contain("Film 0001"));
+            Assert.That(cards.childCount, Is.LessThan(80), "Only the rows in view have cards.");
+
+            var scroll = grid.Root.GetComponent<ScrollRect>();
+            scroll.verticalNormalizedPosition = 0f;
+            yield return new WaitForSeconds(0.3f);
+
+            Assert.That(Texts(), Does.Contain("Film 2000"), "Cards are bound to the items scrolled to.");
+            Assert.That(Texts(), Does.Not.Contain("Film 0001"));
+            Assert.That(cards.childCount, Is.LessThan(80), "Scrolling reuses cards rather than making more.");
         }
 
         private static IEnumerator LoadSignedOut()

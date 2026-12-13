@@ -65,13 +65,13 @@ the left controller do what A and B do.
 |---|---|---|
 | Trigger | Pinch | Select, press |
 | Trigger on the picture, playing | | Play or pause ("shoot the screen") |
-| Hold grip on a panel | Grab | Move the panel: it follows the pointer from where it was gripped, turning to face the user (upright) |
+| Hold grip on a panel | Grab | Move the panel: it follows the pointer from where it was gripped, turning to face the user (upright). It stays there for the session (browsing and the player's controls apart), till Settings' Reset panels |
 | Hold grip on the picture, playing | | Move a screen the same way; turn a 180°/360° picture (heading and elevation, never rolled) |
 | Thumbstick up/down | Pinch and drag | Scroll |
 | Thumbstick left/right | | Snap turn |
 | Thumbstick left/right, playing | | Seek back 10 s / forward 30 s, repeating while held |
 | Thumbstick up/down, playing | | Size the screen (zoom a 180°/360° picture out) |
-| A / X, playing | | Hide or show the controls; shown, they come in front of the gaze |
+| A / X, playing | | Hide or show the controls; shown, they come back where they were moved to, else in front of the gaze |
 | B / Y | | Between the film and the library, both ways; the film pauses while the library shows |
 | Menu | Palm-up menu | Playback / app menu *(proposed)* |
 
@@ -116,12 +116,16 @@ from `ErrorText.For(error, server)`.
 
 | Component | Inputs | Notes |
 |---|---|---|
-| `UiKit` | theme | `Column`, `Row`, `Text(style)`, `Button(label, onClick, primary)`, `SetSelected(button, on)` (a chosen option in the accent colour, still pressable), `SetLabel`, `ButtonColours(base)`, `InputField(placeholder)` (one line, button height; the Quest system keyboard, declared in the manifest by `AndroidSystemKeyboard`), `Slider`, `UnavailableAction(label, reason)`. Use it rather than adding raw layout groups (see 0004 on `childForceExpand`) |
+| `UiKit` | theme | `Column`, `Row`, `VerticalScroll(name, out content)`, `ClearChildren`, `Text(style)`, `Button(label, onClick, primary)`, `SetSelected(button, on)` (a chosen option in the accent colour, still pressable), `SetLabel`, `ButtonColours(base)`, `InputField(placeholder)` (one line, button height; the Quest system keyboard, declared in the manifest by `AndroidSystemKeyboard`), `Slider`, `UnavailableAction(label, reason)`. Use it rather than adding raw layout groups (see 0004 on `childForceExpand`) |
 | `StatusMessage` | parent | `ShowLoading`, `ShowInfo(message, action?, actionLabel?)`, `ShowError(message, onRetry, retryLabel?)`, `Hide`. Every error offers Retry; an empty state may offer its way out (Clear filters) |
-| `PosterCard` | item | Poster (2:3), title (2 lines), year; Watched badge (text and colour) or resume bar. `LoadPosterAsync(loader, url)` |
-| `PosterGrid` | loader, poster URL for an item | Scrolling grid keyed by item id; `Append`, `Clear`, raises `NearEnd` to load more |
-| `AppScreen` | | Base for full-panel screens: owns its objects and a cancellation token; `Run(work, onError)` sends failures to the UI |
-| `MainPanel` | theme, head camera | The world-space panel, placed ahead of the user's front, never head-locked. Keeps `Front`; `SetPlaybackLayout`, `Summon` (to the gaze), `SetVisible` (canvas and raycaster only: screens under it keep ticking). Implements `IControlsPanel` for the player |
+| `PosterCard` | item | Poster (2:3, an `ItemImage`), title (2 lines), year, and for a series how many episodes are left. `Bind(item)` (recycled by `PosterGrid`), `ShowPoster(loader, url)`, `HidePoster()` |
+| `ItemImage` | item, aspect, height | An item's picture cropped to a fixed frame, with its Watched badge (text and colour) or resume bar; `Bind(item)` swaps the item, `Show(loader, url)` holds the picture till `Hide()` or the frame is destroyed (the loader frees what nothing shows); a failure leaves the plain frame |
+| `EpisodeRow` | episode, onPlay | Still (16:9 `ItemImage`), "number. name", running time with Watched / In progress, plot (3 lines). The whole row plays it |
+| `SeriesPage` | client, images, onPlay, onBack | A TV series in the grid's place (picking a series poster opens it): Back, its seasons as tabs (the open one in the accent colour), the season's `EpisodeRow`s. Opens on the first season with episodes left (specials aside), scrolled to the next episode |
+| `PosterGrid` | loader, poster URL for an item | Scrolling grid over a list of items, kept once by item id; `Append`, `Clear`, raises `NearEnd` to load more. Recycled: only the rows in view and one either side have cards, bound to new items as they scroll (`PosterCard.Bind`), placed by hand (no layout group), so a library of thousands costs one screenful |
+| `ViewSignals` | GameObject | `ViewSignals.For(go)`: `Destroyed` and `Resized` events for plain C# views (give back held textures; recheck what fits) |
+| `AppScreen` | | Base for full-panel screens: owns its objects and a cancellation token; `Run(work, onError)` (`AsyncWork.Run` for views that aren't screens) sends failures to the UI |
+| `MainPanel` | theme, head camera | The world-space panel, placed ahead of the user's front, never head-locked. Keeps `Front`; `SetPlaybackLayout`, `Summon` (to where the user last moved it, else the gaze), `ResetPlacement` (Settings' Reset panels), `SetVisible` (canvas and raycaster only: screens under it keep ticking). Implements `IControlsPanel` for the player |
 | `PlayerControls` | title, back, play/pause, skip, audio, format callbacks | Transport row, audio track buttons (the playing one disabled), format choices with where the format came from, the buttons hint. `Render(snapshot)` each frame |
 | `EveryFrame` | component, action | `EveryFrame.Attach(root, tick)`: a per-frame callback for plain-C# screens, stopped with the root |
 | `ControllerButtons` | | `Update()` once a frame, then `PrimaryPressed` (A/X) and `SecondaryPressed` (B/Y) for that frame |
@@ -130,8 +134,8 @@ from `ErrorText.For(error, server)`.
 | `SmoothedVector` | min cutoff, beta | 1€ filter for anything that follows a controller |
 | `PictureGrab` | session, panel, head camera | The picture's trigger (play/pause) and grip (move or turn) for both hands (see Input) |
 | `Dial` | label, onChanged | A labelled -1..1 slider with its value as a percentage from the middle; `Show(value)` sets it without reporting a change. The picture dials in the player and in Settings |
-| `SettingsPage` | user settings | Settings, behind the gear after the library tabs: picture style (Soft / Standard / Punchy / Custom, the chosen one unpressable like a tab) and its dials (moving one makes it Custom), automatic tuning, the screen (flat or curved, and the sizes set in the player), the Jellyfin audio language and where to change it. Kept on the headset per user; a playing film follows a change. What belongs to the environment (screen shape and size, picture taste) is per user; what belongs to the film (aspect, 3D format, tuning, the touch on the picture dials) is per film |
+| `SettingsPage` | user settings | Settings, behind the gear after the library tabs: picture style (Soft / Standard / Punchy / Custom, the chosen one unpressable like a tab) and its dials (moving one makes it Custom), automatic tuning, the Jellyfin audio language and where to change it. Kept on the headset per user; a playing film follows a change. What belongs to the environment (picture taste here; screen shape and size, set in the player) is per user; what belongs to the film (aspect, 3D format, tuning, the touch on the picture dials) is per film |
 | `MenuPopup` | area to cover | A menu opened from a header button: an opaque sheet over the area below the header (solid to the ray), title with Clear and Done, headed `MenuSection`s of `MenuOption` tiles (5.5 × 1.3 targets, one line, ellipsis). Chosen options in the accent colour; picking again unpicks. `Open(title, sections, onClear?, closeOnPick)`; a section with no options shows its `EmptyText` (loading, none, or the error) |
-| `LibraryToolbar` | row parent, menu area | The library's second header row: Sort (single choice), direction, Status, Genres, Years, More filters (parental rating, show status in TV libraries, video, extras, audio and subtitle language, studios, tags), A–Z (sorts by title from a letter), search, Clear filters. A button with choices made shows the count and the accent colour; the open menu's button is lit. Raises `Changed(view)`; `SearchTyped` for the owner to debounce. Each library keeps its sort; filters, search and the jump reset when it's reopened |
+| `LibraryToolbar` | row parent, menu area | The library's second header row: Sort (single choice), direction, Status, Genres, Years, More filters (parental rating, show status in TV libraries, video, extras, audio and subtitle language, studios, tags), A–Z (sorts by title from a letter), search, Clear filters. A button with choices made shows the count and the accent colour; the open menu's button is lit. Raises `Changed(view)`; search waits for a pause in typing. Each library keeps its sort; filters, search and the jump reset when it's reopened |
 | `ConfirmDialog` *planned* | title, message, confirm label, danger | Awaitable, resolves `true`/`false`; Back cancels |
 | `Toasts` *planned* | `ShowToast(message, kind)` | In view, not head-locked; errors stay until dismissed |

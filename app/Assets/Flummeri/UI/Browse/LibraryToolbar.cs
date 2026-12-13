@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Flummeri.Core.Library;
 using Flummeri.UI.Localization;
 using Flummeri.UI.Widgets;
@@ -33,13 +35,19 @@ namespace Flummeri.UI.Browse
         private readonly Dictionary<Button, Action> _menuButtons = new Dictionary<Button, Action>();
         private Action? _reopen;
         private LibraryView _view = LibraryView.Default;
+        private const int SearchPauseMs = 600;
+
+        private readonly CancellationToken _lifetime;
         private bool _shows;
+        private int _searchTyped;
 
         /// <param name="parent">Where the row goes.</param>
         /// <param name="menuArea">The area the menus cover (the grid's).</param>
-        public LibraryToolbar(UiKit kit, Transform parent, Transform menuArea)
+        /// <param name="lifetime">Ends the wait for a pause in typing.</param>
+        public LibraryToolbar(UiKit kit, Transform parent, Transform menuArea, CancellationToken lifetime)
         {
             _kit = kit;
+            _lifetime = lifetime;
             _menus = new LibraryMenus(() => _view, SetView);
             _menu = new MenuPopup(kit, menuArea);
             _menu.Closed += () =>
@@ -62,13 +70,12 @@ namespace Flummeri.UI.Browse
             var searchLayout = _search.GetComponent<LayoutElement>();
             searchLayout.flexibleWidth = 1f;
             searchLayout.minWidth = kit.Mm(kit.Theme.TargetMin) * 4f;
-            _search.onValueChanged.AddListener(_ => SearchTyped?.Invoke());
+            _search.onValueChanged.AddListener(_ => WaitForSearch());
             _clear = kit.IconButton(row, Icon.Close, Strings.Get("library.clearFilters"), ClearFilters);
             ShowView();
         }
 
         public RectTransform Root { get; }
-
 
         /// <summary>Raised when a menu opens, so choices that failed to load can be tried again.</summary>
         public event Action? MenuOpened;
@@ -76,11 +83,6 @@ namespace Flummeri.UI.Browse
         /// <summary>Raised with each new view the user picks.</summary>
         public event Action<LibraryView>? Changed;
 
-        /// <summary>
-        /// Raised on each keystroke in the search field. The owner waits for a
-        /// pause, then calls <see cref="ApplySearch"/>, so a word is one query.
-        /// </summary>
-        public event Action? SearchTyped;
 
         /// <summary>Shows a library's view (its kept sort, nothing filtered) and its kind's choices.</summary>
         public void Show(LibraryView view, bool shows)
@@ -113,8 +115,22 @@ namespace Flummeri.UI.Browse
 
         public void CloseMenu() => _menu.Close();
 
-        /// <summary>Takes up what's in the search field, if it differs from the view's search.</summary>
-        public void ApplySearch()
+        // Search runs once the user stops typing, so a word is one query, not one per letter.
+        private void WaitForSearch()
+        {
+            var typed = ++_searchTyped;
+            AsyncWork.Run(async cancellation =>
+            {
+                await Task.Delay(SearchPauseMs, cancellation);
+                if (typed == _searchTyped)
+                {
+                    ApplySearch();
+                }
+            }, _lifetime, _ => { });
+        }
+
+        // Takes up what's in the search field, if it differs from the view's search.
+        private void ApplySearch()
         {
             var text = _search.text.Trim();
             if (text != (_view.Search ?? string.Empty))

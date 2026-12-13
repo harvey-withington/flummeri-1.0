@@ -28,6 +28,23 @@ namespace Flummeri.Platform
             _setSurface = AndroidJNIHelper.GetMethodID(_player.GetRawClass(), "setSurface", "(Landroid/view/Surface;)V");
         }
 
+        private static string[]? _decodableVideoTypes;
+
+        /// <summary>The video MIME types the headset has decoders for, asked once (see <c>VideoCodecs</c>).</summary>
+        public static IReadOnlyCollection<string> DecodableVideoTypes
+        {
+            get
+            {
+                if (_decodableVideoTypes == null)
+                {
+                    using var player = new AndroidJavaClass(JavaClass);
+                    _decodableVideoTypes = player.CallStatic<string[]>("decodableVideoTypes");
+                }
+
+                return _decodableVideoTypes;
+            }
+        }
+
         public PlaybackSnapshot Snapshot => _player == null ? PlaybackSnapshot.Idle : Read(_player);
 
         /// <summary>Sends frames to an android.view.Surface (a JNI reference), or detaches with IntPtr.Zero.</summary>

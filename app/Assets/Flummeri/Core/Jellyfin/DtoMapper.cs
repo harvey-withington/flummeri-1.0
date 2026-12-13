@@ -18,6 +18,7 @@ namespace Flummeri.Core.Jellyfin
                 Id = dto.Id,
                 Name = dto.Name ?? string.Empty,
                 Kind = ToItemKind(dto.Type),
+                Overview = string.IsNullOrWhiteSpace(dto.Overview) ? null : dto.Overview!.Trim(),
                 ProductionYear = dto.ProductionYear,
                 PremiereDate = dto.PremiereDate,
                 DateAdded = dto.DateCreated,
@@ -30,6 +31,8 @@ namespace Flummeri.Core.Jellyfin
                 IsHdr = dto.MediaStreams?.Any(stream =>
                     string.Equals(stream.Type, "Video", StringComparison.OrdinalIgnoreCase)
                     && string.Equals(stream.VideoRange, "HDR", StringComparison.OrdinalIgnoreCase)) ?? false,
+                VideoCodec = dto.MediaStreams?.FirstOrDefault(stream =>
+                    string.Equals(stream.Type, "Video", StringComparison.OrdinalIgnoreCase))?.Codec,
                 SeriesId = dto.SeriesId,
                 SeriesName = dto.SeriesName,
                 SeasonId = dto.SeasonId,

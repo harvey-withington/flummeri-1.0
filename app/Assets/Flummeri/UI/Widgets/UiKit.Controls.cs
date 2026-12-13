@@ -106,6 +106,46 @@ namespace Flummeri.UI.Widgets
             return slider;
         }
 
+        /// <summary>
+        /// A vertical scrolling list that takes the height its parent gives it:
+        /// build into <paramref name="content"/>, a stack that grows with its
+        /// children. The whole area takes the ray, so a drag anywhere scrolls.
+        /// </summary>
+        public ScrollRect VerticalScroll(string name, Transform parent, out RectTransform content, float? gap = null)
+        {
+            var rect = Node(name, parent);
+            rect.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
+            var scroll = rect.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = Mm(Theme.ScrollStep);
+
+            var viewport = Node("Viewport", rect);
+            Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<Image>().color = Color.clear;
+            scroll.viewport = viewport;
+
+            content = Column("Content", viewport, gap: gap);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.sizeDelta = Vector2.zero;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll.content = content;
+            return scroll;
+        }
+
+        /// <summary>Removes a container's children; they leave the layout at once, not at the frame's end.</summary>
+        public static void ClearChildren(Transform parent)
+        {
+            foreach (Transform child in parent)
+            {
+                child.gameObject.SetActive(false);
+                Object.Destroy(child.gameObject);
+            }
+        }
+
         // A full-width band of the given height across the middle of its parent.
         private static void CentreBand(RectTransform rect, float height)
         {

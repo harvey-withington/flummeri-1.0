@@ -231,6 +231,39 @@ namespace Flummeri.Core.Jellyfin
                 Params(("static", "true"), ("mediaSourceId", itemId), ("deviceId", _client.DeviceId)));
         }
 
+        /// <summary>
+        /// Asks the server to convert a film the headset can't decode, as it
+        /// plays: H.264 video in HLS segments, audio copied where the player
+        /// takes it as is. Returns the stream to play (send <see cref="StreamHeaders"/>
+        /// with it). Seeking works: the server restarts at the segment asked for,
+        /// and ends the conversion itself once nothing asks for segments.
+        /// </summary>
+        public async Task<Uri> StartConversionAsync(string itemId, CancellationToken cancellationToken)
+        {
+            var session = RequireSession();
+            var request = new PlaybackInfoRequestDto
+            {
+                UserId = session.UserId,
+                MediaSourceId = itemId,
+                MaxStreamingBitrate = ConvertedBitrate,
+                DeviceProfile = new DeviceProfileDto
+                {
+                    Name = ClientInfo.FlummeriClientName,
+                    MaxStreamingBitrate = ConvertedBitrate,
+                    TranscodingProfiles = new[] { new TranscodingProfileDto() },
+                },
+            };
+            var answer = await SendAsync<PlaybackInfoResponseDto>(
+                HttpVerb.Post, $"Items/{Uri.EscapeDataString(itemId)}/PlaybackInfo", null, request, cancellationToken);
+            var url = answer.MediaSources?.FirstOrDefault(s => !string.IsNullOrEmpty(s.TranscodingUrl))?.TranscodingUrl;
+            if (url == null)
+            {
+                throw new JellyfinException(
+                    JellyfinErrorKind.Server, $"The server wouldn't convert this film{(answer.ErrorCode == null ? "" : $" ({answer.ErrorCode})")}.");
+            }
+
+            return new Uri(ServerUrl.AbsoluteUri.TrimEnd('/') + "/" + url.TrimStart('/'));
+        }
         /// <summary>Headers for requests the player makes itself, carrying the token.</summary>
         public IReadOnlyDictionary<string, string> StreamHeaders() =>
             new Dictionary<string, string> { [AuthorizationHeader.Name] = AuthorizationHeader.Build(_client, RequireSession().AccessToken) };
@@ -293,6 +326,7 @@ namespace Flummeri.Core.Jellyfin
                 throw ErrorFor(response.StatusCode, path);
             }
 
+
             try
             {
                 var value = JsonConvert.DeserializeObject<T>(response.Body, JsonSettings);
@@ -329,5 +363,8 @@ namespace Flummeri.Core.Jellyfin
             pairs.Select(p => new KeyValuePair<string, string>(p.Key, p.Value));
 
         private static string Invariant(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+        // Plenty for the old files that need converting; the LAN carries it easily.
+        private const int ConvertedBitrate = 20_000_000;
     }
 }

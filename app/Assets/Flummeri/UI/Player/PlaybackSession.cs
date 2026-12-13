@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using Flummeri.Core.Formats;
 using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Library;
@@ -7,6 +8,7 @@ using Flummeri.Platform;
 using Flummeri.Rendering;
 using Flummeri.UI.Localization;
 using Flummeri.UI.Screens;
+using Flummeri.UI.Widgets;
 using UnityEngine;
 
 namespace Flummeri.UI.Player
@@ -15,15 +17,15 @@ namespace Flummeri.UI.Player
     /// One film playing (decision 0003): the Media3 player, the compositor layer
     /// it decodes into, and how the user has chosen to see it (format and
     /// <see cref="ViewSettings"/>). The controls and input drive it; it knows
-    /// nothing of buttons. Direct play only.
+    /// nothing of buttons. The file plays as it is unless the headset can't decode it (<see cref="FilmStream"/>).
     /// </summary>
     public sealed class PlaybackSession : IDisposable
     {
         // "Lying down" tilts the picture up by this much.
         private const float LyingDownPitch = -55f;
 
-
         private readonly JellyfinClient _client;
+        private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private readonly Camera _head;
         private readonly IControlsPanel _panel;
         private readonly GameObject? _room;
@@ -38,6 +40,8 @@ namespace Flummeri.UI.Player
         private bool _suspended;
         private bool _resumePlaying;
         private bool _controlsShown = true;
+        private string? _pictureProblem; // why the picture can't be shown here
+        private string? _streamProblem; // the server wouldn't convert the film
 
         /// <param name="start">The film's own settings (aspect, picture), as last kept or fresh.</param>
         /// <param name="screen">The user's screen, for every film.</param>
@@ -60,6 +64,7 @@ namespace Flummeri.UI.Player
             _room = room;
             _dim = dim;
             Format = VideoFormatResolver.Resolve(null, null, item.FileName, item.ServerVideo3DFormat);
+            Stream = new FilmStream(client, item, CanPlayHere);
             Screen = screen;
             View = (start with { Shape = screen.Shape }).WithSize(screen.SizeFor(Immersive));
         }
@@ -78,8 +83,11 @@ namespace Flummeri.UI.Player
 
         public bool LyingDown { get; private set; }
 
+        public FilmStream Stream { get; }
+
         /// <summary>Why the film can't be shown, if it can't (shown in place of the playback state).</summary>
-        public string? Problem { get; private set; }
+        public string? Problem => _pictureProblem ?? _streamProblem;
+
 
         public PlaybackSnapshot Snapshot => _player?.Snapshot ?? PlaybackSnapshot.Idle;
 
@@ -103,6 +111,18 @@ namespace Flummeri.UI.Player
             }
 
             ShowPicture();
+        }
+
+        /// <summary>The user's screen, changed in Settings: its shape and the size for this kind of picture.</summary>
+        public void UseScreen(ScreenSettings screen)
+        {
+            if (screen == Screen)
+            {
+                return;
+            }
+
+            Screen = screen;
+            SetView((View with { Shape = screen.Shape }).WithSize(screen.SizeFor(Immersive)));
         }
 
         /// <summary>Applies a new view: live where the layer allows it, by rebuilding the layer for a new screen shape.</summary>
@@ -253,15 +273,23 @@ namespace Flummeri.UI.Player
                 _player.PreferAudioLanguage(_preferences.AudioLanguage);
                 // The Quest's decoder can't tone-map HDR, so the GPU does (SdrVideoRenderer.java).
                 _player.ToneMapHdr(Item.IsHdr, Item.FrameWidth ?? 0, Item.FrameHeight ?? 0);
-                _player.Open(_client.GetDirectStreamUrl(Item.Id), _client.StreamHeaders(), start);
-                _player.SetSpeed(View.Speed);
+                AsyncWork.Run(async cancellation =>
+                {
+                    var url = await Stream.UrlAsync(cancellation);
+                    _player?.Open(url, _client.StreamHeaders(), start);
+                    _player?.SetSpeed(View.Speed);
+                }, _lifetime.Token, error =>
+                {
+                    _streamProblem = Strings.Get("player.convertFailed", ErrorText.For(error, _client.ServerUrl));
+                    Changed?.Invoke();
+                });
             }
         }
 
         /// <summary>Puts the video on a layer for the current format and view, keeping where the user aimed it.</summary>
         private void ShowPicture()
         {
-            Problem = null;
+            _pictureProblem = null;
             if (_suspended)
             {
                 Changed?.Invoke();
@@ -270,15 +298,15 @@ namespace Flummeri.UI.Player
 
             if (!CanPlayHere)
             {
-                Problem = Strings.Get("player.needsHeadset");
+                _pictureProblem = Strings.Get("player.needsHeadset");
             }
             else if (!(Item.FrameWidth is int width && Item.FrameHeight is int height && width > 0 && height > 0))
             {
-                Problem = Strings.Get("player.noFrameSize");
+                _pictureProblem = Strings.Get("player.noFrameSize");
             }
             else if (!VideoSurface.Supports(Format.Format))
             {
-                Problem = Strings.Get("player.fisheye");
+                _pictureProblem = Strings.Get("player.fisheye");
             }
             else
             {
@@ -323,6 +351,7 @@ namespace Flummeri.UI.Player
 
         public void Dispose()
         {
+            _lifetime.Cancel();
             DestroySurface();
             _player?.Dispose();
             _player = null;

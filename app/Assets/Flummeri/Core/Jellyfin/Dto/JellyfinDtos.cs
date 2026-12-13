@@ -65,6 +65,8 @@ namespace Flummeri.Core.Jellyfin.Dto
 
         public string? Type { get; set; }
 
+        public string? Overview { get; set; }
+
         public string? CollectionType { get; set; }
 
         public int? ProductionYear { get; set; }
@@ -112,6 +114,9 @@ namespace Flummeri.Core.Jellyfin.Dto
     internal sealed class MediaStreamDto
     {
         public string? Type { get; set; }
+
+        /// <summary>Jellyfin's (ffmpeg's) name for the codec: h264, hevc, mpeg2video…</summary>
+        public string? Codec { get; set; }
 
         // "SDR" or "HDR" (HDR10, HLG, Dolby Vision...).
         public string? VideoRange { get; set; }

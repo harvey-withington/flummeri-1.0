@@ -38,6 +38,7 @@ namespace Flummeri.UI.Screens
         private PictureTuner? _tuner;
         private FilmKey? _film;
         private ViewSettings? _kept; // the view as last saved (or as the film started)
+        private ScreenSettings? _keptScreen; // the user's screen as last saved or followed
         private bool _suspended;
 
         public PlayerScreen(
@@ -58,7 +59,7 @@ namespace Flummeri.UI.Screens
             _summary = item;
             _films = films;
             _settings = settings;
-            _settings.Changed += FollowTaste;
+            _settings.Changed += FollowSettings;
             _head = head;
             _panel = panel;
             _room = room;
@@ -114,6 +115,7 @@ namespace Flummeri.UI.Screens
             var start = saved ?? ViewSettings.Default with { Picture = PictureAdjustments.DefaultFor(item.IsHdr, taste) };
             _session = new PlaybackSession(_client, item, start, _settings.Value.Screen, preferences, _head, _panel, _room, Kit.Theme.VideoDim);
             _kept = _session.View;
+            _keptScreen = _session.Screen;
             _tuner = new PictureTuner(_session, _client, new AndroidFrameGrabber());
             _tuner.Tuned += Keep;
             if (saved == null && _settings.Value.AutoTune)
@@ -185,13 +187,26 @@ namespace Flummeri.UI.Screens
             }
         }
 
-        // A new taste moves the middle of the dials; the film keeps its offsets from it.
-        private void FollowTaste()
+        // A change in Settings reaches the film, even one waiting under the library: a new taste
+        // moves the middle of the dials (the film keeps its offsets from it), a new screen replaces
+        // this one. Without this, the film's older screen would be saved back over the change.
+        private void FollowSettings()
         {
-            var taste = _settings.Value.Taste;
-            if (_session != null && _session.View.Picture.Taste != taste)
+            if (_session == null)
             {
-                _session.SetView(_session.View with { Picture = _session.View.Picture with { Taste = taste } });
+                return;
+            }
+
+            var preferences = _settings.Value;
+            if (_session.View.Picture.Taste != preferences.Taste)
+            {
+                _session.SetView(_session.View with { Picture = _session.View.Picture with { Taste = preferences.Taste } });
+            }
+
+            if (preferences.Screen != _keptScreen)
+            {
+                _keptScreen = preferences.Screen;
+                _session.UseScreen(preferences.Screen);
             }
         }
 
@@ -206,8 +221,13 @@ namespace Flummeri.UI.Screens
                 return;
             }
 
+            // Only a change made in the player: Settings may have changed the screen since.
             var screen = _session.Screen;
-            _settings.Change(p => p.Screen == screen ? p : p with { Screen = screen });
+            if (screen != _keptScreen)
+            {
+                _keptScreen = screen;
+                _settings.Change(p => p with { Screen = screen });
+            }
 
             var view = _session.View with { Speed = 1f };
             if (view == _kept)
@@ -221,7 +241,7 @@ namespace Flummeri.UI.Screens
 
         protected override void OnDisposed()
         {
-            _settings.Changed -= FollowTaste;
+            _settings.Changed -= FollowSettings;
             Keep();
             _tuner?.Dispose();
             _input?.Dispose();

@@ -81,10 +81,11 @@ namespace Flummeri.UI.Player
                 preferences.AutoTune ? "player.picture.preferences.autoTune" : "player.picture.preferences.manual",
                 Strings.Get(PictureStyles.Key(preferences.Style)));
 
-            // What tuning is doing or got wrong; else, while playing, how to tune from a frame.
+            // What tuning is doing or got wrong; why it can't work for this film; else, while playing, how to tune from a frame.
             var error = _tuner.StatusIsError;
-            var status = _tuner.IsBusy || error || !_session.Snapshot.IsPlaying || !VideoLayers.CanAdjustColour
-                ? _tuner.Status
+            var status = _tuner.IsBusy || error ? _tuner.Status
+                : _session.Stream.Converted ? Strings.Get("player.picture.converted")
+                : !_session.Snapshot.IsPlaying || !VideoLayers.CanAdjustColour ? _tuner.Status
                 : Strings.Get("player.picture.tunePause");
 
             _kit.ApplyStyle(_status, error ? TextStyle.Error : TextStyle.Caption);

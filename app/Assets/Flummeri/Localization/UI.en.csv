@@ -132,8 +132,6 @@ settings.audioLanguage.headset,"Audio language: none set, so the headset's ({0})
 settings.audioLanguage.loading,Audio language: reading it from Jellyfin…
 settings.audioLanguage.failed,Couldn't read the audio language from Jellyfin: {0}
 settings.audioLanguage.where,"Set it in Jellyfin: Settings, Playback, Audio language preference. A track picked in the player still wins."
-settings.screen,Screen
-settings.screen.sizes,"Screen size {0}%, 180° and 360° pictures {1}%. Every film plays on this screen; change its size in the player (thumbstick up and down)."
 player.screen.everyFilm,"Size and shape apply to every film; aspect is kept for this film."
 menu.clear,Clear
 menu.done,Done
@@ -191,3 +189,19 @@ library.video.Iso,Disc image
 library.showStatus.Continuing,Continuing
 library.showStatus.Ended,Ended
 library.showStatus.Unreleased,Not yet released
+series.back,Back to the library
+series.titleAndYear,{0} ({1})
+series.empty,This show has no episodes on the server.
+series.noEpisodes,No episodes in this season.
+episode.title,{0}. {1}
+episode.minutes,{0} min
+episode.inProgress,In progress
+episode.details,{0} · {1}
+poster.episodesLeft,{0} to watch
+poster.yearAndEpisodes,{0} · {1}
+player.convertFailed,"The headset can't decode this film's video, and the server couldn't convert it: {0}"
+player.picture.converted,"Tuning reads frames from the film's file, which the headset can't decode (the server converts this one as it plays). Set the picture with the dials."
+player.info.converted,"Converted by the server: the file's {0} video, to H.264, as it plays"
+settings.panels,Panels
+settings.panels.reset,Reset panels
+settings.panels.about,"Panels stay where you move them with the grip until the app closes. Reset brings them back in front of you, with the film."

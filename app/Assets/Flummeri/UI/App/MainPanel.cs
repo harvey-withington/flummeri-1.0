@@ -16,7 +16,9 @@ namespace Flummeri.UI.App
     /// millimetres. It's placed once, in front of where the user is looking
     /// when tracking starts, and then stays put in the room (never head-locked).
     /// Point at it and hold either grip to move it: it follows the pointer, held
-    /// where it was gripped, turning to face the user.
+    /// where it was gripped, turning to face the user. Where it's let go is kept
+    /// for the session (for browsing and for the player's controls apart) until
+    /// Settings resets it (<see cref="ResetPlacement"/>).
     /// </summary>
     public sealed class MainPanel : MonoBehaviour, IControlsPanel
     {
@@ -30,6 +32,7 @@ namespace Flummeri.UI.App
         private bool _playing;
         private readonly List<XRInputSubsystem> _inputs = new List<XRInputSubsystem>();
         private readonly RayGrab _grab = new RayGrab();
+        private readonly KeptPlacements _kept = new KeptPlacements();
         private XRNode? _holding;
         private readonly Dictionary<XRNode, bool> _gripWasDown = new Dictionary<XRNode, bool>();
 
@@ -178,8 +181,17 @@ namespace Flummeri.UI.App
             return null;
         }
 
-        /// <summary>Brings the panel in front of where the user is looking now, at eye level, whatever the layout.</summary>
-        public void Summon() => Place(Gaze(), lowered: false);
+        /// <summary>
+        /// Brings the panel back where the user last moved it, or else in front of
+        /// where they're looking now, at eye level, whatever the layout.
+        /// </summary>
+        public void Summon()
+        {
+            if (!PlaceKept())
+            {
+                Place(Gaze(), lowered: false);
+            }
+        }
 
         /// <summary>Whether the panel is drawn and takes pointer input.</summary>
         public bool IsVisible => _canvas.enabled;
@@ -203,6 +215,13 @@ namespace Flummeri.UI.App
         {
             PlaceInFront();
             Recentred?.Invoke();
+        }
+
+        /// <summary>Forgets where the user moved the panel, and recentres: for a panel lost somewhere odd.</summary>
+        public void ResetPlacement()
+        {
+            _kept.Clear();
+            Recentre();
         }
 
         /// <summary>Whether a <paramref name="hand"/> controller's ray is on the visible panel now.</summary>
@@ -236,6 +255,7 @@ namespace Flummeri.UI.App
                 if (_holding == hand && !down)
                 {
                     _holding = null;
+                    _kept.Keep(_playing, transform, _head.transform.position, Front);
                 }
                 else if (_holding == null && down && !was
                     && ControllerRays.TryGetRay(hand, out var ray)
@@ -272,15 +292,23 @@ namespace Flummeri.UI.App
 
         // Distance changes keep the panel's angular size and position: canvas units are
         // millimetres at the browsing distance, so nearer means proportionally smaller.
+        // Where the user moved the panel for this layout wins over the default spot.
         private void Place(Vector3 forward, bool lowered)
         {
             var distance = _playing ? _theme.PlaybackPanelDistance : _theme.PanelDistance;
             var ratio = distance / _theme.PanelDistance;
             var drop = (lowered ? _theme.PlaybackPanelDrop : _theme.PanelDrop) * ratio;
             transform.localScale = Vector3.one * (0.001f * ratio);
+            if (PlaceKept())
+            {
+                return;
+            }
+
             transform.SetPositionAndRotation(
                 _head.transform.position + forward * distance + Vector3.down * drop,
                 Quaternion.LookRotation(forward, Vector3.up));
         }
+
+        private bool PlaceKept() => _kept.TryPlace(_playing, transform, _head.transform.position, Front);
     }
 }

@@ -802,6 +802,90 @@ MonoBehaviour:
     m_Localized: Not yet released
     m_Metadata:
       m_Items: []
+  - m_Id: 491732738236416
+    m_Localized: Back to the library
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732771790848
+    m_Localized: '{0} ({1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179456
+    m_Localized: This show has no episodes on the server.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179457
+    m_Localized: No episodes in this season.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179458
+    m_Localized: '{0}. {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179459
+    m_Localized: '{0} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179460
+    m_Localized: In progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179461
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179462
+    m_Localized: '{0} to watch'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491732780179463
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 502337306091520
+    m_Localized: 'The headset can''t decode this film''s video, and the server couldn''t convert it: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 502337343840256
+    m_Localized: Tuning reads frames from the film's file, which the headset can't decode (the server converts this one as it plays). Set the picture with the dials.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 502337343840257
+    m_Localized: 'Converted by the server: the file''s {0} video, to H.264, as it plays'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 506095775768576
+    m_Localized: Colours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 506095813517312
+    m_Localized: Headset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 506095813517313
+    m_Localized: Video (Rec.709)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 506095813517314
+    m_Localized: 'Test: the headset''s own colour space is {0}. Films are made for Rec.709; switch while watching to compare.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 506095813517315
+    m_Localized: This headset doesn't let apps choose its colour space.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 520248062107648
+    m_Localized: Panels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 520248099856384
+    m_Localized: Reset panels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 520248099856385
+    m_Localized: Panels stay where you move them with the grip until the app closes. Reset brings them back in front of you, with the film.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

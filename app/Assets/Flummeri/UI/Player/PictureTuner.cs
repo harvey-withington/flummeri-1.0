@@ -44,12 +44,18 @@ namespace Flummeri.UI.Player
         /// <summary>Tuning can work here: the compositor can adjust colour.</summary>
         public static bool Available => VideoLayers.CanAdjustColour;
 
+        /// <summary>
+        /// Tuning can work for this film: it reads frames from the file, which
+        /// for a film the server converts would need a decoder the headset lacks.
+        /// </summary>
+        public bool CanTune => Available && !_session.Stream.Converted;
+
         /// <summary>The paused frame can be tuned from (not while playing: the frame keeps changing).</summary>
-        public bool CanTuneFromFrame => Available && !IsBusy && !_session.Snapshot.IsPlaying
+        public bool CanTuneFromFrame => CanTune &&!IsBusy && !_session.Snapshot.IsPlaying
             && _session.Snapshot.Status == PlaybackStatus.Ready;
 
         /// <summary>The film can be tuned from frames through it, playing or paused.</summary>
-        public bool CanTuneFilm => Available && !IsBusy && _session.Snapshot.Status == PlaybackStatus.Ready;
+        public bool CanTuneFilm => CanTune && !IsBusy && _session.Snapshot.Status == PlaybackStatus.Ready;
 
         /// <summary>Raised when tuning has set the dials (so they can be kept for the film).</summary>
         public event Action? Tuned;
@@ -57,7 +63,7 @@ namespace Flummeri.UI.Player
         /// <summary>Tunes from random frames once the film is playing.</summary>
         public void TuneAutomatically()
         {
-            if (Available)
+            if (CanTune)
             {
                 _autoPending = true;
             }

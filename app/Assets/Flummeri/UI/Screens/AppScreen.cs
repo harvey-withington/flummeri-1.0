@@ -52,22 +52,6 @@ namespace Flummeri.UI.Screens
         /// other failure goes to <paramref name="onError"/>, so nothing ends
         /// up only in the log.
         /// </summary>
-        protected async void Run(Func<CancellationToken, Task> work, Action<Exception> onError)
-        {
-            try
-            {
-                await work(Lifetime);
-            }
-            catch (OperationCanceledException) when (Lifetime.IsCancellationRequested)
-            {
-            }
-            catch (Exception e)
-            {
-                if (!Lifetime.IsCancellationRequested)
-                {
-                    onError(e);
-                }
-            }
-        }
+        protected void Run(Func<CancellationToken, Task> work, Action<Exception> onError) => AsyncWork.Run(work, Lifetime, onError);
     }
 }

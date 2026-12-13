@@ -51,7 +51,7 @@ namespace Flummeri.UI.Widgets
             _clear = kit.Button(top, Strings.Get("menu.clear"), Clear);
             kit.Button(top, Strings.Get("menu.done"), Close, primary: true);
 
-            _scroll = Scroller(kit, _root, out _content);
+            _scroll = kit.VerticalScroll("Scroll", _root, out _content);
             _root.gameObject.SetActive(false);
         }
 
@@ -104,13 +104,7 @@ namespace Flummeri.UI.Widgets
 
         private void Build(IReadOnlyList<MenuSection> sections)
         {
-            foreach (Transform child in _content)
-            {
-                // Hidden at once: Destroy waits for the frame's end, and the layout runs before then.
-                child.gameObject.SetActive(false);
-                UnityEngine.Object.Destroy(child.gameObject);
-            }
-
+            UiKit.ClearChildren(_content);
             _tiles.Clear();
             foreach (var section in sections)
             {
@@ -166,31 +160,6 @@ namespace Flummeri.UI.Widgets
             grid.spacing = new Vector2(gap, gap);
             grid.childAlignment = TextAnchor.UpperLeft;
             return rect;
-        }
-
-        private static ScrollRect Scroller(UiKit kit, Transform parent, out RectTransform content)
-        {
-            var rect = UiKit.Node("Scroll", parent);
-            rect.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
-            var scroll = rect.gameObject.AddComponent<ScrollRect>();
-            scroll.horizontal = false;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = kit.Mm(kit.Theme.ScrollStep);
-
-            var viewport = UiKit.Node("Viewport", rect);
-            UiKit.Stretch(viewport);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            viewport.gameObject.AddComponent<Image>().color = Color.clear;
-            scroll.viewport = viewport;
-
-            content = kit.Column("Content", viewport);
-            content.anchorMin = new Vector2(0f, 1f);
-            content.anchorMax = new Vector2(1f, 1f);
-            content.pivot = new Vector2(0.5f, 1f);
-            content.sizeDelta = Vector2.zero;
-            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            scroll.content = content;
-            return scroll;
         }
     }
 }

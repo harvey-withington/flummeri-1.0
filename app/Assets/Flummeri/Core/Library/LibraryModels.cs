@@ -55,6 +55,9 @@ namespace Flummeri.Core.Library
 
         public ItemKind Kind { get; init; }
 
+        /// <summary>The plot, where it was asked for (episodes).</summary>
+        public string? Overview { get; init; }
+
         public int? ProductionYear { get; init; }
 
         public DateTimeOffset? PremiereDate { get; init; }
@@ -78,6 +81,9 @@ namespace Flummeri.Core.Library
 
         /// <summary>Whether the main video is HDR (Jellyfin's VideoRange); only known for a single item.</summary>
         public bool IsHdr { get; init; }
+
+        /// <summary>The main video's codec as Jellyfin names it (h264, mpeg2video…); only known for a single item.</summary>
+        public string? VideoCodec { get; init; }
 
         public string? SeriesId { get; init; }
 

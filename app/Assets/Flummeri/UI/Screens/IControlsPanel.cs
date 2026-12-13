@@ -13,7 +13,7 @@ namespace Flummeri.UI.Screens
 
         void SetVisible(bool visible);
 
-        /// <summary>Brings the panel in front of where the user is looking now.</summary>
+        /// <summary>Brings the panel back where the user last moved it, or else in front of where they're looking now.</summary>
         void Summon();
 
         /// <summary>Whether a <paramref name="hand"/> controller's UI ray is on the visible panel now.</summary>
