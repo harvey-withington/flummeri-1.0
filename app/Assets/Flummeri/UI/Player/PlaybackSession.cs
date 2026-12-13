@@ -241,18 +241,21 @@ namespace Flummeri.UI.Player
             }
         }
 
-        /// <summary>Once a frame: hands the decoder its surface when the layer has one, and opens the stream the first time.</summary>
+        /// <summary>
+        /// Once a frame: keeps the decoder on the layer's surface (a new one after switching
+        /// apps, none while it's being remade), and opens the stream the first time there is one.
+        /// </summary>
         public void Tick()
         {
             var surface = _picture.Surface;
-            if (_player == null || surface == null || surface.Surface == IntPtr.Zero || surface.Surface == _attachedSurface)
+            if (_player == null || surface == null || surface.Surface == _attachedSurface)
             {
                 return;
             }
 
             _attachedSurface = surface.Surface;
             _player.AttachSurface(_attachedSurface);
-            if (!_opened)
+            if (!_opened && _attachedSurface != IntPtr.Zero)
             {
                 _opened = true;
                 Open(_player);

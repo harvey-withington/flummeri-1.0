@@ -12,7 +12,8 @@ namespace Flummeri.Rendering
     /// 180°/360° video, a flat screen otherwise. It sits under the eye buffer,
     /// so anything Unity draws (the controls) shows over it wherever the eye
     /// buffer isn't transparent. Read <see cref="Surface"/> each frame: it
-    /// becomes non-zero once the runtime has made the Android Surface.
+    /// becomes non-zero once the runtime has made the Android Surface, and
+    /// changes if the runtime makes a new one (after switching apps).
     /// </summary>
     public sealed class VideoSurface : MonoBehaviour
     {
@@ -257,17 +258,16 @@ namespace Flummeri.Rendering
             }
         }
 
+        // Read every frame, not just until there is one: the runtime makes the layer a new
+        // surface when the app comes back from another app, and retires the old one.
         private void Update()
         {
-            if (Surface != IntPtr.Zero || _layer == null)
+            if (_layer == null)
             {
                 return;
             }
 
-            if (CompositionLayerManager.TryGetLayerId(_layer, out var id))
-            {
-                Surface = VideoLayers.SurfaceFor(id);
-            }
+            Surface = CompositionLayerManager.TryGetLayerId(_layer, out var id) ? VideoLayers.SurfaceFor(id) : IntPtr.Zero;
         }
     }
 }
