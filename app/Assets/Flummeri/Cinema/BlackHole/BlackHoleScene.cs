@@ -21,12 +21,12 @@ namespace Flummeri.Cinema.BlackHole
         // How wide the shadow looks: wide enough to frame the default screen.
         private const float ShadowHalfAngle = 33f;
 
-        // The disk, in shadow radii, from just outside the shadow out past the ship.
-        private const float DiskInner = 1.2f;
+        // The disk, in shadow radii, from hard by the shadow (no starry gap between them) out past the ship.
+        private const float DiskInner = 1.05f;
         private const float DiskOuterPastShip = 3f;
 
-        // The disk's surface, just under the ship's glass floor: it's parked on the lip.
-        private const float DiskBelowDeck = 1.1f;
+        // The disk's surface, just under the ship's deck: it's parked on the lip.
+        private const float DiskBelowDeck = 0.3f;
 
         // The halo's square, in shadow radii either side of the hole (the shader's _Shadow is its inverse).
         private const float HaloReach = 2.8f;

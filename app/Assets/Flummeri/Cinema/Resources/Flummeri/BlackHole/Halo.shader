@@ -93,6 +93,12 @@ Shader "Flummeri/BlackHole/Halo"
                 float4 swept = Gas(q.x * 0.05, saturate(level), 0.35 + out_) * sweep;
                 gas = gas + swept * (1.0 - gas.a);
 
+                // A soft glow round the shadow and along the disk's horizon, the way bright
+                // light blooms on film, binding the arc, the sweep and the disk into one.
+                float outside = step(1.0, radius);
+                float bloom = exp(-(radius - 1.0) / 0.35) * 0.35 + exp(-abs(above) / 0.12) * exp(-out_ / 0.9) * 0.3;
+                gas.rgb += lerp(_Warm.rgb, _Hot.rgb, 0.5) * bloom * outside * _Brightness * 0.4;
+
                 // The photon ring: light that orbited the hole before escaping, hugging the shadow.
                 float ring = exp(-pow((radius - 1.006) / 0.006, 2.0));
                 gas.rgb += _Hot.rgb * ring * _Brightness * 0.9;

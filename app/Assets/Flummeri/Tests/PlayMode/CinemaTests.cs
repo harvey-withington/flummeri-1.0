@@ -30,9 +30,9 @@ namespace Flummeri.PlayMode.Tests
             var grey = new Material(Resources.Load<Shader>("Flummeri/Solid"));
             grey.SetColor("_Color", new Color(0.35f, 0.35f, 0.38f));
 
-            // The default screen, and the controls panel (1 m ahead, 0.75 m below the eye).
+            // The default screen, and the controls panel (1 m ahead, 0.375 m below the eye: MainPanel's playback place).
             StandIn(scene.transform, grey, eye + Vector3.forward * 3.5f, new Vector2(3.2f, 1.8f), 0f);
-            StandIn(scene.transform, grey, eye + new Vector3(0f, -0.75f, 1f), new Vector2(0.9f, 0.3f), 37f);
+            StandIn(scene.transform, grey, eye + new Vector3(0f, -0.375f, 1f), new Vector2(0.9f, 0.3f), 0f);
             try
             {
                 foreach (var renderer in scene.GetComponentsInChildren<MeshRenderer>())
