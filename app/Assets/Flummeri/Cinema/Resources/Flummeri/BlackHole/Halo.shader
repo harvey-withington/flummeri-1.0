@@ -16,6 +16,10 @@ Shader "Flummeri/BlackHole/Halo"
         _Shadow ("Shadow radius", Float) = 0.6
         _TopWidth ("Arc width over the top", Float) = 0.4
         _BottomWidth ("Arc width underneath", Float) = 0.12
+        _Horizon ("Disk's horizon (shadow radii)", Float) = 0.02
+        _SweepUp ("Sweep's rise beside the shadow", Float) = 1.0
+        _SweepDown ("Sweep's drop beside the shadow", Float) = 0.22
+        _SweepReach ("How far out the sweep falls away", Float) = 0.4
     }
 
     SubShader
@@ -69,12 +73,25 @@ Shader "Flummeri/BlackHole/Halo"
                 float radius = length_ / _Shadow; // 1 at the shadow's edge
                 float up = p.y / length_;         // the sine of the angle round
 
-                // The arc: wide over the top, thin underneath, gone at the sides where the disk itself is.
+                // The arc: wide over the top, thin underneath.
                 float width = lerp(_BottomWidth, _TopWidth, smoothstep(-1.0, 1.0, up));
                 float across = (radius - 1.03) / width;
-                float arc = smoothstep(0.0, 0.1, across) * (1.0 - smoothstep(0.35, 1.0, across)) * smoothstep(0.05, 0.35, abs(up));
+                float arc = smoothstep(0.0, 0.1, across) * (1.0 - smoothstep(0.35, 1.0, across));
                 float round = atan2(p.y, p.x) / (2.0 * PI) + 0.5;
                 float4 gas = Gas(round, saturate(across), 0.35 + saturate(across)) * arc;
+
+                // The disk's far side swept up into the arc: a band along the horizon either
+                // side of the shadow, rising steeply where it meets the shadow and thinning
+                // outwards into the disk itself. Its streaks follow its own curves (lines of
+                // equal level), flat out in the disk and bending up into the arc by the shadow.
+                float2 q = p / _Shadow;
+                float out_ = max(abs(q.x) - 1.0, 0.0);
+                float above = q.y - _Horizon;
+                float height = 0.03 + (above > 0.0 ? _SweepUp : _SweepDown) * exp(-out_ / _SweepReach);
+                float level = abs(above) / height;
+                float sweep = (1.0 - smoothstep(0.2, 1.0, level)) * (1.0 - smoothstep(0.9, 1.7, out_)) * step(1.0, radius);
+                float4 swept = Gas(q.x * 0.05, saturate(level), 0.35 + out_) * sweep;
+                gas = gas + swept * (1.0 - gas.a);
 
                 // The photon ring: light that orbited the hole before escaping, hugging the shadow.
                 float ring = exp(-pow((radius - 1.006) / 0.006, 2.0));

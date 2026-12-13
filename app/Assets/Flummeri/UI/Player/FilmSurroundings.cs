@@ -63,8 +63,7 @@ namespace Flummeri.UI.Player
 
             if (_scene == null)
             {
-                _scene = BlackHoleScene.Create();
-                _scene.Place(eye, surface.Facing);
+                _scene = BlackHoleScene.Create(eye, surface.Facing);
                 _scene.Tinted = _watching;
             }
 

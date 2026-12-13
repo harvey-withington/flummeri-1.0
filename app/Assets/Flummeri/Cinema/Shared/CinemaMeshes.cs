@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Flummeri.Cinema.Shared
@@ -64,6 +65,41 @@ namespace Flummeri.Cinema.Shared
                 new[] { new Vector3(-h, -h, 0f), new Vector3(-h, h, 0f), new Vector3(h, h, 0f), new Vector3(h, -h, 0f) },
                 new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) },
                 new[] { 0, 1, 2, 0, 2, 3 });
+        }
+
+        /// <summary>A round tube of <paramref name="radius"/> along <paramref name="path"/>, with normals for lighting.</summary>
+        public static Mesh Tube(IReadOnlyList<Vector3> path, float radius, int sides = 8)
+        {
+            var vertices = new Vector3[path.Count * (sides + 1)];
+            var normals = new Vector3[vertices.Length];
+            var uvs = new Vector2[vertices.Length];
+            var side = Vector3.zero;
+            for (var i = 0; i < path.Count; i++)
+            {
+                var tangent = (path[Mathf.Min(i + 1, path.Count - 1)] - path[Mathf.Max(i - 1, 0)]).normalized;
+                // Carry the ring's orientation along the path, so the tube doesn't twist.
+                side = i == 0 ? Perpendicular(tangent) : Vector3.ProjectOnPlane(side, tangent).normalized;
+                var up = Vector3.Cross(tangent, side);
+                for (var s = 0; s <= sides; s++)
+                {
+                    var angle = (float)s / sides * Mathf.PI * 2f;
+                    var normal = side * Mathf.Cos(angle) + up * Mathf.Sin(angle);
+                    var index = i * (sides + 1) + s;
+                    vertices[index] = path[i] + normal * radius;
+                    normals[index] = normal;
+                    uvs[index] = new Vector2((float)s / sides, (float)i / (path.Count - 1));
+                }
+            }
+
+            var mesh = Build("Tube", vertices, uvs, Grid(sides, path.Count - 1));
+            mesh.normals = normals;
+            return mesh;
+        }
+
+        private static Vector3 Perpendicular(Vector3 direction)
+        {
+            var other = Mathf.Abs(Vector3.Dot(direction, Vector3.up)) > 0.9f ? Vector3.right : Vector3.up;
+            return Vector3.Cross(direction, other).normalized;
         }
 
         // Two triangles per cell of a (columns x rows) grid of vertices laid out row by row.

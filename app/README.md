@@ -59,7 +59,8 @@ app/Assets/Flummeri/
                    VideoSurface, the screen's window through whatever
                    surrounds it, the playback stage and dimmer
   Cinema/          Flummeri.Cinema: environments round a flat film, one
-                   folder each (BlackHole/), Shared/ meshes and noise, and
+                   folder each (BlackHole/), Shared/ parts (the glass
+                   ship, meshes, noise), and
                    their unlit shaders in Resources/
   UI/              Flummeri.UI: theme, strings, widgets, components, screens,
                    App/ (FlummeriApp starts the app and moves between screens)

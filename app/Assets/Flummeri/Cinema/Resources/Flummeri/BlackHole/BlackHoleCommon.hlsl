@@ -16,6 +16,10 @@ CBUFFER_START(UnityPerMaterial)
     float _Shadow;
     float _TopWidth;
     float _BottomWidth;
+    float _Horizon;
+    float _SweepUp;
+    float _SweepDown;
+    float _SweepReach;
 CBUFFER_END
 
 // round: 0..1 the way round; across: 0 at the inner edge, 1 at the outer;
