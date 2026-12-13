@@ -211,6 +211,9 @@ namespace Flummeri.UI.Player
         /// <inheritdoc cref="FilmPicture.SetControlsShown"/>
         public void SetControlsShown(bool shown) => _picture.SetControlsShown(shown);
 
+        /// <inheritdoc cref="FilmPicture.SetPlaying"/>
+        public void SetPlaying(bool playing) => _picture.SetPlaying(playing);
+
         /// <summary>While the library shows: pauses, and gives up the layer and the darkened stage.</summary>
         public void Suspend()
         {

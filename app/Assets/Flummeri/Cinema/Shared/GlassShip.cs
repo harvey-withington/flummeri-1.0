@@ -22,10 +22,12 @@ namespace Flummeri.Cinema.Shared
         // ahead (it passes some 70° overhead and 80° to the sides).
         private const float ArchAhead = 0.3f;
 
-        // The console's middle and the yoke's grip, ahead of the eye (m). Both sit well
-        // below the player's controls, which float about 20° below eye level.
-        private const float ConsoleAhead = 0.85f;
-        private const float YokeAhead = 0.62f;
+        // The console's middle and the yoke's grip, ahead of the eye (m): far enough to be
+        // beyond the knees of someone sitting back, and below the player's controls, which
+        // float about 20° below eye level 1 m away (the console is behind them).
+        private const float ConsoleAhead = 1.15f;
+        private const float YokeAhead = 0.9f;
+        private const float ConsoleBelowEye = 0.85f;
 
         private static readonly int GlowDirectionId = Shader.PropertyToID("_GlowDirection");
 
@@ -87,7 +89,7 @@ namespace Flummeri.Cinema.Shared
         private void BuildConsole(CinemaParts parts, float eyeHeight)
         {
             var cube = CinemaParts.Primitive(PrimitiveType.Cube);
-            var consoleHeight = eyeHeight - 0.78f;
+            var consoleHeight = eyeHeight - ConsoleBelowEye;
             var column = CinemaParts.Part("Console column", Root, cube, _metal);
             column.localPosition = new Vector3(0f, consoleHeight / 2f, ConsoleAhead + 0.04f);
             column.localScale = new Vector3(0.12f, consoleHeight, 0.12f);

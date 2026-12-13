@@ -25,6 +25,7 @@ namespace Flummeri.UI.Player
         private PlaybackStage? _stage;
         private (Pose Pose, ScreenShape Shape)? _placed; // where the picture was when its layer went, until a recentre
         private bool _controlsShown = true;
+        private bool _playing;
 
         public FilmPicture(Camera head, IControlsPanel panel, FilmSurroundings surroundings, Color dim)
         {
@@ -117,7 +118,7 @@ namespace Flummeri.UI.Player
         public void SetControlsShown(bool shown)
         {
             _controlsShown = shown;
-            _surroundings.Watching = !shown;
+            _surroundings.Watching = _playing && !shown;
             if (Surface != null)
             {
                 Surface.Flattened = shown;
@@ -127,6 +128,13 @@ namespace Flummeri.UI.Player
             {
                 _stage.Dimmed = shown;
             }
+        }
+
+        /// <summary>Whether the film is playing: the surroundings dim only while it plays with the controls away.</summary>
+        public void SetPlaying(bool playing)
+        {
+            _playing = playing;
+            _surroundings.Watching = playing && !_controlsShown;
         }
 
         public void Dispose()

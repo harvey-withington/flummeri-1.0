@@ -9,8 +9,9 @@ namespace Flummeri.UI.Player
     /// <summary>
     /// What follows a film as it plays: the reports that tell Jellyfin where
     /// the user is (<see cref="PlaybackReporter"/>) and the subtitles drawn on
-    /// the picture (<see cref="FilmSubtitles"/>, <see cref="SubtitleView"/>).
-    /// Fed once a frame while the film shows.
+    /// the picture (<see cref="FilmSubtitles"/>, <see cref="SubtitleView"/>),
+    /// and whether it's playing, for the surroundings to dim. Fed once a frame
+    /// while the film shows.
     /// </summary>
     public sealed class PlaybackFollower : IDisposable
     {
@@ -38,6 +39,7 @@ namespace Flummeri.UI.Player
             Reporter.SubtitleStreamIndex = Subtitles.Chosen;
             Reporter.Update(Now, snapshot, _session.View.Speed);
             _view.Show(Subtitles.TextAt(snapshot.Position), _session.Surface, _head.transform.position);
+            _session.SetPlaying(snapshot.IsPlaying);
         }
 
         /// <summary>The library took over: no frames follow, so the pause is reported now and the lines go.</summary>

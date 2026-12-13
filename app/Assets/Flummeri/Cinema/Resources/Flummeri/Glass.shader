@@ -1,5 +1,6 @@
 // A ship's glass, seen from inside: nearly clear with faint panel lines, and
-// darkening as _Tint goes to 1 to dim everything outside it. Drawn after the
+// darkening as _Tint goes to 1 to dim everything outside it nearly to black,
+// the lines fading almost away. Drawn after the
 // surroundings and before the screen's window, which cuts through it, so the
 // film itself is never tinted.
 Shader "Flummeri/Glass"
@@ -8,7 +9,7 @@ Shader "Flummeri/Glass"
     {
         _Tint ("Tint", Range(0, 1)) = 0
         _Clear ("Clear", Color) = (0.3, 0.45, 0.7, 0.01)
-        _Tinted ("Tinted", Color) = (0.005, 0.005, 0.01, 0.8)
+        _Tinted ("Tinted", Color) = (0.003, 0.003, 0.006, 0.93)
         _Lines ("Panel lines", Color) = (0.5, 0.7, 1, 0.07)
         _Panels ("Panels round, panels up", Vector) = (16, 6, 0, 0)
     }
@@ -72,7 +73,7 @@ Shader "Flummeri/Glass"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float4 glass = lerp(_Clear, _Tinted, _Tint);
-                float lines = max(Lines(input.uv.x * _Panels.x), Lines(input.uv.y * _Panels.y * 2.0)) * _Lines.a * (1.0 - _Tint * 0.6);
+                float lines = max(Lines(input.uv.x * _Panels.x), Lines(input.uv.y * _Panels.y * 2.0)) * _Lines.a * (1.0 - _Tint * 0.85);
                 float alpha = max(glass.a, lines);
                 float3 colour = lerp(glass.rgb, _Lines.rgb, saturate(lines / max(alpha, 1e-4)));
                 return half4(colour, alpha);
