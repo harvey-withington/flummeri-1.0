@@ -11,14 +11,17 @@ namespace Flummeri.UI.Player
     /// round a flat screen (none round a 180°/360° picture, which fills the
     /// view), and the library's room, which the playback stage hides. The
     /// environment's glass tints while the film is watched with the controls away.
+    /// The environment is read afresh each time the picture is shown, so one
+    /// chosen in Settings while the film waits under the library is there on return.
     /// </summary>
     public sealed class FilmSurroundings : IDisposable
     {
-        private readonly CinemaEnvironment _environment;
+        private readonly Func<CinemaEnvironment> _environment;
         private BlackHoleScene? _scene;
         private bool _watching;
 
-        public FilmSurroundings(GameObject? room, CinemaEnvironment environment)
+        /// <param name="environment">The user's environment as it is now.</param>
+        public FilmSurroundings(GameObject? room, Func<CinemaEnvironment> environment)
         {
             Room = room;
             _environment = environment;
@@ -35,7 +38,7 @@ namespace Flummeri.UI.Player
                 _watching = value;
                 if (_scene != null)
                 {
-                    _scene.Tinted = value;
+                    _scene.Watching = value;
                 }
             }
         }
@@ -46,8 +49,9 @@ namespace Flummeri.UI.Player
         /// </summary>
         public void Surround(VideoSurface surface, Vector3 eye)
         {
-            if (_environment == CinemaEnvironment.None)
+            if (_environment() == CinemaEnvironment.None)
             {
+                Dispose();
                 return;
             }
 
@@ -64,7 +68,7 @@ namespace Flummeri.UI.Player
             if (_scene == null)
             {
                 _scene = BlackHoleScene.Create(eye, surface.Facing);
-                _scene.Tinted = _watching;
+                _scene.Watching = _watching;
             }
 
             _scene.gameObject.SetActive(true);

@@ -1,6 +1,7 @@
 #nullable enable
 using System.Collections;
 using Flummeri.Cinema.BlackHole;
+using Flummeri.Cinema.Shared;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -10,7 +11,7 @@ namespace Flummeri.PlayMode.Tests
     /// <summary>
     /// Builds each cinema environment on its own, checks its shaders were found
     /// (a missing one draws magenta in the headset), and saves views of it to
-    /// $FLUMMERI_CAPTURE_DIR (black-hole.png, -wide, -down, -behind, -tinted),
+    /// $FLUMMERI_CAPTURE_DIR (black-hole.png, -wide, -down, -behind, -tinted, -tinted-down),
     /// with grey stand-ins for the film and the player's controls to judge the fit.
     /// </summary>
     public sealed class CinemaTests
@@ -53,9 +54,11 @@ namespace Flummeri.PlayMode.Tests
 
                 camera.fieldOfView = 90f;
                 camera.transform.rotation = Quaternion.identity;
-                scene.Tinted = true;
+                scene.Watching = true;
                 yield return new WaitForSecondsRealtime(1.7f);
                 Captures.Save(camera, "black-hole-tinted.png");
+                camera.transform.rotation = Quaternion.Euler(45f, 0f, 0f);
+                Captures.Save(camera, "black-hole-tinted-down.png");
             }
             finally
             {
@@ -63,6 +66,17 @@ namespace Flummeri.PlayMode.Tests
                 Object.Destroy(grey);
                 Object.Destroy(camera.gameObject);
             }
+        }
+
+        [Test]
+        public void Neon_flickers_then_settles_dim_or_full()
+        {
+            Assert.That(NeonFlicker.Settled(true, 0.5f), Is.False);
+            Assert.That(NeonFlicker.Level(true, 0.17f), Is.LessThan(NeonFlicker.Dim)); // a stutter off on the way down
+            Assert.That(NeonFlicker.Level(true, 5f), Is.EqualTo(NeonFlicker.Dim));
+            Assert.That(NeonFlicker.Settled(true, 5f), Is.True);
+            Assert.That(NeonFlicker.Level(false, 0.1f), Is.EqualTo(1f));
+            Assert.That(NeonFlicker.Level(false, 5f), Is.EqualTo(1f));
         }
 
         private static void StandIn(Transform parent, Material material, Vector3 centre, Vector2 size, float tilt)

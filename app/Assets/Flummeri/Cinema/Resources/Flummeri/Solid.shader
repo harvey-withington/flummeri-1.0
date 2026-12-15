@@ -1,6 +1,7 @@
 // An unlit solid surface for environments (a black hole's shadow, a ship's
 // deck): one colour, with an optional glowing rim and faint rings on a disc
-// whose uv.x runs from its centre (0) to its edge (1). Opaque, alpha 1.
+// whose uv.x runs from its centre (0) to its edge (1). _Level (1 full, 0 off)
+// turns its light down, as a ship's neon dims while the film plays. Opaque, alpha 1.
 Shader "Flummeri/Solid"
 {
     Properties
@@ -10,6 +11,7 @@ Shader "Flummeri/Solid"
         _RimWidth ("Rim width", Float) = 0
         _Rings ("Rings", Float) = 0
         _RingColor ("Ring colour", Color) = (0, 0, 0, 1)
+        _Level ("Light level", Range(0, 1)) = 1
     }
 
     SubShader
@@ -32,6 +34,7 @@ Shader "Flummeri/Solid"
                 float _RimWidth;
                 float _Rings;
                 float4 _RingColor;
+                float _Level;
             CBUFFER_END
 
             struct Attributes
@@ -75,7 +78,7 @@ Shader "Flummeri/Solid"
                     colour += _RimColor.rgb * smoothstep(1.0 - _RimWidth, 1.0, out_);
                 }
 
-                return half4(colour, 1.0);
+                return half4(colour * _Level, 1.0);
             }
             ENDHLSL
         }

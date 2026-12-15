@@ -9,8 +9,8 @@ namespace Flummeri.Cinema.BlackHole
     /// shadow. Everything is drawn with a few cheap unlit shaders and two
     /// textures made at start-up (<see cref="BlackHoleTextures"/>); the light
     /// bent over and under the shadow, and the disk's far side swept up into
-    /// it, are painted, not simulated. The glass tints to dim it all while the
-    /// film plays (<see cref="Tinted"/>).
+    /// it, are painted, not simulated. While the film plays (<see cref="Watching"/>)
+    /// the glass tints to dim it all, and the ship's neon flickers down.
     /// </summary>
     public sealed class BlackHoleScene : MonoBehaviour
     {
@@ -32,19 +32,19 @@ namespace Flummeri.Cinema.BlackHole
         private const float HaloReach = 2.8f;
 
         private const float SkyRadius = 600f;
-        private const float TintSeconds = 1.5f;
-
-        private static readonly int TintId = Shader.PropertyToID("_Tint");
 
         private readonly CinemaParts _parts = new CinemaParts();
         private Transform _hole = null!;
         private Transform _shadow = null!;
         private Transform _halo = null!;
         private GlassShip _ship = null!;
-        private float _tint;
 
-        /// <summary>Whether the glass is darkened, dimming the view outside the ship (it fades).</summary>
-        public bool Tinted { get; set; }
+        /// <summary>Whether the film is being watched: the ship dims, inside and out (it fades).</summary>
+        public bool Watching
+        {
+            get => _ship.Watching;
+            set => _ship.Watching = value;
+        }
 
         /// <summary>Builds the scene round a viewer at <paramref name="eye"/>, facing the hole along <paramref name="facing"/>.</summary>
         public static BlackHoleScene Create(Vector3 eye, Quaternion facing)
@@ -105,15 +105,7 @@ namespace Flummeri.Cinema.BlackHole
             _ship.LightFrom(transform.forward + Vector3.down * 0.6f);
         }
 
-        private void Update()
-        {
-            var target = Tinted ? 1f : 0f;
-            if (!Mathf.Approximately(_tint, target))
-            {
-                _tint = Mathf.MoveTowards(_tint, target, Time.unscaledDeltaTime / TintSeconds);
-                _ship.Glass.SetFloat(TintId, Mathf.SmoothStep(0f, 1f, _tint));
-            }
-        }
+        private void Update() => _ship.Tick(Time.unscaledDeltaTime);
 
         private void OnDestroy() => _parts.DestroyAll();
     }
