@@ -296,7 +296,8 @@ namespace Flummeri.UI.Player
 
         private void Open(AndroidVideoPlayer player)
         {
-            var start = Item.WatchState.IsResumable && !_fromStart ? Item.WatchState.Position : TimeSpan.Zero;
+            var start = _fromStart ? TimeSpan.Zero : Item.StartPosition;
+            Debug.Log($"[FLUMMERI] Opening {Item.Id} at {start} (resume point {Item.WatchState.Position}, running time {Item.RunTime}, {Stream.Conversion})");
             player.PreferAudioLanguage(_preferences.AudioLanguage);
             // The Quest's decoder can't tone-map HDR, so the GPU does (SdrVideoRenderer.java).
             player.ToneMapHdr(Item.IsHdr, Item.FrameWidth ?? 0, Item.FrameHeight ?? 0);

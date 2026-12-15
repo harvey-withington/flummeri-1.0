@@ -68,6 +68,19 @@ namespace Flummeri.Core.Library
 
         public TimeSpan? RunTime { get; init; }
 
+        /// <summary>
+        /// Where playing starts: the resume point, or the beginning if there's none or it's
+        /// past <see cref="MaxResumeFraction"/> of the running time. A point at or past the end
+        /// (one synced from another app for a different cut, say) would end the film at once.
+        /// </summary>
+        public TimeSpan StartPosition =>
+            WatchState.IsResumable && (RunTime is not { } runTime || WatchState.Position < TimeSpan.FromTicks((long)(runTime.Ticks * MaxResumeFraction)))
+                ? WatchState.Position
+                : TimeSpan.Zero;
+
+        /// <summary>Jellyfin's own default: past 90% of the way through, a film counts as watched.</summary>
+        public const double MaxResumeFraction = 0.9;
+
         /// <summary>The file name on the server, used to detect its 3D/VR format.</summary>
         public string? FileName { get; init; }
 
