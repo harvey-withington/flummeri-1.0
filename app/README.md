@@ -5,12 +5,49 @@ The Unity project: **Unity 6.7 LTS (6000.7.0f1)**, URP, OpenXR, for Quest 3
 
 ## A fresh machine (Windows)
 
+Everything to build the app, run its checks, and work on the cinema
+environments. Open a new terminal after the installs, so the tools are on PATH.
+
 ```powershell
-winget install Unity.UnityHub          # Hub 4 (MSIX), then sign in and activate a Personal licence
-irm https://unity.com/install.ps1 | iex   # the `unity` CLI; set UNITY_CLI_SKIP_SETUP=1 first to skip its AI-agent skills
+# Tools
+winget install --id Git.Git
+winget install --id GitHub.GitLFS          # models and textures are in Git LFS
+winget install --id GitHub.cli
+winget install --id OpenJS.NodeJS.LTS      # npm run check | test
+winget install --id Microsoft.DotNet.SDK.9 # Flummeri.Core builds and tests outside Unity
+winget install --id Google.PlatformTools   # adb
+git lfs install
+gh auth login
+
+# Unity
+winget install --id Unity.UnityHub        # Hub 4 (MSIX), then sign in and activate a Personal licence
+$env:UNITY_CLI_SKIP_SETUP = 1              # stops the CLI's installer adding Unity skills to AI agents
+irm https://unity.com/install.ps1 | iex   # the `unity` CLI
 unity install 6000.7.0f1 -m android --cm --accept-eula --set-default
-winget install Google.PlatformTools    # adb on PATH
+
+# Cinema environments (docs/ENVIRONMENTS.md)
+winget install --id BlenderFoundation.Blender
+winget install --id Meta.Oculus            # Meta Horizon Link: sign in, set it as the OpenXR runtime (Settings > General)
+
+# The code: this repo, with the private planning repo cloned inside it as plan/
+gh repo clone harvey-withington/flummeri-1.0
+cd flummeri-1.0
+gh repo clone <the private plan repo> plan
+npm run check; npm test
 ```
+
+Then:
+
+1. Open `app/` in Unity Hub. The first import takes a while.
+2. Plug in the Quest, allow USB debugging for this computer in the
+   headset, and check that `adb devices` lists it.
+3. Build and install once (FLUMMERI > Build development APK, then `adb
+   install -r app/Builds/Android/flummeri.apk`) to check the toolchain end to end.
+4. Licensed stock assets, once there are any, come from their private
+   store into `app/Assets/Licensed/` (docs/ENVIRONMENTS.md).
+
+Once per headset, not per machine: developer mode (in the Meta Horizon
+phone app), and OVR Metrics Tool from the Meta Horizon Store for frame rates.
 
 Everything else is committed: packages, project settings, the TextMeshPro
 essentials, the XR Interaction Toolkit Starter Assets and the generated
@@ -58,10 +95,12 @@ app/Assets/Flummeri/
                    (decision 0003): surface swapchains, layer handlers,
                    VideoSurface, the screen's window through whatever
                    surrounds it, the playback stage and dimmer
-  Cinema/          Flummeri.Cinema: environments round a flat film, one
-                   folder each (BlackHole/), Shared/ parts (the glass
-                   ship, meshes, noise), and
-                   their unlit shaders in Resources/
+  Cinema/          Flummeri.Cinema: environments round a flat film, each a
+                   scene made in the Editor in its own folder
+                   (BlackHole/BlackHole.unity, decision 0005; how to work
+                   on them: docs/ENVIRONMENTS.md), Shared/ components
+                   (CinemaSet, NeonLights, GlassTint, SetPreview), and
+                   shaders in Resources/
   UI/              Flummeri.UI: theme, strings, widgets, components, screens,
                    App/ (FlummeriApp starts the app and moves between screens)
   Localization/    UI.en.csv (source), the UI string table, locale, settings

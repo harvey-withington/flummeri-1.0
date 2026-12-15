@@ -52,7 +52,7 @@ namespace Flummeri.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            BuildScenes.Sync();
             Debug.Log("[FLUMMERI] Generated " + ScenePath);
         }
 

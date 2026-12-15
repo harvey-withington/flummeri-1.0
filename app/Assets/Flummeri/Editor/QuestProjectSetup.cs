@@ -37,12 +37,23 @@ namespace Flummeri.Editor
             "SurfaceSwapchainFeature",
         };
 
+        // OpenXR features for Windows, where Play in the Editor shows a cinema set in the
+        // headset over Quest Link (SetPreview). The app itself only runs on the Quest.
+        static readonly string[] LinkFeatures =
+        {
+            "MetaQuestTouchPlusControllerProfile",
+            "OculusTouchControllerProfile",
+        };
+
         [MenuItem("FLUMMERI/Apply Quest project settings")]
         public static void Apply()
         {
             ApplyPlayerSettings();
             ApplyRenderSettings();
-            ApplyXRSettings();
+            ApplyXRSettings(BuildTargetGroup.Android, AndroidFeatures, initOnStart: true);
+            // Started by SetPreview when a set is previewed, so other Play sessions and tests run without a headset.
+            ApplyXRSettings(BuildTargetGroup.Standalone, LinkFeatures, initOnStart: false);
+            BuildScenes.Sync();
             AssetDatabase.SaveAssets();
             Debug.Log("[FLUMMERI] Quest project settings applied.");
         }
@@ -67,6 +78,9 @@ namespace Flummeri.Editor
             // Jellyfin is plain HTTP on the LAN / Tailscale. Unity's own switch is
             // all-or-nothing; AndroidServerConfig narrows it to the bundled hosts.
             PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
+            // Cinema sets are turned to face the viewer as a whole, and statically batched
+            // meshes can't move: they would stay behind. The SRP Batcher keeps draw calls cheap.
+            PlayerSettings.SetStaticBatchingForPlatform(BuildTarget.Android, false);
         }
 
         static void ApplyRenderSettings()
@@ -84,29 +98,29 @@ namespace Flummeri.Editor
             EditorUtility.SetDirty(pipeline);
         }
 
-        static void ApplyXRSettings()
+        static void ApplyXRSettings(BuildTargetGroup target, string[] features, bool initOnStart)
         {
             var perTarget = GetOrCreatePerTargetSettings();
-            if (!perTarget.HasSettingsForBuildTarget(BuildTargetGroup.Android))
-                perTarget.CreateDefaultSettingsForBuildTarget(BuildTargetGroup.Android);
-            if (!perTarget.HasManagerSettingsForBuildTarget(BuildTargetGroup.Android))
-                perTarget.CreateDefaultManagerSettingsForBuildTarget(BuildTargetGroup.Android);
+            if (!perTarget.HasSettingsForBuildTarget(target))
+                perTarget.CreateDefaultSettingsForBuildTarget(target);
+            if (!perTarget.HasManagerSettingsForBuildTarget(target))
+                perTarget.CreateDefaultManagerSettingsForBuildTarget(target);
 
-            var general = perTarget.SettingsForBuildTarget(BuildTargetGroup.Android);
-            general.InitManagerOnStart = true;
-            var manager = perTarget.ManagerSettingsForBuildTarget(BuildTargetGroup.Android);
+            var general = perTarget.SettingsForBuildTarget(target);
+            general.InitManagerOnStart = initOnStart;
+            var manager = perTarget.ManagerSettingsForBuildTarget(target);
             if (!manager.activeLoaders.Any(l => l != null && l.GetType().FullName == OpenXRLoaderType))
-                XRPackageMetadataStore.AssignLoader(manager, OpenXRLoaderType, BuildTargetGroup.Android);
+                XRPackageMetadataStore.AssignLoader(manager, OpenXRLoaderType, target);
             EditorUtility.SetDirty(general);
             EditorUtility.SetDirty(manager);
 
-            var openXR = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android);
+            var openXR = OpenXRSettings.GetSettingsForBuildTargetGroup(target);
             openXR.renderMode = OpenXRSettings.RenderMode.SinglePassInstanced;
             // Adds feature assets for feature types that are new since the settings were made (ours included).
-            UnityEditor.XR.OpenXR.Features.FeatureHelpers.RefreshFeatures(BuildTargetGroup.Android);
+            UnityEditor.XR.OpenXR.Features.FeatureHelpers.RefreshFeatures(target);
             foreach (var feature in openXR.GetFeatures())
             {
-                if (AndroidFeatures.Contains(feature.GetType().Name))
+                if (features.Contains(feature.GetType().Name))
                 {
                     feature.enabled = true;
                     EditorUtility.SetDirty(feature);

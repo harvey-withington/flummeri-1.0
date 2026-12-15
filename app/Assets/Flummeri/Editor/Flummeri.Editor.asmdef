@@ -2,6 +2,7 @@
     "name": "Flummeri.Editor",
     "rootNamespace": "Flummeri.Editor",
     "references": [
+        "Flummeri.Cinema",
         "Flummeri.Core",
         "Flummeri.Platform",
         "Flummeri.UI",

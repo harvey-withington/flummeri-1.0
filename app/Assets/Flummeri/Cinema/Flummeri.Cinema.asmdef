@@ -1,7 +1,10 @@
 {
     "name": "Flummeri.Cinema",
     "rootNamespace": "Flummeri.Cinema",
-    "references": [],
+    "references": [
+        "Unity.InputSystem",
+        "Unity.XR.Management"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
