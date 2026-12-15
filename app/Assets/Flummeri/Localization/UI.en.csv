@@ -24,6 +24,7 @@ poster.watched,Watched
 player.library,Library (B)
 player.play,Play
 player.pause,Pause
+player.startOver,Play from the start
 player.skipBack,Back 10 seconds
 player.skipForward,Forward 30 seconds
 player.time,{0} / {1}

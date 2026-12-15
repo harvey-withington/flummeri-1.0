@@ -8,6 +8,7 @@ namespace Flummeri.UI.Widgets
     public enum Icon
     {
         Library = 0xe04a,          // video_library
+        StartOver = 0xe045,        // skip_previous
         Replay10 = 0xe059,         // replay_10
         Forward30 = 0xe057,        // forward_30
         Play = 0xe037,             // play_arrow

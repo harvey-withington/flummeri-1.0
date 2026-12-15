@@ -1006,6 +1006,10 @@ MonoBehaviour:
     m_Localized: "What's round a flat film's screen. 180\xB0 and 360\xB0 films fill the view themselves. A change shows from the next film."
     m_Metadata:
       m_Items: []
+  - m_Id: 1388196586840064
+    m_Localized: Play from the start
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

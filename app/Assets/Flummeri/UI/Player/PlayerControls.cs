@@ -59,6 +59,7 @@ namespace Flummeri.UI.Player
 
             var toolbar = kit.Row("Toolbar", Root);
             Hint(kit.IconButton(toolbar, Icon.Library, Strings.Get("player.library"), onLibrary));
+            Hint(kit.IconButton(toolbar, Icon.StartOver, Strings.Get("player.startOver"), session.StartOver));
             Hint(kit.IconButton(toolbar, Icon.Replay10, Strings.Get("player.skipBack"), () => session.Skip(PlayerInput.SkipBack)));
             _playPause = Hint(kit.IconButton(toolbar, Icon.Pause, Strings.Get("player.pause"), session.PlayOrPause, primary: true));
             Hint(kit.IconButton(toolbar, Icon.Forward30, Strings.Get("player.skipForward"), () => session.Skip(PlayerInput.SkipForward)));

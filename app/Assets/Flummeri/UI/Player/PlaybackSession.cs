@@ -31,6 +31,7 @@ namespace Flummeri.UI.Player
         private bool _opened;
         private bool _suspended;
         private bool _resumePlaying;
+        private bool _fromStart; // the user chose to start over: no resume point
         private string? _pictureProblem; // why the picture can't be shown here
         private string? _streamProblem; // the server wouldn't convert the film
 
@@ -175,6 +176,34 @@ namespace Flummeri.UI.Player
 
         public void Skip(TimeSpan by) => SeekTo(Snapshot.Position + by);
 
+        /// <summary>
+        /// Plays from the beginning: a seek while the film plays well, or opened afresh when it
+        /// failed or is stuck (a resume point it couldn't reach), so the user can always start over.
+        /// </summary>
+        public void StartOver()
+        {
+            if (_player == null)
+            {
+                return;
+            }
+
+            var status = _player.Snapshot.Status;
+            if (status == PlaybackStatus.Ready || status == PlaybackStatus.Ended)
+            {
+                _player.SeekTo(TimeSpan.Zero);
+                _player.Play();
+                return;
+            }
+
+            _fromStart = true;
+            if (_opened)
+            {
+                _streamProblem = null;
+                Open(_player);
+                Changed?.Invoke();
+            }
+        }
+
         public void SeekTo(TimeSpan target)
         {
             var duration = Snapshot.Duration;
@@ -267,7 +296,7 @@ namespace Flummeri.UI.Player
 
         private void Open(AndroidVideoPlayer player)
         {
-            var start = Item.WatchState.IsResumable ? Item.WatchState.Position : TimeSpan.Zero;
+            var start = Item.WatchState.IsResumable && !_fromStart ? Item.WatchState.Position : TimeSpan.Zero;
             player.PreferAudioLanguage(_preferences.AudioLanguage);
             // The Quest's decoder can't tone-map HDR, so the GPU does (SdrVideoRenderer.java).
             player.ToneMapHdr(Item.IsHdr, Item.FrameWidth ?? 0, Item.FrameHeight ?? 0);

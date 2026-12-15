@@ -959,6 +959,10 @@ MonoBehaviour:
     m_Key: settings.cinema.about
     m_Metadata:
       m_Items: []
+  - m_Id: 1388196586840064
+    m_Key: player.startOver
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

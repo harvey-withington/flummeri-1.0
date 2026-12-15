@@ -39,7 +39,12 @@ namespace Flummeri.UI.Player
             Reporter.SubtitleStreamIndex = Subtitles.Chosen;
             Reporter.Update(Now, snapshot, _session.View.Speed);
             _view.Show(Subtitles.TextAt(snapshot.Position), _session.Surface, _head.transform.position);
-            _session.SetPlaying(snapshot.IsPlaying);
+            // Buffering (after a seek, say) is a pause in the frames, not in the film: the
+            // surroundings stay as they were rather than flashing up and back down.
+            if (snapshot.Status != PlaybackStatus.Buffering)
+            {
+                _session.SetPlaying(snapshot.IsPlaying);
+            }
         }
 
         /// <summary>The library took over: no frames follow, so the pause is reported now and the lines go.</summary>
