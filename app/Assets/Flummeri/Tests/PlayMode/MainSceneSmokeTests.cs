@@ -259,6 +259,25 @@ namespace Flummeri.PlayMode.Tests
             Assert.That(cards.childCount, Is.LessThan(80), "Scrolling reuses cards rather than making more.");
         }
 
+        [UnityTest]
+        public IEnumerator Every_icon_is_in_the_icon_font()
+        {
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            var icons = Enum.GetValues(typeof(Icon)).Cast<Icon>().Distinct().ToArray();
+            var row = kit.Row("Icons", content);
+            foreach (var icon in icons)
+            {
+                kit.IconButton(row, icon, icon.ToString(), () => { });
+            }
+
+            yield return new WaitForSeconds(0.3f);
+            Capture("icons.png");
+
+            var missing = icons.Where(icon => !kit.IconFont.HasCharacter((char)icon, false, true)).ToArray();
+            Assert.That(missing, Is.Empty, "Every icon has a glyph in the font.");
+        }
+
         private static IEnumerator LoadSignedOut()
         {
             SceneManager.LoadScene("Main");
