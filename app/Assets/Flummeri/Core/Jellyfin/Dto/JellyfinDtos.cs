@@ -39,6 +39,8 @@ namespace Flummeri.Core.Jellyfin.Dto
 
         public string? Name { get; set; }
 
+        public bool HasPassword { get; set; }
+
         public UserConfigurationDto? Configuration { get; set; }
     }
 

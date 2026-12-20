@@ -24,6 +24,9 @@ namespace Flummeri.Core.Jellyfin
 
         /// <summary>The Quick Connect code expired before it was approved.</summary>
         QuickConnectExpired,
+
+        /// <summary>A different Jellyfin server answered at the address (another network's machine, a reinstall).</summary>
+        WrongServer,
     }
 
     public sealed class JellyfinException : Exception

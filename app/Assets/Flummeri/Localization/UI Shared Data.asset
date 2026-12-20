@@ -39,16 +39,8 @@ MonoBehaviour:
     m_Key: servers.none
     m_Metadata:
       m_Items: []
-  - m_Id: 1269817349
-    m_Key: servers.none.hint
-    m_Metadata:
-      m_Items: []
   - m_Id: 1269817350
     m_Key: servers.add
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1269817351
-    m_Key: servers.add.disabled
     m_Metadata:
       m_Items: []
   - m_Id: 1269817352
@@ -83,20 +75,12 @@ MonoBehaviour:
     m_Key: quickConnect.password
     m_Metadata:
       m_Items: []
-  - m_Id: 1269817360
-    m_Key: quickConnect.password.disabled
-    m_Metadata:
-      m_Items: []
   - m_Id: 1269817361
     m_Key: library.empty
     m_Metadata:
       m_Items: []
   - m_Id: 1269817362
     m_Key: library.none
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1269817363
-    m_Key: library.signedInAs
     m_Metadata:
       m_Items: []
   - m_Id: 1269817364
@@ -961,6 +945,190 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1388196586840064
     m_Key: player.startOver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921137090560
+    m_Key: servers.yours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639936
+    m_Key: servers.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639937
+    m_Key: servers.signedIn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639938
+    m_Key: servers.signedOut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639939
+    m_Key: servers.checking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639940
+    m_Key: servers.answersAt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639941
+    m_Key: servers.unreachable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639942
+    m_Key: servers.signOut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639943
+    m_Key: servers.remove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639944
+    m_Key: servers.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639945
+    m_Key: servers.found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639946
+    m_Key: servers.found.looking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639947
+    m_Key: servers.found.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639948
+    m_Key: servers.found.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639949
+    m_Key: servers.found.again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639950
+    m_Key: servers.found.builtIn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639951
+    m_Key: servers.found.notAnswering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639952
+    m_Key: servers.add.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639953
+    m_Key: servers.add.about
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639954
+    m_Key: servers.add.placeholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639955
+    m_Key: servers.add.connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639956
+    m_Key: servers.add.invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639957
+    m_Key: servers.signOut.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639958
+    m_Key: servers.signOut.message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639959
+    m_Key: servers.remove.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639960
+    m_Key: servers.remove.message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639961
+    m_Key: servers.connecting.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639962
+    m_Key: servers.choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639963
+    m_Key: password.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639964
+    m_Key: password.users
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639965
+    m_Key: password.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639966
+    m_Key: password.password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639967
+    m_Key: password.signIn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639968
+    m_Key: password.quickConnect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639969
+    m_Key: password.rejected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639970
+    m_Key: password.nameMissing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639971
+    m_Key: library.account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639972
+    m_Key: library.account.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639973
+    m_Key: library.refresh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639974
+    m_Key: library.reconnect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639975
+    m_Key: settings.account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639976
+    m_Key: settings.account.signedIn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639977
+    m_Key: settings.account.servers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639978
+    m_Key: settings.account.about
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639979
+    m_Key: errors.wrongServer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3237921321639980
+    m_Key: confirm.cancel
     m_Metadata:
       m_Items: []
   m_Metadata:

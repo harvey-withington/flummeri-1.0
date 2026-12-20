@@ -18,8 +18,10 @@ using UnityEngine;
 namespace Flummeri.UI.App
 {
     /// <summary>
-    /// Starts the app and moves between screens: a saved session goes
-    /// straight to the library; otherwise the server list, then Quick Connect.
+    /// Starts the app and moves between screens: the server that was open,
+    /// if still signed in, goes straight to its library (wherever it answers);
+    /// otherwise the Servers screen (<see cref="ServerFlow"/>). Keeps the
+    /// library and the film under it, refreshing the library in place.
     /// </summary>
     public sealed class FlummeriApp : MonoBehaviour
     {
@@ -31,7 +33,7 @@ namespace Flummeri.UI.App
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private UiKit _kit = null!;
         private MainPanel _panel = null!;
-        private SessionStore _sessions = null!;
+        private ServerFlow _flow = null!;
         private FilmSettingsStore _films = null!;
         private FormatStore _formats = null!;
         private PreferencesStore _preferences = null!;
@@ -39,7 +41,6 @@ namespace Flummeri.UI.App
         private ClientInfo _clientInfo = null!;
         private readonly UnityWebRequestTransport _transport = new UnityWebRequestTransport();
         private PosterImageLoader? _posters;
-        private IReadOnlyList<KnownServer> _servers = Array.Empty<KnownServer>();
         private AppScreen? _screen;
 
         // The library stays alive under the player, so Back returns to the same place in the grid,
@@ -54,33 +55,29 @@ namespace Flummeri.UI.App
             _panel = MainPanel.Create(_theme, Camera.main);
             _panel.Recentred += () => _player?.Recentre();
 
-            _sessions = new SessionStore(new PlayerPrefsStore());
+            var deviceId = new DeviceIdStore(new PlayerPrefsStore()).GetOrCreateDeviceId();
             _films = new FilmSettingsStore(new PlayerPrefsStore());
             _formats = new FormatStore(new PlayerPrefsStore());
             _preferences = new PreferencesStore(new PlayerPrefsStore());
             _librarySorts = new LibrarySortStore(new PlayerPrefsStore());
             _clientInfo = new ClientInfo(
-                ClientInfo.FlummeriClientName, SystemInfo.deviceModel, _sessions.GetOrCreateDeviceId(), Application.version);
+                ClientInfo.FlummeriClientName, SystemInfo.deviceModel, deviceId, Application.version);
 
+            IReadOnlyList<KnownServer> builtIn;
             try
             {
                 await Strings.InitializeAsync();
-                _servers = await BundledServers.LoadAsync(_lifetime.Token);
+                builtIn = await BundledServers.LoadAsync(_lifetime.Token);
             }
             catch (OperationCanceledException)
             {
                 return;
             }
 
-            var saved = _sessions.Load();
-            if (saved == null)
-            {
-                ShowServers();
-            }
-            else
-            {
-                ShowLibrary(new JellyfinClient(saved.ServerUrl, _clientInfo, _transport, saved.Session));
-            }
+            _flow = new ServerFlow(
+                _kit, _panel.Content, new ServerDirectory(new PlayerPrefsStore()), builtIn, _clientInfo, _transport, Show, ShowLibrary,
+                _lifetime.Token);
+            _flow.Start();
         }
 
         // B or Y goes between the film and the library (docs/UI-CONVENTIONS.md, Input).
@@ -146,50 +143,45 @@ namespace Flummeri.UI.App
             _screen = screen;
         }
 
-        private void ShowServers(string? error = null) =>
-            Show(new ServerListScreen(_kit, _panel.Content, _servers, Connect, error));
+        private void ShowLibrary(JellyfinClient client, SavedServer server) => ShowLibrary(client, server, keepFilm: false);
 
-        private void Connect(KnownServer server)
+        // A new library for the server; refreshing keeps the film waiting under it.
+        private void ShowLibrary(JellyfinClient client, SavedServer server, bool keepFilm)
         {
-            var client = new JellyfinClient(server.Url, _clientInfo, _transport);
-            Show(new ConnectingScreen(
-                _kit,
-                _panel.Content,
-                client,
-                server.Name,
-                info => ShowQuickConnect(client, string.IsNullOrEmpty(info.Name) ? server.Name : info.Name),
-                error => ShowServers(error)));
-        }
+            if (!keepFilm)
+            {
+                _player?.Dispose();
+                _player = null;
+            }
 
-        private void ShowQuickConnect(JellyfinClient client, string serverName) =>
-            Show(new QuickConnectScreen(
-                _kit,
-                _panel.Content,
-                client,
-                serverName,
-                session =>
+            if (_library != null)
+            {
+                if (_screen == _library)
                 {
-                    _sessions.Save(new SavedSession(client.ServerUrl, session));
-                    ShowLibrary(client.WithSession(session));
-                },
-                () => ShowServers()));
+                    _screen = null;
+                }
 
-        private void ShowLibrary(JellyfinClient client)
-        {
+                _library.Dispose();
+                _library = null;
+            }
+
             _posters?.Dispose();
             _posters = new PosterImageLoader();
-            _library?.Dispose();
-            _library = null;
             var session = client.Session!;
             var settings = new UserSettings(_preferences, session.ServerId, session.UserId);
-            var library = new LibraryScreen(_kit, _panel.Content, client, _posters, settings, _librarySorts, item => ShowPlayer(client, settings, item), SignedOut, _panel.ResetPlacement);
-            Show(library);
-            _library = library;
+            var account = new LibraryAccount(
+                server.Name,
+                () => _flow.ShowServers(),
+                _flow.SignOutOfCurrent,
+                () => ShowLibrary(client, server, keepFilm: true),
+                () => _flow.Open(server));
+            _library = new LibraryScreen(
+                _kit, _panel.Content, client, _posters, settings, _librarySorts, item => ShowPlayer(client, settings, item),
+                _flow.SignedOut, _panel.ResetPlacement, account);
+            Show(_library);
         }
-
         private void ShowPlayer(JellyfinClient client, UserSettings settings, MediaItem item)
         {
-            var library = _library;
             Show(new PlayerScreen(
                 _kit,
                 _panel.Content,
@@ -203,18 +195,13 @@ namespace Flummeri.UI.App
                 _room,
                 () =>
                 {
-                    if (library != null)
+                    // The library open now: a refresh may have replaced the one the film started from.
+                    if (_library != null)
                     {
-                        Show(library);
+                        Show(_library);
                     }
                 },
-                SignedOut));
-        }
-
-        private void SignedOut(string reason)
-        {
-            _sessions.Clear();
-            ShowServers(reason);
+                _flow.SignedOut));
         }
     }
 }

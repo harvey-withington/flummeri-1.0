@@ -56,6 +56,39 @@ namespace Flummeri.Core.Tests
         }
 
         [Test]
+        public async Task Lists_the_users_on_the_servers_sign_in_screen()
+        {
+            var transport = new FakeTransport().Reply(
+                200, "[{\"Name\":\"Viewer\",\"Id\":\"user-1\",\"HasPassword\":true},{\"Name\":\"Kids\",\"Id\":\"user-2\",\"HasPassword\":false},{\"Id\":\"user-3\"}]");
+
+            var users = await new JellyfinClient(Server, Client, transport).GetPublicUsersAsync(CancellationToken.None);
+
+            Assert.That(users, Is.EqualTo(new[] { new PublicUser("user-1", "Viewer", true), new PublicUser("user-2", "Kids", false) }));
+            Assert.That(transport.Last.Uri.AbsolutePath, Is.EqualTo("/Users/Public"));
+        }
+
+        [Test]
+        public async Task Signing_out_ends_the_session_on_the_server()
+        {
+            var transport = new FakeTransport().Reply(204, string.Empty);
+
+            await new JellyfinClient(Server, Client, transport, Session).SignOutAsync(CancellationToken.None);
+
+            Assert.That(transport.Last.Verb, Is.EqualTo(HttpVerb.Post));
+            Assert.That(transport.Last.Uri.AbsolutePath, Is.EqualTo("/Sessions/Logout"));
+            Assert.That(transport.Last.Headers[AuthorizationHeader.Name], Does.Contain("Token=\"token-1\""));
+        }
+
+        [Test]
+        public void Another_address_keeps_the_user()
+        {
+            var away = new JellyfinClient(Server, Client, new FakeTransport(), Session).AtAddress(new Uri("http://box.tailnet.test:8096"));
+
+            Assert.That(away.Session, Is.EqualTo(Session));
+            Assert.That(away.ServerUrl.Host, Is.EqualTo("box.tailnet.test"));
+        }
+
+        [Test]
         public async Task Signed_in_requests_send_the_token()
         {
             var transport = new FakeTransport().Reply(200, "{\"Items\":[],\"TotalRecordCount\":0,\"StartIndex\":0}");

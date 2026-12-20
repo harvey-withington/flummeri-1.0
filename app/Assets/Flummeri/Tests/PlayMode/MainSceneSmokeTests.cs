@@ -3,12 +3,17 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Library;
 using Flummeri.Core.Preferences;
+using Flummeri.Core.Servers;
 using Flummeri.Core.Storage;
 using Flummeri.UI.App;
 using Flummeri.UI.Browse;
 using Flummeri.UI.Components;
+using Flummeri.UI.Screens;
 using Flummeri.UI.Settings;
 using Flummeri.UI.Theme;
 using Flummeri.UI.Widgets;
@@ -30,33 +35,106 @@ namespace Flummeri.PlayMode.Tests
     /// </summary>
     public sealed class MainSceneSmokeTests
     {
-        private const string SessionKey = "flummeri.session";
+        // The saved servers (and, from before there were several, the one session), set aside while a test runs.
+        private static readonly string[] SignInKeys = { "flummeri.servers", "flummeri.session" };
 
-        private string _savedSession = string.Empty;
+        private readonly Dictionary<string, string> _savedSignIns = new Dictionary<string, string>();
 
         [SetUp]
         public void SignOut()
         {
-            _savedSession = PlayerPrefs.GetString(SessionKey, string.Empty);
-            PlayerPrefs.DeleteKey(SessionKey);
+            _savedSignIns.Clear();
+            foreach (var key in SignInKeys.Where(PlayerPrefs.HasKey))
+            {
+                _savedSignIns[key] = PlayerPrefs.GetString(key);
+                PlayerPrefs.DeleteKey(key);
+            }
         }
 
         [TearDown]
-        public void RestoreSession()
+        public void RestoreSignIns()
         {
-            if (_savedSession.Length > 0)
+            foreach (var key in SignInKeys)
             {
-                PlayerPrefs.SetString(SessionKey, _savedSession);
+                PlayerPrefs.DeleteKey(key);
+            }
+
+            foreach (var saved in _savedSignIns)
+            {
+                PlayerPrefs.SetString(saved.Key, saved.Value);
             }
         }
 
         [UnityTest]
-        public IEnumerator Signed_out_start_shows_the_server_list()
+        public IEnumerator Signed_out_start_shows_the_servers_screen()
         {
             yield return LoadSignedOut();
             Capture("main-scene.png");
-            Assert.That(Texts(), Does.Contain("Choose a server"));
-            Assert.That(Texts(), Does.Contain("Add a server"), "The unavailable action stays visible.");
+            Assert.That(Texts(), Is.SupersetOf(new[] { "Servers", "Your servers", "Add a server by address", "Found on this network" }));
+            Assert.That(Texts().Any(t => t.StartsWith("No servers yet")), "An empty list says how to add one.");
+        }
+
+        [UnityTest]
+        public IEnumerator Servers_screen_shows_each_server_who_is_signed_in_and_where_it_answers()
+        {
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            var servers = new ServerDirectory(new MemoryStore());
+            var box = new ServerInfo("server-1", "Box", "10.10.7");
+            servers.Remember(box, new Uri("http://box.test:8096"));
+            servers.SignIn(box.Id, new AuthSession(box.Id, "user-1", "Viewer", "token"));
+            servers.Remember(new ServerInfo("server-2", "Cabin", "10.10.7"), new Uri("http://cabin.test:8096"));
+            IReadOnlyList<ServerAnswer> found = new[] { new ServerAnswer(new Uri("http://attic.test:8096"), new ServerInfo("server-3", "Attic", string.Empty)) };
+            Task<ServerInfo> Ask(Uri address, CancellationToken cancellation) => address.Host == "box.test"
+                ? Task.FromResult(box)
+                : Task.FromException<ServerInfo>(new JellyfinException(JellyfinErrorKind.Network, "No."));
+            var actions = new ServerActions(_ => { }, _ => { }, _ => { }, _ => { }, () => { }, () => { });
+
+            using var screen = new ServersScreen(kit, content, servers, Array.Empty<KnownServer>(), _ => Task.FromResult(found), Ask, actions);
+            yield return new WaitForSeconds(0.5f);
+            Capture("servers.png");
+
+            Assert.That(Texts(), Is.SupersetOf(new[]
+            {
+                "Box", "Cabin", "Attic", "Back to the library", "Signed in as Viewer · Open now", "Not signed in",
+                "Answers at box.test:8096", "Can't reach it now, at cabin.test:8096", "attic.test:8096",
+            }));
+        }
+
+        [UnityTest]
+        public IEnumerator Confirming_says_what_will_happen_and_cancel_means_no()
+        {
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            var asked = ConfirmDialog.AskAsync(kit, content, "Sign out of Box?", "FLUMMERI forgets your sign-in to Box.", "Sign out", true, CancellationToken.None);
+            yield return new WaitForSeconds(0.3f);
+            Capture("confirm.png");
+
+            Assert.That(Texts(), Is.SupersetOf(new[] { "Sign out of Box?", "Cancel", "Sign out" }));
+            Press("Cancel");
+            yield return null;
+            Assert.That(asked.IsCompleted && !asked.Result, "Cancel answers no.");
+            Assert.That(Texts(), Does.Not.Contain("Sign out of Box?"));
+        }
+
+        [UnityTest]
+        public IEnumerator Adding_a_server_says_when_what_was_typed_isnt_an_address()
+        {
+            yield return LoadSignedOut();
+            var (kit, content) = EmptyPanel();
+            IReadOnlyList<Uri>? tried = null;
+            using var screen = new AddServerScreen(kit, content, addresses => tried = addresses, () => { });
+            UnityEngine.Object.FindAnyObjectByType<TMP_InputField>().text = "two words";
+            Press("Connect");
+            yield return new WaitForSeconds(0.3f);
+            Capture("add-server.png");
+
+            Assert.That(tried, Is.Null);
+            Assert.That(Texts().Any(t => t.StartsWith("That isn't an address")));
+
+            UnityEngine.Object.FindAnyObjectByType<TMP_InputField>().text = "10.0.0.5";
+            Press("Connect");
+            Assert.That(tried?.Select(u => u.AbsoluteUri), Is.EqualTo(new[] { "http://10.0.0.5:8096/", "https://10.0.0.5/" }));
         }
 
         [UnityTest]
@@ -66,7 +144,7 @@ namespace Flummeri.PlayMode.Tests
             var (kit, content) = EmptyPanel();
             var settings = new UserSettings(new PreferencesStore(new MemoryStore()), "server", "user");
             settings.Change(p => p.WithTaste(p.Taste with { Contrast = 0.3f }));
-            var page = new SettingsPage(kit, content, settings, () => { });
+            var page = new SettingsPage(kit, content, settings, () => { }, new LibraryAccount("Box", () => { }, () => { }, () => { }, () => { }), TestClient());
             UiKit.Stretch(page.Root);
             yield return new WaitForSeconds(0.5f);
             Capture("settings.png");
@@ -74,6 +152,7 @@ namespace Flummeri.PlayMode.Tests
             Assert.That(Texts(), Is.SupersetOf(new[] { "Soft", "Standard", "Punchy", "Custom", "+30%" }));
             Assert.That(Texts(), Does.Contain("Tune new films automatically: On"));
             Assert.That(Texts().Any(t => t.StartsWith("Set it in Jellyfin")), "Where to change the audio language is shown.");
+            Assert.That(Texts(), Is.SupersetOf(new[] { "Account", "Servers", "Sign out" }));
         }
 
         [UnityTest]
@@ -282,7 +361,7 @@ namespace Flummeri.PlayMode.Tests
         {
             SceneManager.LoadScene("Main");
             var deadline = Time.realtimeSinceStartup + 10f;
-            while (Time.realtimeSinceStartup < deadline && !Texts().Any(t => t == "Choose a server"))
+            while (Time.realtimeSinceStartup < deadline && !Texts().Any(t => t == "Your servers"))
             {
                 yield return null;
             }

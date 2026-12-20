@@ -10,7 +10,8 @@ namespace Flummeri.UI.Screens
 {
     /// <summary>
     /// Shows a Quick Connect code and waits for the user to approve it in
-    /// another Jellyfin app. An expired code offers a new one; Cancel goes back.
+    /// another Jellyfin app. An expired code offers a new one; a password is a
+    /// button away (and the way in when Quick Connect is off); Cancel goes back.
     /// </summary>
     public sealed class QuickConnectScreen : AppScreen
     {
@@ -26,6 +27,7 @@ namespace Flummeri.UI.Screens
             JellyfinClient client,
             string serverName,
             Action<AuthSession> onSignedIn,
+            Action onPassword,
             Action onCancel)
             : base(kit, parent, "Quick Connect")
         {
@@ -41,8 +43,7 @@ namespace Flummeri.UI.Screens
 
             var actions = kit.Row("Actions", Root);
             kit.Button(actions, Strings.Get("common.cancel"), onCancel);
-            var password = kit.UnavailableAction(actions, Strings.Get("quickConnect.password"), Strings.Get("quickConnect.password.disabled"));
-            UiKit.SetPreferredWidth(password, kit.Mm(kit.Theme.PosterWidth) * 3f);
+            kit.Button(actions, Strings.Get("quickConnect.password"), onPassword);
 
             Start();
         }

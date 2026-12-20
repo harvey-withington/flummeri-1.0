@@ -1,6 +1,4 @@
 using System.IO;
-using System.Linq;
-using System.Security;
 using System.Xml;
 using Flummeri.Core.Servers;
 using Flummeri.Platform;
@@ -11,10 +9,11 @@ namespace Flummeri.Editor
 {
     /// <summary>
     /// Puts the private server list into the Android build, never into the
-    /// repo: copies plan/build/flummeri-servers.json into the APK's assets and
-    /// writes a network security config that allows plain HTTP to those hosts
-    /// only (the server is LAN / Tailscale and HTTP). Without the file the app
-    /// builds fine, with no servers and no cleartext hosts.
+    /// repo: copies plan/build/flummeri-servers.json into the APK's assets.
+    /// Writes a network security config that allows plain HTTP to any host,
+    /// since home Jellyfin servers are mostly plain HTTP and the user adds
+    /// their own (decision 0006). Without the file the app builds fine,
+    /// offering no servers until one is added.
     /// </summary>
     public sealed class AndroidServerConfig : IPostGenerateGradleAndroidProject
     {
@@ -28,7 +27,6 @@ namespace Flummeri.Editor
             var planFile = Path.GetFullPath(Path.Combine(Application.dataPath, "..", BundledServers.PlanPath));
             var json = File.Exists(planFile) ? File.ReadAllText(planFile) : null;
             var servers = KnownServers.Parse(json);
-            var hosts = KnownServers.CleartextHosts(servers);
 
             var assets = Path.Combine(path, "src", "main", "assets");
             Directory.CreateDirectory(assets);
@@ -45,21 +43,14 @@ namespace Flummeri.Editor
 
             var xmlFolder = Path.Combine(path, "src", "main", "res", "xml");
             Directory.CreateDirectory(xmlFolder);
-            File.WriteAllText(Path.Combine(xmlFolder, ConfigName + ".xml"), SecurityConfig(hosts));
+            File.WriteAllText(Path.Combine(xmlFolder, ConfigName + ".xml"), SecurityConfig);
             PointManifestAtConfig(Path.Combine(path, "src", "main", "AndroidManifest.xml"));
-            Debug.Log($"[FLUMMERI] Bundled {servers.Count} server(s); cleartext allowed to {hosts.Count} host(s).");
+            Debug.Log($"[FLUMMERI] Bundled {servers.Count} server(s).");
         }
 
-        static string SecurityConfig(System.Collections.Generic.IEnumerable<string> hosts)
-        {
-            var domains = string.Concat(hosts.Select(h => $"\n    <domain includeSubdomains=\"false\">{SecurityElement.Escape(h)}</domain>"));
-            var cleartext = domains.Length == 0 ? string.Empty
-                : $"\n  <domain-config cleartextTrafficPermitted=\"true\">{domains}\n  </domain-config>";
-            return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<network-security-config>\n"
-                + "  <base-config cleartextTrafficPermitted=\"false\" />"
-                + cleartext
-                + "\n</network-security-config>\n";
-        }
+        const string SecurityConfig = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<network-security-config>\n"
+            + "  <base-config cleartextTrafficPermitted=\"true\" />\n"
+            + "</network-security-config>\n";
 
         static void PointManifestAtConfig(string manifestPath)
         {

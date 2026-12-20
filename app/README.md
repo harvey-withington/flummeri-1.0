@@ -64,18 +64,22 @@ tools that made them, to rerun after a package upgrade:
 
 ## Servers and plain HTTP
 
-The Jellyfin server is LAN / Tailscale only, on plain HTTP, and its address
-is private. So the server list lives in the private `plan/` repo at
-`plan/build/flummeri-servers.json`:
+Servers are added in the app (found on the network, or by address) and
+kept on the headset with the user signed in to each; one server's home and
+Tailscale addresses are one server, known by Jellyfin's id. Our own server
+is LAN / Tailscale only, on plain HTTP, and its address is private, so the
+servers built into a build live in the private `plan/` repo at
+`plan/build/flummeri-servers.json`, offered on the Servers screen:
 
 ```json
 { "servers": [ { "name": "Home", "url": "http://192.0.2.10:8096" } ] }
 ```
 
 At build time `AndroidServerConfig` copies it into the APK's assets, and
-writes an Android network security config that allows cleartext to those
-hosts only. In the Editor the app reads the file straight from `plan/`.
-Without it the app builds and runs, offering no servers.
+writes an Android network security config that allows plain HTTP to any
+host, since a server the user adds is usually plain HTTP too (decision
+0006). In the Editor the app reads the file straight from `plan/`. Without
+it the app builds and runs, offering no built-in servers.
 
 ## Layout
 

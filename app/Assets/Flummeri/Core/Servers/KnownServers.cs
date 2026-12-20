@@ -41,13 +41,6 @@ namespace Flummeri.Core.Servers
                 .ToArray();
         }
 
-        /// <summary>The distinct host names, for the Android cleartext allow-list.</summary>
-        public static IReadOnlyList<string> CleartextHosts(IEnumerable<KnownServer> servers) =>
-            servers.Where(s => s.Url.Scheme == Uri.UriSchemeHttp)
-                .Select(s => s.Url.Host)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToArray();
-
         private static KnownServer? ToServer(EntryDto? entry)
         {
             if (entry == null
