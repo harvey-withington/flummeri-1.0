@@ -32,6 +32,11 @@ adb install -r app\Builds\Android\flummeri.apk
 adb logcat -d -s Unity:*        # look for XR_SESSION_STATE_FOCUSED and no exceptions
 ```
 
+- **When the headset isn't plugged in** (Harvey testing from elsewhere),
+  publish instead of installing: `npm run publish-apk` copies the APK by
+  `scp` to the private destination in `plan/build/flummeri-installers.json`
+  as `flummeri-<branch>-<date>-<n>.apk` and `flummeri-latest.apk`, and he
+  installs it himself. Publish after every significant change.
 - `QuestBuild.Development` reapplies `QuestProjectSetup.Apply` first (Android,
   IL2CPP, ARM64, Vulkan, OpenXR with the Meta Quest features), so settings
   can't drift. Both are also on the Editor's **FLUMMERI** menu.

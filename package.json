@@ -22,6 +22,7 @@
   "scripts": {
     "check": "dotnet build dotnet/Flummeri.Core.Tests --nologo -warnaserror",
     "test": "dotnet test dotnet/Flummeri.Core.Tests --nologo",
-    "website": "node scripts/serve-website.mjs"
+    "website": "node scripts/serve-website.mjs",
+    "publish-apk": "node scripts/publish-apk.mjs"
   }
 }
