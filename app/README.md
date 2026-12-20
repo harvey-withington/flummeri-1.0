@@ -62,6 +62,14 @@ tools that made them, to rerun after a package upgrade:
 | Setup › Sync UI strings from CSV | `Flummeri.Editor.StringTableSync.Sync` | Makes the `UI` string table match `Localization/UI.en.csv` |
 | Setup › Import … | `Flummeri.Editor.ProjectBootstrap.*` | TextMeshPro essentials, XRI Starter Assets |
 
+To hand a build to a tester who installs it themselves, `npm run
+publish-apk` copies `Builds/Android/flummeri.apk` over `scp` to a Windows
+machine with OpenSSH, as `flummeri-<branch>-<date>-<n>.apk` plus
+`flummeri-latest.apk`. The destination is private: it's read from
+`plan/build/flummeri-installers.json` (`{ "host": "user@machine",
+"folder": "installers/flummeri" }`) or the `FLUMMERI_PUBLISH_HOST` and
+`FLUMMERI_PUBLISH_FOLDER` environment variables.
+
 ## Servers and plain HTTP
 
 Servers are added in the app (found on the network, or by address) and
