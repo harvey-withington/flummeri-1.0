@@ -30,5 +30,6 @@ namespace Flummeri.UI.Widgets
         ArrowUpward = 0xe5d8,      // arrow_upward
         ArrowBack = 0xe5c4,        // arrow_back
         More = 0xe5d3,             // more_horiz
+        Refresh = 0xe5d5,          // refresh
     }
 }

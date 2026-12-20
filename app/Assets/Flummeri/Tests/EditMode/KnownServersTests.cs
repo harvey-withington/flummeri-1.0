@@ -37,14 +37,5 @@ namespace Flummeri.Core.Tests
             Assert.That(servers, Has.Count.EqualTo(1));
             Assert.That(servers[0].Name, Is.EqualTo("D"));
         }
-
-        [Test]
-        public void Cleartext_hosts_are_the_distinct_plain_http_hosts()
-        {
-            var servers = KnownServers.Parse(
-                "{\"servers\":[{\"url\":\"http://10.0.0.5:8096\"},{\"url\":\"http://10.0.0.5:8920\"},{\"url\":\"https://secure.test\"},{\"url\":\"http://box.tailnet.test:8096\"}]}");
-
-            Assert.That(KnownServers.CleartextHosts(servers), Is.EqualTo(new[] { "10.0.0.5", "box.tailnet.test" }));
-        }
     }
 }

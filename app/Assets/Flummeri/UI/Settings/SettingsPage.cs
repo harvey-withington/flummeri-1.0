@@ -6,6 +6,7 @@ using Flummeri.Core.Jellyfin;
 using Flummeri.Core.Playback;
 using Flummeri.Core.Preferences;
 using Flummeri.UI.Localization;
+using Flummeri.UI.Screens;
 using Flummeri.UI.Widgets;
 using TMPro;
 using UnityEngine;
@@ -17,7 +18,9 @@ namespace Flummeri.UI.Settings
     /// The signed-in user's settings, in the library panel behind the gear:
     /// their picture taste (a preset, or their own dials, which a moved dial
     /// switches to), automatic tuning, and the audio language Jellyfin plays in,
-    /// with where to change it, and a reset for panels moved somewhere awkward.
+    /// with where to change it, and a reset for panels moved somewhere awkward,
+    /// under the account: who is signed in to which server, the Servers screen
+    /// and Sign out.
     /// Changes are kept as they're made. The screen's shape and size are set in
     /// the player (and kept for every film).
     /// </summary>
@@ -33,35 +36,42 @@ namespace Flummeri.UI.Settings
         private bool _audioLanguageRead;
 
         /// <param name="resetPanels">Puts the panels back in front of the user, forgetting where they moved them.</param>
-        public SettingsPage(UiKit kit, Transform parent, UserSettings settings, Action resetPanels)
+        public SettingsPage(UiKit kit, Transform parent, UserSettings settings, Action resetPanels, LibraryAccount account, JellyfinClient client)
         {
             _settings = settings;
-            Root = kit.Column("Settings", parent);
-            Root.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
+            // It scrolls: it's taller than the panel. The account comes first, so it's never out of sight.
+            Root = (RectTransform)kit.VerticalScroll("Settings", parent, out var content).transform;
 
-            kit.Text(Root, Strings.Get("settings.picture"), TextStyle.Title);
-            var styles = kit.Row("Picture Styles", Root);
+            kit.Text(content, Strings.Get("settings.account"), TextStyle.Title);
+            kit.Text(content, Strings.Get("settings.account.signedIn", account.ServerName, client.Session?.UserName ?? string.Empty, client.ServerUrl.Authority));
+            var accountActions = kit.Row("Account", content);
+            kit.Button(accountActions, Strings.Get("settings.account.servers"), account.OpenServers);
+            kit.Button(accountActions, Strings.Get("servers.signOut"), account.SignOut);
+            kit.Text(content, Strings.Get("settings.account.about"), TextStyle.Caption);
+            kit.Text(content, Strings.Get("settings.picture"), TextStyle.Title);
+            var styles = kit.Row("Picture Styles", content);
             foreach (var style in PictureStyles.All)
             {
                 _styles[style] = kit.Button(styles, Strings.Get(PictureStyles.Key(style)), () => settings.Change(p => p with { Style = style }));
             }
 
-            _brightness = new Dial(kit, Root, Strings.Get("player.picture.brightness"), value => ChangeTaste(t => t with { Brightness = value }));
-            _contrast = new Dial(kit, Root, Strings.Get("player.picture.contrast"), value => ChangeTaste(t => t with { Contrast = value }));
-            _warmth = new Dial(kit, Root, Strings.Get("player.picture.warmth"), value => ChangeTaste(t => t with { Warmth = value }));
-            kit.Text(Root, Strings.Get("settings.picture.about"), TextStyle.Caption);
+            _brightness = new Dial(kit, content, Strings.Get("player.picture.brightness"), value => ChangeTaste(t => t with { Brightness = value }));
+            _contrast = new Dial(kit, content, Strings.Get("player.picture.contrast"), value => ChangeTaste(t => t with { Contrast = value }));
+            _warmth = new Dial(kit, content, Strings.Get("player.picture.warmth"), value => ChangeTaste(t => t with { Warmth = value }));
+            kit.Text(content, Strings.Get("settings.picture.about"), TextStyle.Caption);
 
-            var autoTune = kit.Button(Root, string.Empty, () => settings.Change(p => p with { AutoTune = !p.AutoTune }));
+            var autoTune = kit.Button(content, string.Empty, () => settings.Change(p => p with { AutoTune = !p.AutoTune }));
             _autoTuneLabel = autoTune.GetComponentInChildren<TextMeshProUGUI>();
-            kit.Text(Root, Strings.Get("settings.autoTune.about"), TextStyle.Caption);
+            kit.Text(content, Strings.Get("settings.autoTune.about"), TextStyle.Caption);
 
-            kit.Text(Root, Strings.Get("settings.playback"), TextStyle.Title);
-            _audioLanguage = kit.Text(Root, Strings.Get("settings.audioLanguage.loading"), TextStyle.Body);
-            kit.Text(Root, Strings.Get("settings.audioLanguage.where"), TextStyle.Caption);
+            kit.Text(content, Strings.Get("settings.playback"), TextStyle.Title);
+            _audioLanguage = kit.Text(content, Strings.Get("settings.audioLanguage.loading"), TextStyle.Body);
+            kit.Text(content, Strings.Get("settings.audioLanguage.where"), TextStyle.Caption);
 
-            kit.Text(Root, Strings.Get("settings.panels"), TextStyle.Title);
-            kit.Button(Root, Strings.Get("settings.panels.reset"), resetPanels);
-            kit.Text(Root, Strings.Get("settings.panels.about"), TextStyle.Caption);
+            kit.Text(content, Strings.Get("settings.panels"), TextStyle.Title);
+            kit.Button(content, Strings.Get("settings.panels.reset"), resetPanels);
+            kit.Text(content, Strings.Get("settings.panels.about"), TextStyle.Caption);
+
 
             settings.Changed += Refresh;
             Refresh();

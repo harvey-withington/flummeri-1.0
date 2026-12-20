@@ -21,8 +21,9 @@ namespace Flummeri.UI.Screens
     /// the user scrolls. Under the tabs, the toolbar sorts,
     /// filters, searches and jumps A–Z; each library keeps its sort, and opens
     /// unfiltered. The gear after the tabs opens Settings in the grid's place;
-    /// a tab goes back. A rejected token hands back to sign-in through
-    /// <c>onSignedOut</c>.
+    /// a tab goes back. Then Refresh, and who is signed in where, which opens
+    /// the Servers screen. A rejected token hands back to sign-in through
+    /// <c>onSignedOut</c>; a server that stopped answering offers Reconnect.
     /// </summary>
     public sealed class LibraryScreen : AppScreen
     {
@@ -31,6 +32,7 @@ namespace Flummeri.UI.Screens
         private readonly JellyfinClient _client;
         private readonly LibrarySortStore _sorts;
         private readonly Action<string> _onSignedOut;
+        private readonly LibraryAccount _account;
         private readonly LibraryTabs _tabs;
         private readonly FilterOptionsCache _filterOptions;
         private readonly RectTransform _browse;
@@ -53,9 +55,11 @@ namespace Flummeri.UI.Screens
             LibrarySortStore sorts,
             Action<MediaItem> onPlay,
             Action<string> onSignedOut,
-            Action resetPanels)
+            Action resetPanels,
+            LibraryAccount account)
             : base(kit, parent, "Library")
         {
+            _account = account;
             _client = client;
             _sorts = sorts;
             _filterOptions = new FilterOptionsCache(client);
@@ -72,8 +76,11 @@ namespace Flummeri.UI.Screens
                 }
             };
             _settingsButton = kit.IconButton(header, Icon.Settings, Strings.Get("settings.open"), ShowSettings);
-            var user = kit.Text(header, Strings.Get("library.signedInAs", client.Session?.UserName ?? string.Empty), TextStyle.Caption);
-            user.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            kit.IconButton(header, Icon.Refresh, Strings.Get("library.refresh"), account.Refresh);
+            var who = kit.Button(header, Strings.Get("library.account", client.Session?.UserName ?? string.Empty, account.ServerName), account.OpenServers);
+            var whoText = who.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+            kit.ApplyStyle(whoText, TextStyle.Caption);
+            whoText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
 
             // The toolbar, grid and status share one area, which Settings takes over while open;
             // the toolbar's menus cover the grid below it.
@@ -99,7 +106,7 @@ namespace Flummeri.UI.Screens
             _series = new SeriesPage(kit, _browse, client, posters, onPlay, () => SetSeriesOpen(null), SignedOut);
             _home = new HomePage(kit, _browse, client, posters, onPlay, SignedOut);
             _toolbar.MenuOpened += () => LoadOptions(_browser?.Library);
-            _settings = new SettingsPage(kit, Root, settings, resetPanels);
+            _settings = new SettingsPage(kit, Root, settings, resetPanels, account, client);
             _settings.SetVisible(false);
             _grid.NearEnd += LoadMore;
 
@@ -310,10 +317,14 @@ namespace Flummeri.UI.Screens
 
         private void ShowError(Exception error, Action retry)
         {
-            if (!SignedOut(error))
+            if (SignedOut(error))
             {
-                _status.ShowError(ErrorText.For(error, _client.ServerUrl), retry);
+                return;
             }
+
+            // A server that stopped answering may answer at another of its addresses (home, Tailscale).
+            var unreachable = (error as JellyfinException)?.Kind == JellyfinErrorKind.Network;
+            _status.ShowError(ErrorText.For(error, _client.ServerUrl), unreachable ? _account.Reconnect : retry, unreachable ? Strings.Get("library.reconnect") : null);
         }
 
         // A rejected token ends the session, whatever was being loaded.

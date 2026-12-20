@@ -25,6 +25,8 @@ namespace Flummeri.UI.Localization
                     return Strings.Get("quickConnect.disabled");
                 case JellyfinErrorKind.QuickConnectExpired:
                     return Strings.Get("quickConnect.expired");
+                case JellyfinErrorKind.WrongServer:
+                    return Strings.Get("errors.wrongServer", server.Authority);
                 default:
                     return Strings.Get("errors.server", jellyfin.StatusCode?.ToString() ?? "?");
             }

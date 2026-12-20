@@ -31,15 +31,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1269817346
-    m_Localized: Choose a server
+    m_Localized: Servers
     m_Metadata:
       m_Items: []
   - m_Id: 1269817347
-    m_Localized: FLUMMERI signs in to your Jellyfin server.
+    m_Localized: Your Jellyfin servers. Pick one to open it, or to sign in to it.
     m_Metadata:
       m_Items: []
   - m_Id: 1269817348
-    m_Localized: No servers are built into this copy of FLUMMERI.
+    m_Localized: No servers yet. Pick one found on this network, or add one by its address.
     m_Metadata:
       m_Items: []
   - m_Id: 1269817349
@@ -47,7 +47,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1269817350
-    m_Localized: Add a server
+    m_Localized: Add a server by address
     m_Metadata:
       m_Items: []
   - m_Id: 1269817351
@@ -988,6 +988,190 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 601490572959744
     m_Localized: Hide private libraries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668279943168
+    m_Localized: Your servers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407104
+    m_Localized: Open now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407105
+    m_Localized: Signed in as {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407106
+    m_Localized: Not signed in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407107
+    m_Localized: "Checking where it answers\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407108
+    m_Localized: Answers at {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407109
+    m_Localized: Can't reach it now, at {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407110
+    m_Localized: Sign out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407111
+    m_Localized: Remove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407112
+    m_Localized: Back to the library
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407113
+    m_Localized: Found on this network
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407114
+    m_Localized: "Looking for servers\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407115
+    m_Localized: None found. A server answers here if it's on this network with discovery on (its dashboard, Networking). Otherwise add it by address.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407116
+    m_Localized: 'Couldn''t look on this network: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407117
+    m_Localized: Look again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407118
+    m_Localized: "Built into this copy \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407119
+    m_Localized: "{0} \xB7 didn't answer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407120
+    m_Localized: Add a server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407121
+    m_Localized: 'Type its address as you would in a browser: a name or IP, with :port if it isn''t 8096, or a full https:// address.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407122
+    m_Localized: e.g. 192.168.1.20 or media.example.com
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407123
+    m_Localized: Connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407124
+    m_Localized: That isn't an address. Try a name or IP like 192.168.1.20, or a full https:// address.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407125
+    m_Localized: Sign out of {0}?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407126
+    m_Localized: FLUMMERI forgets your sign-in to {0}. The server stays on your list, and you can sign in again from there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407127
+    m_Localized: Remove {0}?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407128
+    m_Localized: FLUMMERI signs out of {0} and takes it off your list. Its films' settings stay on the headset, for when you add it again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407129
+    m_Localized: 'Couldn''t open {0}: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407130
+    m_Localized: Choose another server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407131
+    m_Localized: Sign in with a password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407132
+    m_Localized: 'Users on {0}, to fill in the name:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407133
+    m_Localized: User name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407134
+    m_Localized: Password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407135
+    m_Localized: Sign in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407136
+    m_Localized: Use Quick Connect instead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407137
+    m_Localized: That name and password weren't accepted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407138
+    m_Localized: Type your user name first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407139
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407140
+    m_Localized: Servers and sign-in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407141
+    m_Localized: Refresh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407142
+    m_Localized: Reconnect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407143
+    m_Localized: Account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407144
+    m_Localized: Signed in to {0} as {1}, at {2}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407145
+    m_Localized: Servers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407146
+    m_Localized: 'Servers lists every server you''ve added: switch between them, sign in and out, or add another.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407147
+    m_Localized: A different Jellyfin server answers at {0} now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3235668527407148
+    m_Localized: Cancel
     m_Metadata:
       m_Items: []
   references:

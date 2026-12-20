@@ -2,13 +2,39 @@ key,en
 common.retry,Retry
 common.cancel,Cancel
 common.loading,Loading…
-servers.title,Choose a server
-servers.subtitle,FLUMMERI signs in to your Jellyfin server.
-servers.none,No servers are built into this copy of FLUMMERI.
-servers.none.hint,"Add one to plan/build/flummeri-servers.json, then rebuild."
-servers.add,Add a server
-servers.add.disabled,Typing an address needs the headset keyboard. That isn't wired up yet.
+servers.title,Servers
+servers.subtitle,"Your Jellyfin servers. Pick one to open it, or to sign in to it."
+servers.yours,Your servers
+servers.none,"No servers yet. Pick one found on this network, or add one by its address."
+servers.open,Open now
+servers.signedIn,Signed in as {0}
+servers.signedOut,Not signed in
+servers.checking,Checking where it answers…
+servers.answersAt,Answers at {0}
+servers.unreachable,"Can't reach it now, at {0}"
+servers.signOut,Sign out
+servers.remove,Remove
+servers.back,Back to the library
+servers.found,Found on this network
+servers.found.looking,Looking for servers…
+servers.found.none,"None found. A server answers here if it's on this network with discovery on (its dashboard, Networking). Otherwise add it by address."
+servers.found.failed,Couldn't look on this network: {0}
+servers.found.again,Look again
+servers.found.builtIn,Built into this copy · {0}
+servers.found.notAnswering,{0} · didn't answer
+servers.add,Add a server by address
+servers.add.title,Add a server
+servers.add.about,"Type its address as you would in a browser: a name or IP, with :port if it isn't 8096, or a full https:// address."
+servers.add.placeholder,e.g. 192.168.1.20 or media.example.com
+servers.add.connect,Connect
+servers.add.invalid,"That isn't an address. Try a name or IP like 192.168.1.20, or a full https:// address."
+servers.signOut.title,Sign out of {0}?
+servers.signOut.message,"FLUMMERI forgets your sign-in to {0}. The server stays on your list, and you can sign in again from there."
+servers.remove.title,Remove {0}?
+servers.remove.message,"FLUMMERI signs out of {0} and takes it off your list. Its films' settings stay on the headset, for when you add it again."
 servers.connecting,Connecting to {0}…
+servers.connecting.failed,Couldn't open {0}: {1}
+servers.choose,Choose another server
 quickConnect.title,Sign in with Quick Connect
 quickConnect.instructions,"In Jellyfin on your phone or computer, open your profile, choose Quick Connect and enter this code:"
 quickConnect.waiting,Waiting for approval…
@@ -16,10 +42,20 @@ quickConnect.expired,That code expired before it was approved.
 quickConnect.newCode,Get a new code
 quickConnect.disabled,Quick Connect is turned off on this server. Turn it on in the server's dashboard under General.
 quickConnect.password,Sign in with a password
-quickConnect.password.disabled,Password sign-in needs the headset keyboard. That isn't wired up yet.
+password.title,Sign in with a password
+password.users,"Users on {0}, to fill in the name:"
+password.name,User name
+password.password,Password
+password.signIn,Sign in
+password.quickConnect,Use Quick Connect instead
+password.rejected,That name and password weren't accepted.
+password.nameMissing,Type your user name first.
 library.empty,This library is empty.
 library.none,Your account can't see any libraries on this server.
-library.signedInAs,Signed in as {0}
+library.account,{0} · {1}
+library.account.hint,Servers and sign-in
+library.refresh,Refresh
+library.reconnect,Reconnect
 poster.watched,Watched
 player.library,Library (B)
 player.play,Play
@@ -231,3 +267,9 @@ player.subtitles.forced,{0} · forced
 settings.panels,Panels
 settings.panels.reset,Reset panels
 settings.panels.about,"Panels stay where you move them with the grip until the app closes. Reset brings them back in front of you, with the film."
+settings.account,Account
+settings.account.signedIn,"Signed in to {0} as {1}, at {2}."
+settings.account.servers,Servers
+settings.account.about,"Servers lists every server you've added: switch between them, sign in and out, or add another."
+errors.wrongServer,A different Jellyfin server answers at {0} now.
+confirm.cancel,Cancel
