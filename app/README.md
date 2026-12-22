@@ -63,9 +63,11 @@ tools that made them, to rerun after a package upgrade:
 | Setup › Import … | `Flummeri.Editor.ProjectBootstrap.*` | TextMeshPro essentials, XRI Starter Assets |
 
 To hand a build to a tester who installs it themselves, `npm run
-publish-apk` copies `Builds/Android/flummeri.apk` over `scp` to a Windows
-machine with OpenSSH, as `flummeri-<branch>-<date>-<n>.apk` plus
-`flummeri-latest.apk`. The destination is private: it's read from
+publish-apk` builds `Builds/Android/flummeri.apk` (or not, with `--
+--skip-build`) and copies it over `scp` to a Windows machine with OpenSSH,
+as `flummeri-<date>-<n>.apk` from `main` or `flummeri-<branch>-<date>-<n>.apk`
+from another branch, plus `flummeri-latest.apk`. It keeps the newest six of
+each (`-- --keep <n>`) and prints the build as one JSON line. The destination is private: it's read from
 `plan/build/flummeri-installers.json` (`{ "host": "user@machine",
 "folder": "installers/flummeri" }`) or the `FLUMMERI_PUBLISH_HOST` and
 `FLUMMERI_PUBLISH_FOLDER` environment variables.
