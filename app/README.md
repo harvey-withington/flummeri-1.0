@@ -16,14 +16,20 @@ winget install --id GitHub.cli
 winget install --id OpenJS.NodeJS.LTS      # npm run check | test
 winget install --id Microsoft.DotNet.SDK.9 # Flummeri.Core builds and tests outside Unity
 winget install --id Google.PlatformTools   # adb
+winget install --id tailscale.tailscale    # the home server, away from home
 git lfs install
 gh auth login
 
-# Unity
-winget install --id Unity.UnityHub        # Hub 4 (MSIX), then sign in and activate a Personal licence
+# Unity: the CLI alone is enough; Hub is optional
 $env:UNITY_CLI_SKIP_SETUP = 1              # stops the CLI's installer adding Unity skills to AI agents
 irm https://unity.com/install.ps1 | iex   # the `unity` CLI
-unity install 6000.7.0f1 -m android --cm --accept-eula --set-default
+unity auth login                           # the Unity ID the licence belongs to
+unity license activate --personal --accept-eula
+unity install 6000.7.0f1 -m android --cm --accept-eula --set-default   # with the Android SDK, NDK and JDK
+# winget install --id Unity.UnityHub      # only if you'd rather open the project from Hub
+
+# Publishing test builds (npm run publish-apk): an SSH key the build machine accepts
+ssh-keygen -t ed25519                      # then add ~/.ssh/id_ed25519.pub to its authorized keys
 
 # Cinema environments (docs/ENVIRONMENTS.md)
 winget install --id BlenderFoundation.Blender
@@ -38,7 +44,8 @@ npm run check; npm test
 
 Then:
 
-1. Open `app/` in Unity Hub. The first import takes a while.
+1. Open `app/` in Unity (`unity projects open app`, or from Hub). The first import
+   takes a while.
 2. Plug in the Quest, allow USB debugging for this computer in the
    headset, and check that `adb devices` lists it.
 3. Build and install once (FLUMMERI > Build development APK, then `adb
