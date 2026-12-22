@@ -71,7 +71,7 @@ the left controller do what A and B do.
 |---|---|---|
 | Trigger | Pinch | Select, press |
 | Trigger on the picture, playing | | Play or pause ("shoot the screen") |
-| Hold grip on a panel | Grab | Move the panel: it follows the pointer from where it was gripped, turning to face the user (upright). It stays there for the session (browsing and the player's controls apart), till Settings' Reset panels |
+| Hold grip on a panel | Grab | Move the panel: it follows the pointer from where it was gripped, turning to face the user (upright), and stops 5 cm above the floor (`FloorClearance`). The room's floor is 1 m below the real one (`FloorHeight`): it shows which way is down, not where the user's feet are, so a panel can go low. It stays there for the session (browsing and the player's controls apart), till Settings' Reset panels |
 | Hold grip on the picture, playing | | Move a screen the same way; turn a 180°/360° picture (heading and elevation, never rolled) |
 | Thumbstick up/down | Pinch and drag | Scroll |
 | Thumbstick left/right | | Nothing outside the player: there's no turning (panels and the picture are placed with the grip instead) |
@@ -143,6 +143,7 @@ from `ErrorText.For(error, server)`.
 | `ControllerButtons` | | `Update()` once a frame, then `PrimaryPressed` (A/X) and `SecondaryPressed` (B/Y) for that frame |
 | `ControllerRays` | hand | `TryGetRay`: the drawn far ray (never the poke interactor). Panels test the ray against their own rectangle, so they're solid: a ray on a panel never reaches the picture behind |
 | `RayGrab` | ray, hit point, position | Holds something where the ray hit it: `Follow(ray)` gives its smoothed position; the caller turns it to face the user |
+| `Floor` | | `KeepAbove(rect, height, clearance)`: lifts a world-space rect so its lowest corner clears the floor; `MainPanel` calls it after a move, a resize or a kept spot coming back |
 | `SmoothedVector` | min cutoff, beta | 1€ filter for anything that follows a controller |
 | `PictureGrab` | session, panel, head camera | The picture's trigger (play/pause) and grip (move or turn) for both hands (see Input) |
 | `Dial` | label, onChanged | A labelled -1..1 slider with its value as a percentage from the middle; `Show(value)` sets it without reporting a change. The picture dials in the player and in Settings |
