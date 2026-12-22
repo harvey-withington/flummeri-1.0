@@ -38,6 +38,11 @@ namespace Flummeri.UI.Theme
         [Tooltip("While a video plays the controls come this close (m), in front of the picture's apparent depth: " +
             "stereo VR video often looks about an arm's length away, and controls behind it can't be focused on.")]
         [SerializeField] private float _playbackPanelDistance = 1f;
+        [Tooltip("The room's floor, relative to the real floor: well below it, so a panel can be put low and the floor " +
+            "still shows which way is down. Regenerate the main scene after changing it.")]
+        [SerializeField] private float _floorHeight = -1f;
+        [Tooltip("A panel's lowest edge never goes nearer the floor than this, however it's moved or sized.")]
+        [SerializeField] private float _floorClearance = 0.05f;
 
         [Header("Sizes (degrees of visual angle)")]
         [SerializeField] private float _textCaption = 0.75f;
@@ -89,6 +94,12 @@ namespace Flummeri.UI.Theme
         public float PlaybackPanelDrop => _playbackPanelDrop;
 
         public float PlaybackPanelDistance => _playbackPanelDistance;
+
+        /// <summary>The room's floor, relative to the real floor (m).</summary>
+        public float FloorHeight => _floorHeight;
+
+        /// <summary>The nearest a panel's lowest edge comes to the floor (m).</summary>
+        public float FloorClearance => _floorClearance;
 
         public float TextCaption => _textCaption;
         public float TextBody => _textBody;

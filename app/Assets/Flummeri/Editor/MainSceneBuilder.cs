@@ -111,6 +111,7 @@ namespace Flummeri.Editor
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.name = "Floor";
             floor.transform.SetParent(room.transform);
+            floor.transform.localPosition = Vector3.up * theme.FloorHeight;
             floor.transform.localScale = new Vector3(3f, 1f, 3f);
             var material = AssetDatabase.LoadAssetAtPath<Material>(FloorMaterialPath);
             if (material == null)

@@ -165,6 +165,7 @@ namespace Flummeri.UI.App
             if (!Mathf.Approximately(rect.sizeDelta.y, height))
             {
                 rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
+                KeepAboveFloor();
             }
         }
 
@@ -273,6 +274,7 @@ namespace Flummeri.UI.App
                 if (toward.sqrMagnitude > 0.0001f)
                 {
                     transform.SetPositionAndRotation(position, Quaternion.LookRotation(toward, Vector3.up));
+                    KeepAboveFloor();
                 }
             }
         }
@@ -307,8 +309,21 @@ namespace Flummeri.UI.App
             transform.SetPositionAndRotation(
                 _head.transform.position + forward * distance + Vector3.down * drop,
                 Quaternion.LookRotation(forward, Vector3.up));
+            KeepAboveFloor();
         }
 
-        private bool PlaceKept() => _kept.TryPlace(_playing, transform, _head.transform.position, Front);
+        // A kept spot is relative to the head, so a lower head (sitting down) could put it under the floor.
+        private bool PlaceKept()
+        {
+            if (!_kept.TryPlace(_playing, transform, _head.transform.position, Front))
+            {
+                return false;
+            }
+
+            KeepAboveFloor();
+            return true;
+        }
+
+        private void KeepAboveFloor() => Floor.KeepAbove((RectTransform)transform, _theme.FloorHeight, _theme.FloorClearance);
     }
 }
